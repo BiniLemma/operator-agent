@@ -53,7 +53,7 @@ calls, traces and state are in `data/sessions/<id>/`.
 Optional model, used only to label a reply plain code cannot read (plain code still decides the action): set
 `OPENROUTER_API_KEY` (or `GEMINI_API_KEY`) in the environment, never in a file. Default model
 `google/gemini-2.0-flash-001` (change with `OPENROUTER_MODEL`). Spending stops at `MODEL_BUDGET_USD` per process
-(default $0.50; the 10 Academy key allows $3 a week). Check the key with one call: `python -m opagent.llm`.
+(default $1.00; the 10 Academy key allows $3 a week). Check the key with one call: `python -m opagent.llm`.
 
 ## Framework, models and credit
 

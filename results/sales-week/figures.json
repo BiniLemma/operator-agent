@@ -135,7 +135,7 @@
   },
   "conversation": {
    "steps": 71,
-   "context_tokens": 172682,
+   "context_tokens": 172824,
    "model_calls": 0,
    "model_tokens": 0,
    "cost_usd": 0.0
@@ -151,42 +151,42 @@
  "per_day": {
   "1": {
    "steps": 46,
-   "context_tokens": 31993,
+   "context_tokens": 31999,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 11
   },
   "2": {
    "steps": 10,
-   "context_tokens": 8608,
+   "context_tokens": 8610,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 8
   },
   "3": {
    "steps": 13,
-   "context_tokens": 16763,
+   "context_tokens": 16771,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 11
   },
   "4": {
    "steps": 21,
-   "context_tokens": 25058,
+   "context_tokens": 25070,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 20
   },
   "5": {
    "steps": 27,
-   "context_tokens": 35825,
+   "context_tokens": 35845,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 24
   },
   "6": {
    "steps": 4,
-   "context_tokens": 5832,
+   "context_tokens": 5836,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 4
@@ -200,63 +200,63 @@
   },
   "8": {
    "steps": 44,
-   "context_tokens": 43031,
+   "context_tokens": 43045,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 42
   },
   "9": {
    "steps": 21,
-   "context_tokens": 30931,
+   "context_tokens": 30951,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 19
   },
   "10": {
    "steps": 2,
-   "context_tokens": 2087,
+   "context_tokens": 2089,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 1
   },
   "11": {
    "steps": 26,
-   "context_tokens": 28137,
+   "context_tokens": 28149,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 25
   },
   "12": {
    "steps": 14,
-   "context_tokens": 21620,
+   "context_tokens": 21636,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 13
   },
   "13": {
    "steps": 2,
-   "context_tokens": 2201,
+   "context_tokens": 2203,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 1
   },
   "14": {
    "steps": 2,
-   "context_tokens": 3028,
+   "context_tokens": 3030,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 1
   },
   "15": {
    "steps": 10,
-   "context_tokens": 14518,
+   "context_tokens": 14528,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 8
   },
   "16": {
    "steps": 2,
-   "context_tokens": 2353,
+   "context_tokens": 2355,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 1
@@ -277,14 +277,14 @@
   },
   "19": {
    "steps": 2,
-   "context_tokens": 2515,
+   "context_tokens": 2517,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 1
   },
   "20": {
    "steps": 2,
-   "context_tokens": 2498,
+   "context_tokens": 2500,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 1
@@ -298,7 +298,7 @@
   },
   "22": {
    "steps": 3,
-   "context_tokens": 5725,
+   "context_tokens": 5729,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 2
@@ -312,7 +312,7 @@
   },
   "24": {
    "steps": 3,
-   "context_tokens": 3563,
+   "context_tokens": 3565,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 2
@@ -367,8 +367,8 @@
   },
   "conversation": {
    "steps": 71,
-   "median": 2529,
-   "max": 2902,
+   "median": 2531,
+   "max": 2904,
    "budget": 3900
   },
   "pilot": {
