@@ -26,6 +26,17 @@ heartbeat ──► lead ──► outreach ──► outbox                    
 owner decision ──► pilot ──► delivery channel (Factory contract v1)   ▲
 ```
 
+## In a market it has not seen (the Sim Hours market week)
+
+The same agents run behind the operator front door (`opagent/frontdoor.py`, `scripts/relay.py`). At session start:
+(1) the **owner's brief becomes the registry** (`opagent/brief.py`): the brief's products, prices, claims with the
+evidence the brief names, limits, rules and the owner's people replace my own product entries; a claim stays only if
+its quote is really in the brief; (2) the lead **asks the owner and the owner's people** for rules the brief leaves out,
+and each rule they state is added with enforceable parameters where it has them (bans, caps, quiet weekdays, extra
+approvals); (3) the new message templates **wait for the owner's approval** (R8) before any message goes out; (4) the
+market's teams are loaded and researched. A rule change from the owner mid-week is added the same way and applies from
+that moment. The model reads every reply inside plain-code guards (`opagent/model_reading.py`).
+
 ## One agent or several: each choice, its reason and its measured effect
 
 | Choice | Why | Measured effect (`results/sales-week/split.json`, traces) |

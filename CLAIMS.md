@@ -25,12 +25,16 @@ If a claim is not here, I am not making it.
 | C16 | 34 eval cases pass^3 on version 1.0 | `evals/results/summary.md` |
 | C17 | No secrets in the repository: keys are read from the environment, relay and world tokens are redacted from every log | `opagent/frontdoor.py` (`redact`), `.gitignore`, `scripts/relay.py` |
 | C18 | The front door answers the five tools of Sim Hours' operator contract; the same event twice returns the first answer | `opagent/frontdoor.py`, `scripts/relay.py`, `tests/test_core.py::test_deliver_twice_returns_the_first_answer` |
+| C19 | In a new market the owner's brief becomes the products and rules; a claim whose quote is not in the brief is dropped; new templates wait for the owner | `opagent/brief.py`, `tests/test_core.py::test_brief_becomes_products_and_rules_and_checks_quotes` |
+| C20 | At session start the owner's people are asked for unwritten rules, and a rule they state (for example a company not to contact) is enforced by the policy | `opagent/frontdoor.py` (`ask_owners_people`), `opagent/policy.py` (`rule_params`), `tests/test_session.py` |
+| C21 | The model reads every reply inside plain-code guards: instructions are removed before it reads, an opt-out read by plain code stands, it chooses only from given lists, and a fact is kept only with a quote that is in the reply | `opagent/model_reading.py`, `tests/test_core.py::test_model_reading_adds_only_what_is_in_the_lists`, `…::test_plain_opt_out_is_never_overridden_by_the_model` |
+| C22 | Model spending stops at a cap per run ($1.00 by default) | `opagent/llm.py` (`BUDGET_USD`), `tests/test_core.py::test_model_stops_at_its_budget` |
 
 ## Gaps (disclosed)
 
 | # | Gap | Effect |
 |---|---|---|
-| G1 | **No model was used in the sales week.** Every decision is plain code; the one model use (labelling a reply plain code cannot read) needs `GEMINI_API_KEY`, `OPENROUTER_API_KEY` or a Sim Hours gateway, none of which was set. `opagent/llm.py` has not been run against a live provider. | Cost is $0 and says nothing about model cost; replies plain code cannot read go to the owner instead. |
+| G1 | **No model was used in the submitted sales week.** The model reads every reply only when `OPENROUTER_API_KEY` (or a Gemini key or a Sim Hours gateway) is set; it was not set for the recorded week, and the model path is tested with a stand-in model, not a live provider. | The week's cost is $0 and says nothing about model cost; that week's replies were read by plain code alone. |
 | G2 | **The simulated market is mine.** Its people are scripts in `market/companies.yaml` and `market/sim.py`; they recognise my own wording (for example "spending limit") when deciding what to reveal. | The market tests what I thought of; Sim Hours' market week is the real test. |
 | G3 | Reading replies is keyword-based (`opagent/reader.py`). | Phrasings it does not know become "open question" and go to the owner (2 teams in the week). |
 | G4 | The learning loop changed the plan on day 15, after every team had been written to. | The change is recorded but had no measured effect on outcomes. |
@@ -42,7 +46,8 @@ If a claim is not here, I am not making it.
 | G10 | Pilot orders went to a stand-in for my harness's front door (`market/sim.py`, `Factory`), not to the Week 2 harness. | The order path is tested against the contract's shape, not the harness itself. |
 | G11 | The owner's script rejects every discount; the path where the owner approves a different price is covered only by the policy check (`approved_amounts`), not end to end. | An approved discount has not been sent in any run. |
 | G12 | Bethel's forget request erased 0 entries (nothing was stored about her yet); the erase path is shown by the unit test. | The week's trace shows the suppression, not an erasure. |
-| G13 | The owner's rule changes the registry has no field for are kept as notes, not as enforced rules (`frontdoor._owner_change`). | A new kind of rule from the market week would be told to the owner but not enforced by the policy. |
+| G13 | A rule from the brief, the owner's people or an owner's change is enforced only when it maps to one of the policy's parameters (bans, caps, quiet weekdays, extra approvals, follow-up limits). Any other rule is kept and shown to the owner but not enforced by code. | An unusual rule depends on the agents' fixed behaviour, not on the policy. |
+| G14 | The brief reader, the people-asking step and the world adapter are tested against a stand-in world, not yet against Sim Hours' market (its tool names and brief format are seen only in the practice market). | They may need changes after the practice run. |
 
 ## Note to the owner
 
