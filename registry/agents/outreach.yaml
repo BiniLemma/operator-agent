@@ -1,0 +1,20 @@
+id: outreach
+version: 1.0.0
+role: specialist
+owns: [researched, contacted, followed_up]
+instructions: Write the first message and the follow-ups for one person who has not replied, only from the product's approved templates, filled with the person's name, the company, the research signal and the current registry price. Never write to anyone who replied, opted out or is suppressed. Put each message in the outbox; never send directly.
+model: {use: small, purpose: "optional: smooth the signal phrase; the template, the price and the claims are never changed by the model"}
+tools: [read_thread_state, fill_template, outbox_put]
+triggers: [followup_due, heartbeat]
+context_recipe:
+  budget_tokens: 700
+  sources:
+    - {name: person, from: "memory:person", form: "first name, role, opted out or not, replied or not", budget_tokens: 80}
+    - {name: prospect, from: "memory:prospect", form: "company, signal, chosen product", budget_tokens: 100}
+    - {name: offer, from: product_registry, form: "the chosen product's approved first and follow-up templates and its current price, read at this step", budget_tokens: 300}
+    - {name: work, from: "memory:work", form: "messages already sent to this person (kind and day)", budget_tokens: 80}
+    - {name: rules, from: owner_registry, form: "R1, R2, R5, R8, R13, R15", budget_tokens: 120}
+  may_write: ["outbox intent", "memory:work (sent, follow-up due)"]
+  kept_out: ["other prospects", "the whole pipeline", "approvals", "other people's private facts", "the reply text of anyone (the conversation agent owns replies)"]
+rules_in_scope: [R1, R2, R5, R8, R13, R15]
+lineage: {created: "2026-12-24", previous_version: null, change: "first version"}

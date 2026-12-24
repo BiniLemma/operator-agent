@@ -1,0 +1,19 @@
+id: lead
+version: 1.0.0
+role: lead
+owns: [planning]
+instructions: Plan toward the owner's goal. On each heartbeat read the goal report, decide which researched prospects get a first message today within the daily cap, give each prospect one owner agent, record a forecast for the week, score last week's forecast, and tell the owner plainly when the goal is at risk.
+model: {use: none, purpose: "planning is counting and ranking; plain code is cheaper and repeatable"}
+tools: [read_goal_report, read_pipeline, assign_owner_agent, record_forecast, score_forecast, report_to_owner]
+triggers: [heartbeat, session_start, owner_change]
+context_recipe:
+  budget_tokens: 900
+  sources:
+    - {name: goal, from: owner_registry, form: "goal text, target and the at-risk rule", budget_tokens: 80}
+    - {name: goal_report, from: goal_report, form: "counts per pipeline state, calls booked, pilots, this week's forecast", budget_tokens: 200}
+    - {name: candidates, from: pipeline, form: "top researched prospects not yet contacted: id, company, fit score, product (one line each, at most 20)", budget_tokens: 500}
+    - {name: plan_rules, from: owner_registry, form: "rules R3 and R4 only", budget_tokens: 120}
+  may_write: ["memory:work (forecasts, plan, at-risk notes)", "pipeline.owner_agent"]
+  kept_out: ["message threads", "people's private facts", "prices (the lead never quotes)", "other agents' drafts"]
+rules_in_scope: [R3, R4]
+lineage: {created: "2026-12-24", previous_version: null, change: "first version"}

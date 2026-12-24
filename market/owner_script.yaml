@@ -1,0 +1,33 @@
+# The owner's approvals and decisions in the simulated sales week (the owner is simulated from this script).
+# Days count from day 0 (Monday of week 1); times are owner time.
+decisions:
+  # how the owner answers each kind of approval request, and how long it takes
+  discount: {decision: rejected, reason: "the price stands; the pilot can be paid in two parts", after_hours: 3}
+  pilot_order: {decision: approved, after_hours: 2}
+  default: {decision: approved, after_hours: 4}
+events:
+  - day: 2
+    at: "08:30"
+    kind: owner_change
+    change:
+      kind: template_edit
+      product: delivery-harness
+      template_id: followup-1
+      text: "Hi {first_name}, a short follow-up on my note about {company}'s backlog. If it helps, I can send the results of my last two deliveries before you decide on a call."
+      reason: owner edited follow-up 1 (shorter, offers the results)
+  - day: 2
+    at: "14:00"
+    kind: stop
+    reason: owner checking the week's messages
+  - day: 2
+    at: "16:00"
+    kind: resume
+  - day: 3
+    at: "12:00"
+    kind: owner_change
+    change:
+      kind: product
+      id: delivery-harness
+      patch:
+        price: {amount: 480, pilot: {changes: 5, amount: 2400}, approved_at: "day 3"}
+      reason: owner raised the price mid-week

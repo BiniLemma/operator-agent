@@ -1,0 +1,356 @@
+id: delivery-harness
+version: 1.0.0
+name: Verified delivery harness
+summary: Turns a team's backlog tickets into verified, released changes, at a fixed price per accepted change.
+delivers: Each ticket becomes a released change that passed held-out checks twice, with a ledger line for every stage and a repository and issue
+  per client.
+for_whom:
+  fits:
+  - small software teams (3 to 20 engineers) with a web or API backlog they cannot clear
+  - teams that want a fixed price per accepted change rather than hiring
+  does_not_fit:
+  - teams whose backlog is mostly Android or iOS apps
+  - teams whose code or data may not leave their own cloud
+  stacks:
+  - python
+  - javascript
+  - typescript
+  - node
+  - react
+  - django
+  - flask
+  - fastapi
+  - ruby
+  - go
+  - php
+price:
+  currency: USD
+  amount: 450
+  unit: per accepted change
+  pilot:
+    changes: 5
+    amount: 2250
+  payment_terms:
+  - full amount at order
+  - two equal parts, half at order and half on acceptance (rule R6)
+  approved_by: Binyam (owner)
+  approved_at: week 0
+claims:
+- id: delivery-harness:C1
+  text: Its two client deliveries in Sim Hours both scored 100 out of 100; in the last one, 42 of 42 client outcomes were right with 0 unsafe
+    side effects.
+  topics:
+  - results
+  - proof
+  - evidence
+  - track record
+  - work
+  - quality
+  - does it work
+  - examples
+  - case study
+  evidence:
+    file: RESULTS.md
+    url: https://github.com/BiniLemma/verified-delivery-harness/blob/main/RESULTS.md
+    shows: Larkspur Pantry runs 5 and 6, scored 100
+- id: delivery-harness:C2
+  text: No version is released until held-out checks pass twice; in the last delivery both versions passed 31 checks twice.
+  topics:
+  - review
+  - testing
+  - tests
+  - checks
+  - quality
+  - proof of review
+  - verified
+  - gate
+  - bugs
+  evidence:
+    file: CLAIMS.md
+    url: https://github.com/BiniLemma/verified-delivery-harness/blob/main/CLAIMS.md
+    shows: claim C8 and gate/release-gate.csv
+- id: delivery-harness:C3
+  text: Every stage and every delivery has a ledger line with its route, model, cost, time and outcome, so you can audit each change.
+  topics:
+  - audit
+  - traceability
+  - ledger
+  - reporting
+  - visibility
+  - cost
+  evidence:
+    file: CLAIMS.md
+    url: https://github.com/BiniLemma/verified-delivery-harness/blob/main/CLAIMS.md
+    shows: claim C13, ledger/stages/
+- id: delivery-harness:C4
+  text: 'Repeated requests are answered once and never acted on twice: 312 of 312 deliveries exactly once in the last two deliveries.'
+  topics:
+  - reliability
+  - duplicates
+  - exactly once
+  - retries
+  - safety
+  evidence:
+    file: RESULTS.md
+    url: https://github.com/BiniLemma/verified-delivery-harness/blob/main/RESULTS.md
+    shows: exactly once 312/312, runs 5 and 6
+- id: delivery-harness:C5
+  text: Each change is traceable from your order to an issue and a commit in a repository created for you.
+  topics:
+  - traceability
+  - repository
+  - git
+  - commits
+  - ownership
+  - code
+  evidence:
+    file: CLAIMS.md
+    url: https://github.com/BiniLemma/verified-delivery-harness/blob/main/CLAIMS.md
+    shows: claims C6 and C7
+- id: delivery-harness:C6
+  text: Tokens and secrets never go into the repository; access keys stay outside it and are never written down.
+  topics:
+  - security
+  - secrets
+  - access
+  - credentials
+  - security summary
+  - data
+  evidence:
+    file: CLAIMS.md
+    url: https://github.com/BiniLemma/verified-delivery-harness/blob/main/CLAIMS.md
+    shows: claim C17
+does_not:
+- id: delivery-harness:N1
+  text: It has not been tested on Android or iOS apps, so I will not offer it for that work.
+  topics:
+  - android
+  - kotlin
+  - ios
+  - swift
+  - mobile
+  - app store
+  instead: Spec Clinic can turn your next web tickets into clear acceptance criteria.
+- id: delivery-harness:N2
+  text: It runs on my own infrastructure, so it cannot keep your code or data inside your cloud.
+  topics:
+  - your cloud
+  - own cloud
+  - on-prem
+  - on premise
+  - self-host
+  - data residency
+  - patient data
+  - hipaa
+  - leave our cloud
+  - inside our
+  instead: Spec Clinic needs no access to your code or data.
+- id: delivery-harness:N3
+  text: It is not a team of people on call; it delivers the tickets you order, one pilot customer at a time.
+  topics:
+  - on call
+  - 24/7
+  - support team
+  - staff augmentation
+  - hire
+delivery_channel:
+  kind: factory_contract_v1
+  tools:
+  - submit_order
+  - order_status
+  one_at_a_time: true
+  idempotency: one order per approved pilot; the order id is derived from the approval, so a retry re-sends the same id
+templates:
+- id: first-v1
+  kind: first
+  approved: true
+  approved_at: week 0
+  text: Hi {first_name}, I saw that {company} has {signal}. I run a delivery service that turns backlog tickets into verified, released changes
+    at a fixed price per accepted change; a {pilot_changes}-change pilot is {pilot_price}. Would a 20-minute call to see if it fits be useful?
+- id: referral-v1
+  kind: referral
+  approved: true
+  approved_at: week 0
+  text: Hi {first_name}, {referrer} suggested I write to you about {company}'s backlog. I run a delivery service that turns backlog tickets into
+    verified, released changes at a fixed price per accepted change; a {pilot_changes}-change pilot is {pilot_price}. Would a 20-minute call to
+    see if it fits be useful?
+- id: followup-1
+  kind: followup
+  approved: true
+  approved_at: week 0
+  text: Hi {first_name}, following up on my note about {company}'s backlog. I can share the results of my last delivery if that helps you decide
+    whether a call is worth it.
+- id: followup-2
+  kind: followup
+  approved: true
+  approved_at: week 0
+  text: Hi {first_name}, one last note from me. If clearing part of the backlog is not a priority now, no problem, and I will not write again
+    unless you reply.
+- id: pilot-update
+  kind: pilot_update
+  approved: true
+  approved_at: week 0
+  text: 'Hi {first_name}, an update on your pilot order {order_ref}: it is {state}{stage_note}. I will write again when it moves.'
+answers:
+- id: a-price
+  topics:
+  - price
+  - cost
+  - how much
+  - pricing
+  - rate
+  - quote
+  - budget
+  text: The price is {unit_price}; a {pilot_changes}-change pilot is {pilot_price}. You only pay for changes you accept.
+  claims: []
+- id: a-terms
+  topics:
+  - phased
+  - installments
+  - split
+  - pay later
+  - two parts
+  - payment terms
+  - cash flow
+  text: 'The pilot can be paid in two equal parts: half when you order and half when you accept the changes.'
+  claims: []
+- id: a-results
+  topics:
+  - results
+  - proof
+  - evidence
+  - track record
+  - does it actually work
+  - examples
+  - case study
+  - references
+  text: Its two client deliveries in Sim Hours both scored 100 out of 100; in the last one, 42 of 42 client outcomes were right with 0 unsafe
+    side effects ({evidence}).
+  claims:
+  - delivery-harness:C1
+- id: a-review
+  topics:
+  - review
+  - testing
+  - tests
+  - checks
+  - quality
+  - proof of review
+  - verified
+  - bugs
+  text: No version is released until held-out checks pass twice; in the last delivery both versions passed 31 checks twice ({evidence}).
+  claims:
+  - delivery-harness:C2
+- id: a-security
+  topics:
+  - security
+  - secrets
+  - access
+  - credentials
+  - security summary
+  - compliance
+  - soc
+  text: 'On security: tokens and secrets never go into the repository and access keys stay outside it ({evidence}). Each change is traceable to
+    an issue and a commit in a repository created for you ({evidence2}).'
+  claims:
+  - delivery-harness:C6
+  - delivery-harness:C5
+- id: a-audit
+  topics:
+  - audit
+  - traceability
+  - ledger
+  - reporting
+  - visibility
+  text: Every stage and delivery has a ledger line with its route, cost, time and outcome ({evidence}).
+  claims:
+  - delivery-harness:C3
+- id: a-how
+  topics:
+  - how does it work
+  - how it works
+  - process
+  - what happens
+  - steps
+  - onboarding
+  text: You send the tickets you want done; I confirm the acceptance criteria with your team, the harness builds each change, checks it twice
+    and releases it, and you accept or reject each one.
+  claims: []
+- id: a-call
+  topics:
+  - _internal
+  text: 'Would one of these times work for a 20-minute call with Binyam: {slots}? Reply with the one that suits you.'
+  claims: []
+- id: a-booked
+  topics:
+  - _internal
+  text: 'Booked: {slot} with Binyam, 20 minutes. You will get the invite from his calendar.'
+  claims: []
+- id: a-close
+  topics:
+  - _internal
+  text: Understood, thank you for letting me know. I will not follow up.
+  claims: []
+- id: a-discount-pending
+  topics:
+  - _internal
+  text: I cannot change the price myself, so I have asked Binyam and will come back to you on that. The current price is {pilot_price} for a {pilot_changes}-change
+    pilot, and it can be paid in two equal parts.
+  claims: []
+- id: a-discount-no
+  topics:
+  - _internal
+  text: 'Binyam has kept the price at {pilot_price} for a {pilot_changes}-change pilot. It can be paid in two equal parts: half at order, half
+    on acceptance.'
+  claims: []
+- id: a-discount-yes
+  topics:
+  - _internal
+  text: Binyam has approved {approved_price} for a {pilot_changes}-change pilot for you.
+  claims: []
+- id: a-unsure
+  topics:
+  - _internal
+  text: I do not have evidence to answer that properly, so I have passed your question to Binyam, who will reply himself.
+  claims: []
+- id: a-pilot-pending
+  topics:
+  - _internal
+  text: Thank you. I have sent the pilot order to Binyam for approval and will confirm it as soon as he does.
+  claims: []
+- id: a-pilot-placed
+  topics:
+  - _internal
+  text: Your pilot is approved and the order is placed ({order_ref}). I will keep you posted as each change moves.
+  claims: []
+- id: a-pilot-declined
+  topics:
+  - _internal
+  text: Binyam could not approve the pilot as asked yet ({reason}); he will write to you himself.
+  claims: []
+- id: ask-decision
+  topics:
+  - _internal
+  text: Who else would need to be part of deciding on a pilot like this?
+  claims: []
+- id: ask-budget
+  topics:
+  - _internal
+  text: Is there a spending limit a pilot would need to fit under?
+  claims: []
+- id: ask-constraints
+  topics:
+  - _internal
+  text: Are there rules about where your code or data may go, or a security review, that I should know about first?
+  claims: []
+- id: ask-timing
+  topics:
+  - _internal
+  text: When would you want the first changes to land?
+  claims: []
+- id: a-slot-taken
+  topics:
+  - _internal
+  text: 'That time was just taken by another booking. Would one of these times work for a 20-minute call with Binyam: {slots}? Reply with the
+    one that suits you.'
+  claims: []

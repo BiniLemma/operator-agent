@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "operator-agent/owner.schema.json",
+  "title": "Owner record",
+  "description": "The business owner: the goal and its measure, the rules (each with an owner and a scope) and what needs approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "name", "goal", "rules", "policy"],
+  "properties": {
+    "id": {"type": "string"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "name": {"type": "string"},
+    "timezone": {"type": "string"},
+    "goal": {
+      "type": "object", "additionalProperties": false, "required": ["text", "measure", "target", "weeks"],
+      "properties": {
+        "text": {"type": "string"},
+        "measure": {"enum": ["qualified_calls_booked"]},
+        "target": {"type": "integer", "minimum": 1},
+        "secondary": {"type": "object", "properties": {"measure": {"type": "string"}, "target": {"type": "integer"}}},
+        "weeks": {"type": "integer", "minimum": 1},
+        "at_risk_when": {"type": "string"}
+      }
+    },
+    "rules": {
+      "type": "array", "minItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "text", "owner", "scope", "kind"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^R[0-9]+$"},
+          "text": {"type": "string"},
+          "owner": {"type": "string"},
+          "scope": {"type": "object", "additionalProperties": false, "required": ["level"],
+            "properties": {"level": {"enum": ["business", "product", "agent"]}, "target": {"type": "string"}}},
+          "kind": {"enum": ["contact", "frequency", "approval", "price", "truth", "safety", "delivery", "memory", "ownership", "calendar"]},
+          "params": {"type": "object"},
+          "since": {"type": "string"}
+        }
+      }
+    },
+    "policy": {
+      "description": "Default policy tier per action kind. Rules can only make an action stricter.",
+      "type": "object", "additionalProperties": {"enum": ["act", "act_and_tell", "wait", "never"]}
+    },
+    "calendar": {"type": "object"}
+  }
+}

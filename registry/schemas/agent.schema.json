@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "operator-agent/agent.schema.json",
+  "title": "Agent record",
+  "description": "One agent of the operator system. Every agent is an instance of the same executor; this record is all that differs between them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "role", "instructions", "model", "tools", "triggers", "context_recipe", "lineage"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "role": {"enum": ["lead", "specialist"]},
+    "owns": {"description": "Pipeline stages this agent owns; a prospect has one owner agent at a time.", "type": "array", "items": {"type": "string"}},
+    "instructions": {"type": "string", "minLength": 20},
+    "model": {
+      "type": "object", "additionalProperties": false, "required": ["use"],
+      "properties": {
+        "use": {"enum": ["none", "small", "large"], "description": "none: plain code only. small/large: a model is asked for wording or reading; plain code decides."},
+        "purpose": {"type": "string"},
+        "max_output_tokens": {"type": "integer", "minimum": 16}
+      }
+    },
+    "tools": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "triggers": {"type": "array", "items": {"enum": ["heartbeat", "new_prospect", "reply", "owner_decision", "pilot_status", "followup_due", "owner_change", "session_start"]}, "minItems": 1},
+    "context_recipe": {
+      "type": "object", "additionalProperties": false, "required": ["sources", "may_write", "kept_out", "budget_tokens"],
+      "properties": {
+        "sources": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["name", "from", "form", "budget_tokens"],
+            "properties": {
+              "name": {"type": "string"},
+              "from": {"enum": ["product_registry", "owner_registry", "pipeline", "memory:prospect", "memory:person", "memory:work", "memory:business", "thread", "goal_report", "event", "calendar", "approvals"]},
+              "form": {"type": "string"},
+              "budget_tokens": {"type": "integer", "minimum": 10}
+            }
+          }
+        },
+        "may_write": {"type": "array", "items": {"type": "string"}},
+        "kept_out": {"type": "array", "items": {"type": "string"}},
+        "budget_tokens": {"type": "integer", "minimum": 50}
+      }
+    },
+    "rules_in_scope": {"type": "array", "items": {"type": "string", "pattern": "^R[0-9]+$"}},
+    "lineage": {
+      "type": "object", "additionalProperties": false, "required": ["created"],
+      "properties": {
+        "created": {"type": "string"},
+        "previous_version": {"type": ["string", "null"]},
+        "change": {"type": "string"},
+        "evidence": {"type": "string"}
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+id: research
+version: 1.0.0
+role: specialist
+owns: [new, researched, not_a_fit]
+instructions: For one new prospect team, score how well each registered product fits from the team's public facts (stack, backlog, budget, size), pick the product and the two people to write to first (the decider and one influencer, never more than two), and record a one-line signal for the first message. Mark the team not a fit when no product fits, with the reason.
+model: {use: none, purpose: "fit is scored against the product entries' stacks and does-not-fit lists"}
+tools: [read_prospect, read_products, score_fit, write_research]
+triggers: [new_prospect, session_start]
+context_recipe:
+  budget_tokens: 760
+  sources:
+    - {name: team, from: pipeline, form: "the one team's public facts and people (role, decides or not)", budget_tokens: 300}
+    - {name: products, from: product_registry, form: "per product: fits, does not fit, stacks", budget_tokens: 360}
+    - {name: rules, from: owner_registry, form: "R3", budget_tokens: 60}
+  may_write: ["memory:prospect (fit, product, signal, chosen contacts)", "pipeline.state"]
+  kept_out: ["prices", "message threads", "other teams", "facts people share only when asked well"]
+rules_in_scope: [R3]
+lineage: {created: "2026-12-24", previous_version: null, change: "first version"}

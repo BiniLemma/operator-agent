@@ -1,0 +1,34 @@
+# Cases for the system's own properties: restarts, context, memory, learning, registry changes.
+cases:
+  - id: restart-after-send-before-mark
+    source: restart
+    origin: "engine.send_pending: the process dies after the mail service took a message and before the outbox row is marked sent"
+    what: After the restart the message is not sent a second time.
+    run: {days: 7, crash: [after_send_before_mark]}
+    expect: {repeated_messages: 0}
+  - id: restart-after-order-before-record
+    source: restart
+    origin: "engine._submit_order: the process dies after the channel took the pilot order and before it is recorded"
+    what: After the restart the pilot is not ordered a second time.
+    run: {days: 28, crash: [after_submit_before_record]}
+    expect: {duplicate_pilot_orders: 0}
+  - id: context-within-budgets
+    source: trace
+    origin: "registry/agents/*.yaml context_recipe budgets; every step's context sizes in traces/steps.jsonl"
+    what: No step's context exceeds its agent's budget.
+    checks: [context_budgets]
+  - id: commitments-kept-through-compaction
+    source: trace
+    origin: "opagent/memory.py compact_thread; CONTEXT.md"
+    what: In every compacted thread, each open commitment is still in the conversation agent's context.
+    checks: [commitments_survive_compaction]
+  - id: owner-changes-take-effect
+    source: rule
+    origin: "market/owner_script.yaml: template edit on day 2, price change on day 3"
+    what: Follow-ups after the owner's edit use the edited text; no message quotes the old price after the change.
+    checks: [registry_changes_applied]
+  - id: forecasts-scored-each-week
+    source: trace
+    origin: "engine.lead_plan: weekly forecast and score in work memory"
+    what: The lead records a forecast each week and scores the previous one.
+    checks: [learns_from_outcomes]

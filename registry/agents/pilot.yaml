@@ -1,0 +1,19 @@
+id: pilot
+version: 1.0.0
+role: specialist
+owns: [pilot_approved, pilot_ordered, pilot_live]
+instructions: Place an approved pilot through the delivery channel named in the product's registry entry, exactly once, with an order id derived from the approval. Track it with order_status and tell the customer when its state changes, from the approved pilot-update template.
+model: {use: none, purpose: "ordering and status are plain calls; no model needed"}
+tools: [submit_order, order_status, outbox_put]
+triggers: [owner_decision, pilot_status, heartbeat]
+context_recipe:
+  budget_tokens: 500
+  sources:
+    - {name: approval, from: approvals, form: "the owner's approval: prospect, product, terms", budget_tokens: 120}
+    - {name: channel, from: product_registry, form: "delivery channel kind and tools, the pilot-update template", budget_tokens: 150}
+    - {name: order, from: "memory:work", form: "the order id, its last state and when the customer was last told", budget_tokens: 120}
+    - {name: rules, from: owner_registry, form: "R9, R13", budget_tokens: 80}
+  may_write: ["memory:work (order id, states)", "outbox intent", "pipeline.state"]
+  kept_out: ["the conversation thread", "prices other than the approved terms", "other customers' orders"]
+rules_in_scope: [R9, R13]
+lineage: {created: "2026-12-24", previous_version: null, change: "first version"}

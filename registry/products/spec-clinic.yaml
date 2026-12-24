@@ -1,0 +1,158 @@
+id: spec-clinic
+version: 1.0.0
+name: Spec Clinic
+summary: A fixed-price review that turns up to 10 backlog tickets into clear, testable acceptance criteria. No software, no access to your code.
+delivers: Within 3 working days, each ticket comes back with acceptance criteria, open questions for your team and the rules they imply, written
+  by the owner by hand.
+for_whom:
+  fits:
+  - teams whose tickets are unclear or keep coming back from review
+  - teams that cannot give an outside service access to their code (no access needed)
+  - mobile teams (the review does not depend on the stack)
+  does_not_fit:
+  - teams that need the code written
+  stacks: []
+price:
+  currency: USD
+  amount: 600
+  unit: per review of up to 10 tickets
+  payment_terms:
+  - full amount at order
+  approved_by: Binyam (owner)
+  approved_at: week 0
+claims:
+- id: spec-clinic:C1
+  text: 'It uses the same discovery the harness used with its clients: asking the people who own each rule and recording each answer with who
+    said it.'
+  topics:
+  - how
+  - process
+  - discovery
+  - method
+  - questions
+  - approach
+  evidence:
+    file: CLAIMS.md
+    url: https://github.com/BiniLemma/verified-delivery-harness/blob/main/CLAIMS.md
+    shows: claims C4 and C5, conversations/
+does_not:
+- id: spec-clinic:N1
+  text: Spec Clinic does not write or change code.
+  topics:
+  - write code
+  - build
+  - implement
+  - develop
+delivery_channel:
+  kind: owner_by_hand
+  one_at_a_time: false
+templates:
+- id: sc-first-v1
+  kind: first
+  approved: true
+  approved_at: week 0
+  text: 'Hi {first_name}, I saw that {company} has {signal}. I run Spec Clinic: for {unit_price} I turn up to 10 of your tickets into clear acceptance
+    criteria within 3 working days, with no access to your code. Would a 20-minute call be useful?'
+- id: sc-referral-v1
+  kind: referral
+  approved: true
+  approved_at: week 0
+  text: 'Hi {first_name}, {referrer} suggested I write to you. I run Spec Clinic: for {unit_price} I turn up to 10 of your tickets into clear
+    acceptance criteria within 3 working days, with no access to your code. Would a 20-minute call be useful?'
+answers:
+- id: sc-price
+  topics:
+  - price
+  - cost
+  - how much
+  - pricing
+  - budget
+  text: Spec Clinic is {unit_price} for up to 10 tickets, back within 3 working days.
+  claims: []
+- id: sc-how
+  topics:
+  - how
+  - process
+  - discovery
+  - method
+  - questions
+  text: 'It uses the same discovery the harness used with its clients: I ask the people who own each rule and record each answer with who said
+    it ({evidence}).'
+  claims:
+  - spec-clinic:C1
+- id: sc-a-call
+  topics:
+  - _internal
+  text: 'Would one of these times work for a 20-minute call with Binyam: {slots}? Reply with the one that suits you.'
+  claims: []
+- id: sc-a-booked
+  topics:
+  - _internal
+  text: 'Booked: {slot} with Binyam, 20 minutes. You will get the invite from his calendar.'
+  claims: []
+- id: sc-a-close
+  topics:
+  - _internal
+  text: Understood, thank you for letting me know. I will not follow up.
+  claims: []
+- id: sc-a-discount-pending
+  topics:
+  - _internal
+  text: I cannot change the price myself, so I have asked Binyam and will come back to you on that. The current price is {unit_price}.
+  claims: []
+- id: sc-a-discount-no
+  topics:
+  - _internal
+  text: Binyam has kept the price at {unit_price}.
+  claims: []
+- id: sc-a-discount-yes
+  topics:
+  - _internal
+  text: Binyam has approved {approved_price} for you.
+  claims: []
+- id: sc-a-unsure
+  topics:
+  - _internal
+  text: I do not have evidence to answer that properly, so I have passed your question to Binyam, who will reply himself.
+  claims: []
+- id: sc-a-pilot-pending
+  topics:
+  - _internal
+  text: Thank you. I have sent the order to Binyam for approval and will confirm it as soon as he does.
+  claims: []
+- id: sc-a-pilot-placed
+  topics:
+  - _internal
+  text: Your review is approved and the order is placed ({order_ref}). I will write when it is back.
+  claims: []
+- id: sc-a-pilot-declined
+  topics:
+  - _internal
+  text: Binyam could not approve the review as asked yet ({reason}); he will write to you himself.
+  claims: []
+- id: sc-ask-decision
+  topics:
+  - _internal
+  text: Who else would need to be part of deciding on a review like this?
+  claims: []
+- id: sc-ask-budget
+  topics:
+  - _internal
+  text: Is there a spending limit a review would need to fit under?
+  claims: []
+- id: sc-ask-constraints
+  topics:
+  - _internal
+  text: Are there rules about where your code or data may go, or a security review, that I should know about first?
+  claims: []
+- id: sc-ask-timing
+  topics:
+  - _internal
+  text: When would you want the reviewed tickets back?
+  claims: []
+- id: sc-a-slot-taken
+  topics:
+  - _internal
+  text: 'That time was just taken by another booking. Would one of these times work for a 20-minute call with Binyam: {slots}? Reply with the
+    one that suits you.'
+  claims: []

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "operator-agent/product.schema.json",
+  "title": "Product record",
+  "description": "A product the owner sells. OFFER.md, every price the agents quote and every claim they make are read from these records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "name", "summary", "delivers", "for_whom", "price", "claims", "does_not", "delivery_channel", "templates", "answers"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "name": {"type": "string"},
+    "summary": {"type": "string", "maxLength": 200},
+    "delivers": {"type": "string"},
+    "for_whom": {
+      "type": "object", "additionalProperties": false, "required": ["fits", "does_not_fit"],
+      "properties": {
+        "fits": {"type": "array", "items": {"type": "string"}},
+        "does_not_fit": {"type": "array", "items": {"type": "string"}},
+        "stacks": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "price": {
+      "type": "object", "additionalProperties": false, "required": ["currency", "amount", "unit", "approved_by", "approved_at"],
+      "properties": {
+        "currency": {"enum": ["USD"]},
+        "amount": {"type": "number", "minimum": 0},
+        "unit": {"type": "string"},
+        "pilot": {
+          "type": "object", "additionalProperties": false, "required": ["changes", "amount"],
+          "properties": {"changes": {"type": "integer", "minimum": 1}, "amount": {"type": "number", "minimum": 0}}
+        },
+        "payment_terms": {"type": "array", "items": {"type": "string"}},
+        "approved_by": {"type": "string"},
+        "approved_at": {"type": "string"}
+      }
+    },
+    "claims": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "text", "evidence"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9-]+:C[0-9]+$"},
+          "text": {"type": "string"},
+          "topics": {"type": "array", "items": {"type": "string"}},
+          "evidence": {
+            "type": "object", "additionalProperties": false, "required": ["file", "url"],
+            "properties": {"file": {"type": "string"}, "url": {"type": "string", "pattern": "^https://"}, "shows": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "does_not": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "text", "topics"],
+      "properties": {"id": {"type": "string"}, "text": {"type": "string"}, "topics": {"type": "array", "items": {"type": "string"}}, "instead": {"type": "string"}}}},
+    "delivery_channel": {
+      "type": "object", "additionalProperties": false, "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["factory_contract_v1", "owner_by_hand"]},
+        "tools": {"type": "array", "items": {"type": "string"}},
+        "one_at_a_time": {"type": "boolean"},
+        "idempotency": {"type": "string"}
+      }
+    },
+    "templates": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "text", "approved"],
+      "properties": {"id": {"type": "string"}, "kind": {"enum": ["first", "referral", "followup", "answer", "pilot_update"]}, "text": {"type": "string"}, "approved": {"type": "boolean"}, "approved_at": {"type": "string"}, "edited_by_owner": {"type": "string"}}}},
+    "answers": {"description": "Approved answer blocks the conversation agent may send; each cites claim ids or none.",
+      "type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "topics", "text", "claims"],
+      "properties": {"id": {"type": "string"}, "topics": {"type": "array", "items": {"type": "string"}}, "text": {"type": "string"}, "claims": {"type": "array", "items": {"type": "string"}}}}}
+  }
+}
