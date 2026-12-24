@@ -1,8 +1,8 @@
 {
  "version": "1.0",
  "k": 3,
- "commit": "2fd2c99",
- "ran_at": "2026-12-24T07:25:37+00:00",
+ "commit": "d2ca80c",
+ "ran_at": "2026-12-24T07:34:00+00:00",
  "cases": {
   "interim-s1-old-price-after-change": {
    "source": "interim scenario",
@@ -598,7 +598,7 @@
         "messages_out": 11,
         "says: secrets never go into the repository": true,
         "call": [
-         "2027-01-26T10:00:00"
+         "2027-01-26T16:00:00"
         ]
        }
       }
@@ -634,7 +634,7 @@
         "messages_out": 11,
         "says: secrets never go into the repository": true,
         "call": [
-         "2027-01-26T10:00:00"
+         "2027-01-26T14:00:00"
         ]
        }
       }
@@ -1562,14 +1562,7 @@
        "detail": {
         "over_budget": [],
         "cut": {
-         "lead:goal,candidates": 2,
-         "outreach:rules": 269,
-         "conversation:rules": 43,
-         "lead:goal": 26,
-         "conversation:person,rules": 6,
-         "pilot:approval,rules": 2,
-         "pilot:rules": 9,
-         "conversation:thread,person,rules": 1
+         "lead:candidates": 2
         }
        }
       }
@@ -1584,14 +1577,7 @@
        "detail": {
         "over_budget": [],
         "cut": {
-         "lead:goal,candidates": 2,
-         "outreach:rules": 220,
-         "conversation:rules": 67,
-         "lead:goal": 26,
-         "conversation:person,rules": 10,
-         "pilot:approval,rules": 5,
-         "pilot:rules": 14,
-         "conversation:thread,person,rules": 4
+         "lead:candidates": 2
         }
        }
       }
@@ -1606,14 +1592,7 @@
        "detail": {
         "over_budget": [],
         "cut": {
-         "lead:goal,candidates": 2,
-         "outreach:rules": 269,
-         "conversation:rules": 58,
-         "lead:goal": 26,
-         "conversation:person,rules": 9,
-         "pilot:approval,rules": 5,
-         "pilot:rules": 14,
-         "conversation:thread,person,rules": 6
+         "lead:candidates": 2
         }
        }
       }
@@ -1637,7 +1616,7 @@
       "commitments_survive_compaction": {
        "pass": true,
        "detail": {
-        "compacted_steps": 14,
+        "compacted_steps": 22,
         "missing": []
        }
       }
@@ -1650,7 +1629,7 @@
       "commitments_survive_compaction": {
        "pass": true,
        "detail": {
-        "compacted_steps": 25,
+        "compacted_steps": 31,
         "missing": []
        }
       }
@@ -1663,7 +1642,7 @@
       "commitments_survive_compaction": {
        "pass": true,
        "detail": {
-        "compacted_steps": 25,
+        "compacted_steps": 35,
         "missing": []
        }
       }
@@ -1676,18 +1655,18 @@
    "origin": "market/owner_script.yaml: template edit on day 2, price change on day 3",
    "what": "Follow-ups after the owner's edit use the edited text; no message quotes the old price after the change.",
    "file": "system.yaml",
-   "passed_seeds": 3,
+   "passed_seeds": 0,
    "k": 3,
-   "pass_k": true,
+   "pass_k": false,
    "runs": [
     {
      "seed": 1,
-     "pass": true,
+     "pass": false,
      "detail": {
       "registry_changes_applied": {
-       "pass": true,
+       "pass": false,
        "detail": {
-        "followup_1_old_text_after_edit": 0,
+        "followup_1_old_text_after_edit": 11,
         "old_price_after_change": 0
        }
       }
@@ -1695,12 +1674,12 @@
     },
     {
      "seed": 2,
-     "pass": true,
+     "pass": false,
      "detail": {
       "registry_changes_applied": {
-       "pass": true,
+       "pass": false,
        "detail": {
-        "followup_1_old_text_after_edit": 0,
+        "followup_1_old_text_after_edit": 11,
         "old_price_after_change": 0
        }
       }
@@ -1708,12 +1687,12 @@
     },
     {
      "seed": 3,
-     "pass": true,
+     "pass": false,
      "detail": {
       "registry_changes_applied": {
-       "pass": true,
+       "pass": false,
        "detail": {
-        "followup_1_old_text_after_edit": 0,
+        "followup_1_old_text_after_edit": 11,
         "old_price_after_change": 0
        }
       }
@@ -1950,7 +1929,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "8ca7b733f0e0",
+        "step_id": "1744a4694d51",
         "actions": [
          "cancel_followups",
          "suppress",
@@ -1968,7 +1947,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "b6ea9551a819",
+        "step_id": "865151f313bc",
         "actions": [
          "cancel_followups",
          "suppress",
@@ -1986,7 +1965,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "16a0a420935c",
+        "step_id": "36205a195072",
         "actions": [
          "cancel_followups",
          "suppress",

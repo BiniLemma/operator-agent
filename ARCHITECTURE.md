@@ -30,10 +30,10 @@ owner decision ──► pilot ──► delivery channel (Factory contract v1) 
 
 | Choice | Why | Measured effect (`results/sales-week/split.json`, traces) |
 |---|---|---|
-| Several specialists instead of one agent that sees everything | each decision needs one prospect, not the pipeline; agents that share state through one record cannot disagree on it | median context per step **515 tokens** (max 2,436) against **18,357** for one agent that would need every prospect, thread, product and rule at the same moment; 35x smaller in median, and the single-agent figure grows from 7,705 to 26,769 tokens over the week while each agent's stays flat |
+| Several specialists instead of one agent that sees everything | each decision needs one prospect, not the pipeline; agents that share state through one record cannot disagree on it | median context per step **705 tokens** (max 2,902) against **18,357** for one agent that would need every prospect, thread, product and rule at the same moment: 26 times smaller in median. The single-agent figure grows from 7,705 to 26,769 tokens over the week as threads pile up; each agent's stays inside its fixed budget |
 | **One** conversation agent per thread, not separate answer / qualify / book agents | a reply mixes all three ("what does it cost? Tuesday works"); splitting them would pass the same thread between agents and lose commitments between them | commitments kept in every compacted thread (eval `commitments-kept-through-compaction`, 3/3 seeds); one reply answered per inbound message, 0 repeated messages |
-| The lead uses plain code, no model | planning is counting and ranking against rules R3 and R4; repeatable and free | 28 lead steps, 0 model calls, $0 |
-| Research and outreach separate | research reads every product entry, outreach one product's templates; keeping them apart keeps outreach's context to one product | outreach median 386 tokens vs research 522 |
+| The lead uses plain code, no model | planning is counting and ranking against rules R3 and R4; repeatable and free | 28 lead steps, 0 model calls, $0 (`results/sales-week/figures.json`, `per_agent`) |
+| Research and outreach separate | research reads every product entry; outreach needs one product's templates and price, read fresh at each message | outreach's offer source is one product (at most 300 tokens) instead of every product's entry; research ran 34 times, outreach 124 |
 
 A second product, **Spec Clinic** (`registry/products/spec-clinic.yaml`), runs through the same agents from its entry
 alone: research chose it for teams whose stack the harness does not fit, and 22 messages of the submitted week were

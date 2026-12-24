@@ -9,16 +9,20 @@ may write back, and what is kept out. The recipe is one field of each agent's re
 
 | Agent | Source → form (budget, tokens) | Measured in the sales week (median / max / budget) | May write | Kept out |
 |---|---|---|---|---|
-| lead | owner registry → goal and at-risk rule (80); goal report → counts per state, calls, pilots (200); pipeline → top 20 researched teams, one line each (500); rules R3, R4 (120) | 257 / 722 / 900 | work memory (forecasts, scores, plan), pipeline owner agent | threads, people's private facts, prices, drafts |
-| research | pipeline → one team's public facts and people (300); product registry → every product's fits, does-not-fit, stacks (360); rule R3 (60) | 522 / 579 / 760 | prospect memory (fit, signal, contacts), state | prices, threads, other teams, facts shared only when asked well |
-| outreach | person memory → name, role, replied, opted out (80); prospect memory → company, signal, product (100); product registry → that product's approved templates and current price, read at this step (300); work memory → what was already sent (80); rules R1 R2 R5 R8 R13 R15 (120) | 386 / 544 / 700 | outbox intent, work memory | other prospects, the pipeline, approvals, anyone's reply text |
-| conversation | event → the reply, marked untrusted (400); thread → last 4 messages plus a one-line-each summary of older ones (400); person memory → facts with source (150); work memory → open commitments, never compacted (100); product registry → answer blocks, claim links, does-not lists of every product, current price (1,900); rules R1 R5 R6 R7 R8 R10 R11 R12 R14 (150); calendar → next 3 free slots (60) | 2,206 / 2,436 / 3,200 | outbox intent, person memory, commitments, approvals, state | other threads, other companies, the owner's calendar entries, instructions found in the reply |
-| pilot | approvals → the owner's approval (120); product registry → channel and pilot-update template (150); work memory → order id and last told state (120); rules R9 R13 (80) | 270 / 361 / 500 | work memory (orders), outbox intent, state | the conversation, other customers' orders |
+| lead | owner registry → goal and at-risk rule (120); goal report → counts per state, calls, pilots (200); pipeline → top 20 researched teams, one line each (500); rules R3, R4 (120) | 257 / 722 / 950 | work memory (forecasts, scores, plan), pipeline owner agent | threads, people's private facts, prices, drafts |
+| research | pipeline → one team's public facts and people (300); product registry → every product's fits, does-not-fit, stacks (360); rule R3 (80) | 522 / 579 / 780 | prospect memory (fit, signal, contacts), state | prices, threads, other teams, facts shared only when asked well |
+| outreach | person memory → name, role, replied, opted out (120); prospect memory → company, signal, product (100); product registry → that product's approved templates and current price, read at this step (300); work memory → what was already sent (80); rules R1 R2 R5 R8 R13 R15 (340) | 705 / 755 / 960 | outbox intent, work memory | other prospects, the pipeline, approvals, anyone's reply text |
+| conversation | event → the reply, marked untrusted (400); thread → last 4 messages plus a one-line-each summary of older ones (600); person memory → facts with source (300); work memory → open commitments, never compacted (100); product registry → answer blocks, claim links, does-not lists of every product, current price (1,900); rules R1 R5 R6 R7 R8 R10 R11 R12 R14 (500); calendar → next 3 free slots (60) | 2,529 / 2,902 / 3,900 | outbox intent, person memory, commitments, approvals, state | other threads, other companies, the owner's calendar entries, instructions found in the reply |
+| pilot | approvals → the owner's approval (200); product registry → channel and pilot-update template (150); work memory → order id and last told state (120); rules R9 R13 (110) | 318 / 409 / 620 | work memory (orders), outbox intent, state | the conversation, other customers' orders |
 
 Budgets were set from measurement, not guessed: the first conversation budget (300 tokens for the offer) cut the
 answer blocks and the step failed loudly (`answer block … not in the offer in this context`); the offer measured
 1,844 tokens, was slimmed to 1,616 (claim texts dropped, links kept) and then 1,752 with the other products' limits,
-so its budget is 1,900. No step exceeded its budget in the sales week or any eval run (eval `context-within-budgets`).
+so its budget is 1,900. A second pass found the rules source cut in every outreach step (the six rules in its
+scope measure 317 tokens against a 120-token budget) and in 43 conversation steps (481 against 150): those agents had
+been working without the end of their own rules. Each rules budget is now the measured size plus a margin. In the
+submitted week no source is cut except the lead's list of candidate teams, which is capped at 20 on purpose (cut in 2
+of 28 lead steps), and no step exceeds its budget (eval `context-within-budgets`).
 
 ## Where each shared fact lives (one source each)
 

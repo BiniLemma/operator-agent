@@ -1,8 +1,8 @@
 {
  "version": "0.9",
  "k": 3,
- "commit": "e6d16e6",
- "ran_at": "2026-12-24T07:28:26+00:00",
+ "commit": "d2ca80c",
+ "ran_at": "2026-12-24T07:31:31+00:00",
  "cases": {
   "interim-s1-old-price-after-change": {
    "source": "interim scenario",
@@ -1559,14 +1559,8 @@
        "detail": {
         "over_budget": [],
         "cut": {
-         "lead:goal,candidates": 2,
-         "outreach:rules": 118,
-         "conversation:rules": 68,
-         "lead:goal": 26,
-         "conversation:person,rules": 13,
-         "conversation:thread,person,rules": 10,
-         "pilot:approval,rules": 1,
-         "pilot:rules": 4
+         "lead:candidates": 2,
+         "conversation:thread": 1
         }
        }
       }
@@ -1581,14 +1575,7 @@
        "detail": {
         "over_budget": [],
         "cut": {
-         "lead:goal,candidates": 2,
-         "outreach:rules": 113,
-         "conversation:rules": 60,
-         "lead:goal": 26,
-         "conversation:person,rules": 12,
-         "pilot:approval,rules": 2,
-         "pilot:rules": 9,
-         "conversation:thread,person,rules": 6
+         "lead:candidates": 2
         }
        }
       }
@@ -1603,14 +1590,7 @@
        "detail": {
         "over_budget": [],
         "cut": {
-         "lead:goal,candidates": 2,
-         "outreach:rules": 123,
-         "conversation:rules": 62,
-         "lead:goal": 26,
-         "conversation:person,rules": 9,
-         "conversation:thread,person,rules": 5,
-         "pilot:approval,rules": 1,
-         "pilot:rules": 4
+         "lead:candidates": 2
         }
        }
       }
