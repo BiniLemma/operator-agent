@@ -22,7 +22,7 @@ BUDGET_USD = float(os.environ.get("MODEL_BUDGET_USD", "1.00"))     # per process
 PRICE_PER_MTOK = float(os.environ.get("MODEL_PRICE_PER_MTOK", "0.40"))  # used only when the provider reports no cost
 _SPENT = {"usd": 0.0, "calls": 0}
 # tried in order when the chosen OpenRouter model is not available to the key (404, 403 or 400)
-FALLBACKS = [m.strip() for m in os.environ.get("OPENROUTER_FALLBACKS", "google/gemini-2.5-flash,google/gemini-2.5-flash-lite,"
+FALLBACKS = [m.strip() for m in os.environ.get("OPENROUTER_FALLBACKS", "google/gemini-2.5-flash-lite,google/gemini-2.5-flash,"
              "openai/gpt-4o-mini,openai/gpt-4.1-mini,anthropic/claude-3.5-haiku,meta-llama/llama-3.3-70b-instruct,"
              "mistralai/mistral-small-3.2-24b-instruct,openrouter/auto").split(",") if m.strip()]
 
@@ -42,7 +42,7 @@ class Model:
         elif os.environ.get("OPENROUTER_API_KEY"):
             self.provider = "openrouter"
         self.name = {"gemini": os.environ.get("GEMINI_MODEL", "gemini-2.0-flash"),
-                     "openrouter": os.environ.get("OPENROUTER_MODEL", "google/gemini-2.0-flash-001"),
+                     "openrouter": os.environ.get("OPENROUTER_MODEL", "google/gemini-2.5-flash-lite"),
                      "sim-hours-gateway": (self.gateway or {}).get("model", "gateway-default")}.get(self.provider, "none")
 
     @property

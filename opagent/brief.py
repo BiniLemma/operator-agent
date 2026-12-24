@@ -79,6 +79,18 @@ def extract(brief, model=None) -> dict:
             out["source"] = "model, checked by plain code"
     if not data:
         data = heuristic(text)
+    # numbers may come back as text ("$900", "1,600 USD"): read them as numbers
+    for p in data.get("products") or []:
+        for k in ("price", "pilot_price", "pilot_units"):
+            p[k] = _num(p.get(k))
+    # a model reading with no priced product falls back to plain code's reading of the prices
+    if not any(p.get("price") for p in data.get("products") or []):
+        h = heuristic(text)
+        if h.get("products"):
+            data["products"] = h["products"]
+            out["source"] += "; prices from plain code (the model gave none)"
+        if not data.get("owner_name"):
+            data["owner_name"] = h.get("owner_name")
     # guard: a claim stays only if its quote is in the brief
     nt = _norm(text)
     dropped = []
@@ -95,6 +107,13 @@ def extract(brief, model=None) -> dict:
     out["dropped_claims"] = dropped
     out["brief_chars"] = len(text)
     return out
+
+
+def _num(v):
+    if v is None or isinstance(v, (int, float)):
+        return v
+    m = re.search(r"[0-9][0-9,]*(?:\.[0-9]+)?", str(v))
+    return float(m.group(0).replace(",", "")) if m else None
 
 
 def heuristic(text: str) -> dict:
@@ -227,10 +246,16 @@ def install(reg: Registry, offer: dict, at: str) -> dict:
     reg.owner = owner
     if new:
         reg.products = new
+    else:
+        # nothing priced in the brief: keep nothing of mine on sale by mistake; the owner is told and outreach waits
+        for p in reg.products.values():
+            for t in p["templates"]:
+                t["approved"] = False
     reg.history.append({"kind": "brief", "id": "session", "from": "registry on disk", "to": list(new) or "unchanged",
                         "at": at, "by": "owner's brief", "reason": f"{len(new)} products, {len(added)} rules from the brief",
                         "patch": {}})
-    return {"products": list(new), "rules_added": [r["id"] for r in added], "owner": owner["name"],
+    return {"products": list(new), "no_priced_product": not new, "source": offer.get("source"),
+            "rules_added": [r["id"] for r in added], "owner": owner["name"],
             "claims": {pid: len(p["claims"]) for pid, p in new.items()}, "dropped_claims": offer.get("dropped_claims", [])}
 
 

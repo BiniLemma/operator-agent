@@ -261,3 +261,15 @@ def test_brief_becomes_products_and_rules_and_checks_quotes():
     assert [c["text"] for c in p["claims"]] == ["Found 40 broken joins at Kestrel Bank."]
     assert all(not t["approved"] for t in p["templates"])                 # new templates wait for the owner (R8)
     assert any((r.get("params") or {}).get("ban_companies") == ["Orbit Ltd"] for r in reg.owner["rules"])
+
+
+def test_brief_prices_given_as_text_and_missing_prices_fall_back():
+    from opagent import brief as B
+    text = "Owner: Maya Chen. Product: Fernway Audit, a data quality audit. Price: $900 per audit."
+    off = B.extract(text, FakeModel({"owner_name": "Maya Chen", "products": [{"name": "Fernway Audit", "price": "$900"}]}))
+    assert off["products"][0]["price"] == 900.0
+    off = B.extract(text, FakeModel({"owner_name": "Maya Chen", "products": [{"name": "Fernway Audit"}]}))
+    assert off["products"][0]["price"] == 900.0 and "plain code" in off["source"]
+    reg = Registry.load()
+    out = B.install(reg, B.extract("Nothing priced here.", None), "t")
+    assert out["no_priced_product"] and not any(t["approved"] for p in reg.products.values() for t in p["templates"])

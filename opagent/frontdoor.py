@@ -235,6 +235,9 @@ class Session:
         import opagent.engine as E
         E.OWNER["name"] = self.reg.owner["name"]
         self.store.kv_put("brief_installed", out)
+        if out.get("no_priced_product"):
+            self.store.note_owner(self.engine.now, "brief", "No priced product could be read from the brief; nothing is "
+                                  "offered until the owner's offer is clear.")
         self.engine.trace({"step_id": "brief", "at": self.engine.now, "agent": "registry",
                            "actions": [{"do": "install_brief", "outcome": out}], "model": offer.get("model")})
 
@@ -443,6 +446,7 @@ def status(args: dict | None = None) -> dict:
     return {"healthy": not s.errors, "session_id": s.sid, "stopped": bool(s.store.kv_get("kill_switch", False)),
             "virtual_now": s.engine.now, "goal": rep, "world": s.connected, "market": s.store.kv_get("market_loaded", {}),
             "pending_approvals": len(s.store.approvals("pending")), "errors": len(s.errors),
+            "brief": s.store.kv_get("brief_installed", {}),
             "model": {"provider": s.engine.model.provider, "name": s.engine.model.name, **__import__("opagent.llm", fromlist=["spent"]).spent()}}
 
 
