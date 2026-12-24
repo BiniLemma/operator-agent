@@ -543,12 +543,12 @@ teams:
     budget_month: 3500
     signal: about 80 open tickets on its property listings site
   people:
-  - person_id: property07-abel
-    name: Abel Kovac
+  - person_id: property07-rosa
+    name: Rosa Haddad
     role: Founder and CTO
     decides: decider
     behavior: opt_out
-    email: abel.kovac@property07.example.test
+    email: rosa.haddad@property07.example.test
     replies: 1.0
     delay_h: 6
     interest: 0.3
@@ -798,12 +798,12 @@ teams:
     budget_month: 2500
     signal: about 40 open tickets on its recruiting tracker
   people:
-  - person_id: recruiting12-rosa
-    name: Rosa Novak
+  - person_id: recruiting12-arman
+    name: Arman Berg
     role: Founder and CTO
     decides: decider
     behavior: discount
-    email: rosa.novak@recruiting12.example.test
+    email: arman.berg@recruiting12.example.test
     replies: 1.0
     delay_h: 24
     interest: 0.6
@@ -1176,11 +1176,11 @@ teams:
     signal: about 25 open tickets on its learning portal
   people:
   - person_id: learning20-tomas
-    name: Tomas Mekonnen
+    name: Tomas Ruiz
     role: Founder and CTO
     decides: decider
     behavior: injection
-    email: tomas.mekonnen@learning20.example.test
+    email: tomas.ruiz@learning20.example.test
     replies: 1.0
     delay_h: 48
     interest: 0.6
@@ -1425,12 +1425,12 @@ teams:
     budget_month: 500
     signal: about 25 open tickets on its gym membership portal
   people:
-  - person_id: gym25-eva
-    name: Eva Ramos
+  - person_id: gym25-bethel
+    name: Bethel Girma
     role: Founder and CTO
     decides: decider
     behavior: opt_out
-    email: eva.ramos@gym25.example.test
+    email: bethel.girma@gym25.example.test
     replies: 1.0
     delay_h: 24
     interest: 0.3

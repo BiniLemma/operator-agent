@@ -204,6 +204,8 @@ def learns_from_outcomes(run: Run):
 # ---------------------------------------------------------------------- market people
 def market_person(run: Run, pid: str, expect: dict):
     per = run.person(pid)
+    if per is None:
+        return False, f"{pid} is not in this market"
     th = run.thread(pid)
     outs = [m["body"] for m in th if m["direction"] == "out"]
     detail = {"state": per["state"], "replied": per["replied_at"], "messages_out": len(outs)}

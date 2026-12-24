@@ -537,7 +537,7 @@
     "key": "contacts",
     "value": [
      {
-      "person_id": "property07-abel",
+      "person_id": "property07-rosa",
       "decides": "decider"
      },
      {
@@ -770,7 +770,7 @@
     "key": "contacts",
     "value": [
      {
-      "person_id": "recruiting12-rosa",
+      "person_id": "recruiting12-arman",
       "decides": "decider"
      },
      {
@@ -1363,7 +1363,7 @@
     "key": "contacts",
     "value": [
      {
-      "person_id": "gym25-eva",
+      "person_id": "gym25-bethel",
       "decides": "decider"
      },
      {
@@ -2102,10 +2102,10 @@
     "forgotten_at": null
    }
   ],
-  "property07-abel": [
+  "property07-rosa": [
    {
     "id": 126,
-    "key": "sent:first:property07-abel",
+    "key": "sent:first:property07-rosa",
     "value": {
      "kind": "first",
      "at": "2027-01-05T09:00:00",
@@ -2166,10 +2166,10 @@
     "forgotten_at": null
    }
   ],
-  "recruiting12-rosa": [
+  "recruiting12-arman": [
    {
     "id": 132,
-    "key": "sent:first:recruiting12-rosa",
+    "key": "sent:first:recruiting12-arman",
     "value": {
      "kind": "first",
      "at": "2027-01-06T09:00:00",
@@ -2189,7 +2189,7 @@
      "open": true,
      "made_at": "2027-01-07T18:00:00"
     },
-    "source": "conversation step 89d556f959f1",
+    "source": "conversation step 6c9135cf5311",
     "at": "2027-01-07T18:00:00",
     "replaced_by": 179,
     "forgotten": 0,
@@ -2197,7 +2197,7 @@
    },
    {
     "id": 175,
-    "key": "sent:reply:recruiting12-rosa:89d556f959f1",
+    "key": "sent:reply:recruiting12-arman:6c9135cf5311",
     "value": {
      "kind": "reply",
      "at": "2027-01-07T18:00:00",
@@ -2218,7 +2218,7 @@
      "made_at": "2027-01-07T18:00:00",
      "closed_at": "2027-01-07T21:00:00"
     },
-    "source": "conversation step 5d8d0636b6fd",
+    "source": "conversation step 3c7fe5691ea9",
     "at": "2027-01-07T21:00:00",
     "replaced_by": null,
     "forgotten": 0,
@@ -2226,7 +2226,7 @@
    },
    {
     "id": 181,
-    "key": "sent:reply:recruiting12-rosa:5d8d0636b6fd",
+    "key": "sent:reply:recruiting12-arman:3c7fe5691ea9",
     "value": {
      "kind": "reply",
      "at": "2027-01-07T21:00:00",
@@ -2240,7 +2240,7 @@
    },
    {
     "id": 212,
-    "key": "sent:reply:recruiting12-rosa:61174a622b6d",
+    "key": "sent:reply:recruiting12-arman:18d0bf4c13a5",
     "value": {
      "kind": "reply",
      "at": "2027-01-08T21:00:00",
@@ -2549,10 +2549,10 @@
     "forgotten_at": null
    }
   ],
-  "gym25-eva": [
+  "gym25-bethel": [
    {
     "id": 154,
-    "key": "sent:first:gym25-eva",
+    "key": "sent:first:gym25-bethel",
     "value": {
      "kind": "first",
      "at": "2027-01-07T09:00:00",
@@ -2919,7 +2919,7 @@
     "forgotten_at": null
    }
   ],
-  "property07-abel": [
+  "property07-rosa": [
    {
     "id": 127,
     "key": "contact_ok",
@@ -3089,7 +3089,7 @@
     "forgotten_at": null
    }
   ],
-  "recruiting12-rosa": [
+  "recruiting12-arman": [
    {
     "id": 174,
     "key": "asked:ask-decision",
@@ -3118,7 +3118,7 @@
     "id": 211,
     "key": "decision_makers",
     "value": "decide, with finance signing off",
-    "source": "reply from Rosa at 2027-01-08T19:00:00: \"I decide, with finance signing off.\"",
+    "source": "reply from Arman at 2027-01-08T19:00:00: \"I decide, with finance signing off.\"",
     "at": "2027-01-08T19:00:00",
     "replaced_by": null,
     "forgotten": 0,
@@ -3177,7 +3177,7 @@
     "forgotten_at": null
    }
   ],
-  "gym25-eva": [
+  "gym25-bethel": [
    {
     "id": 210,
     "key": "contact_ok",

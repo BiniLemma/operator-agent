@@ -109,7 +109,7 @@
  "per_agent": {
   "research": {
    "steps": 34,
-   "context_tokens": 18090,
+   "context_tokens": 18092,
    "model_calls": 0,
    "model_tokens": 0,
    "cost_usd": 0.0
@@ -123,14 +123,14 @@
   },
   "outreach": {
    "steps": 269,
-   "context_tokens": 112880,
+   "context_tokens": 112883,
    "model_calls": 0,
    "model_tokens": 0,
    "cost_usd": 0.0
   },
   "conversation": {
    "steps": 50,
-   "context_tokens": 107994,
+   "context_tokens": 108000,
    "model_calls": 0,
    "model_tokens": 0,
    "cost_usd": 0.0
@@ -146,7 +146,7 @@
  "per_day": {
   "1": {
    "steps": 46,
-   "context_tokens": 29169,
+   "context_tokens": 29171,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 11
@@ -160,21 +160,21 @@
   },
   "3": {
    "steps": 13,
-   "context_tokens": 13290,
+   "context_tokens": 13291,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 11
   },
   "4": {
    "steps": 21,
-   "context_tokens": 19124,
+   "context_tokens": 19128,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 20
   },
   "5": {
    "steps": 27,
-   "context_tokens": 28380,
+   "context_tokens": 28385,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 24
@@ -195,7 +195,7 @@
   },
   "8": {
    "steps": 43,
-   "context_tokens": 29893,
+   "context_tokens": 29892,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 35
@@ -362,7 +362,7 @@
   },
   "conversation": {
    "steps": 50,
-   "median": 2205,
+   "median": 2206,
    "max": 2436,
    "budget": 3200
   },
@@ -770,7 +770,7 @@
    "company": "Recruitingio Ltd",
    "state": "declined",
    "product": "delivery-harness",
-   "reason": "Rosa declined"
+   "reason": "Arman declined"
   },
   {
    "prospect_id": "warehouse22",
@@ -840,14 +840,14 @@
    "company": "Gymhub Labs",
    "state": "opted_out",
    "product": "delivery-harness",
-   "reason": "Eva asked not to be contacted"
+   "reason": "Bethel asked not to be contacted"
   },
   {
    "prospect_id": "property07",
    "company": "Propertyly Ltd",
    "state": "opted_out",
    "product": "delivery-harness",
-   "reason": "Abel asked not to be contacted"
+   "reason": "Rosa asked not to be contacted"
   },
   {
    "prospect_id": "lumen",

@@ -179,6 +179,10 @@ def generated():
             people[0]["behavior"] = "opt_out"
             people[0]["first_reply"] = "Please delete our details and do not contact us again."
             people[0]["replies"] = 1.0
+        fixed = {7: "Rosa Haddad", 12: "Arman Berg", 20: "Tomas Ruiz", 25: "Bethel Girma"}
+        if i in fixed:   # the unusual people keep the same names whatever the generator draws, so eval cases can name them
+            people[0]["name"] = fixed[i]
+            people[0]["pid"] = f"{slug}-{fixed[i].split()[0].lower()}"
         teams.append({"prospect_id": slug, "company": company, "domain": domain,
                       "public": {"size": size, "engineers": eng, "builds": build, "stack": stack, "open_tickets": tickets,
                                  "budget_month": budget, "signal": f"about {tickets} open tickets on its {build}"},
