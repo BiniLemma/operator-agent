@@ -24,6 +24,7 @@ from .design import CURRENT, Design
 from .llm import Model
 from .memory import Memory
 from .policy import Policy
+from . import model_reading
 from .reader import read_reply
 from .registry import Registry
 from .store import Store
@@ -774,12 +775,9 @@ class Engine:
         public_answers = [a for a in offer["answers"] if not a["topics"] or not a["topics"][0].startswith("_")]
         all_limits = offer["does_not"] + [d | {"other_product": o["id"], "other_name": o["name"]}
                                           for o in offer.get("other_products", []) for d in o["does_not"]]
-        r = read_reply(reply, does_not=all_limits, answers=public_answers, known_people=people)
-        model_info = None
-        if r["labels"] in (["unclear"], ["open_question"]) and self.model.available:
-            model_info = self.model.label(r["clean_text"])
-            if model_info.get("label") and model_info["label"] not in ("unclear", "question"):
-                r["labels"] = [model_info["label"]]
+        offered_slots = self.m.get("person", person_id, "call_offered") or []
+        r, model_info = model_reading.read(self.model, reply, does_not=all_limits, answers=public_answers, people=people,
+                                           slots=offered_slots)
         labels = r["labels"]
         actions: list[dict] = [{"do": "cancel_followups", "person_id": person_id},
                                {"do": "set_state", "prospect_id": prospect_id, "state": "engaged", "owner_agent": "conversation",
@@ -790,7 +788,7 @@ class Engine:
         first = per.get("first_name", "")
         has_call = self._has_call(person_id)
         offered = self.m.get("person", person_id, "call_offered")
-        named_early = self._named_slot(reply, offered or []) if not has_call else None
+        named_early = (r.get("model_slot") or self._named_slot(reply, offered or [])) if not has_call else None
 
         if r["injection"]:
             actions.append({"do": "tell_owner", "policy_action": "flag_injection", "kind": "injection",
@@ -818,6 +816,11 @@ class Engine:
             return {"actions": actions[:1], "reason": "out-of-office reply: nothing to answer; follow-ups stop (R15)",
                     "model": self._model_rec(model_info)}
         learned = self._learn_facts(r["clean_text"], person_id)
+        have = {k for k, _v, _q in learned}
+        for k, f in (r.get("model_facts") or {}).items():
+            if k not in have:
+                val = f["value"].replace("$", "").replace(",", "") if k == "budget_cap" else f["value"]
+                learned.append((k, val, f["quote"] + " (read by the model)"))
         actions += [{"do": "remember", "scope": "person", "subject": person_id, "key": k, "value": v,
                      "source": f"reply from {first} at {at}: \"{q[:120]}\""} for k, v, q in learned]
         if "decline" in labels and not ({"question", "call_yes", "pilot_yes", "discount"} & set(labels)):
@@ -989,6 +992,8 @@ class Engine:
                 "claims": claims, "approved_amounts": approved_amounts or []}
 
     def _model_rec(self, info: dict | None) -> dict:
+        if info and "added" in info:
+            return {"use": "small", "called": True, "purpose": "read the reply", **info}
         if not info:
             return {"use": "small", "called": False, "provider": None, "model": None, "tokens_in": 0, "tokens_out": 0,
                     "cost_usd": 0.0, "why_not": "plain-code reading recognised the reply" if self.model.available else "no model configured"}

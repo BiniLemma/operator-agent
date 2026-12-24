@@ -74,12 +74,12 @@ class Model:
         out["ms"] = int((time.time() - t0) * 1000)
         return out
 
-    def _call(self, prompt: str) -> tuple[str, dict]:
+    def _call(self, prompt: str, max_tokens: int = 5) -> tuple[str, dict]:
         if self.provider == "gemini":
             key = os.environ["GEMINI_API_KEY"]
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.name}:generateContent"
             r = httpx.post(url, params={"key": key}, json={"contents": [{"parts": [{"text": prompt}]}],
-                                                           "generationConfig": {"maxOutputTokens": 5, "temperature": 0}},
+                                                           "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0}},
                            timeout=20)
             r.raise_for_status()
             j = r.json()
@@ -92,7 +92,7 @@ class Model:
             else:
                 url, key = self.gateway["url"].rstrip("/") + "/chat/completions", self.gateway.get("token", "")
             r = httpx.post(url, headers={"Authorization": f"Bearer {key}"},
-                           json={"model": self.name, "max_tokens": 5, "temperature": 0, "usage": {"include": True},
+                           json={"model": self.name, "max_tokens": max_tokens, "temperature": 0, "usage": {"include": True},
                                  "messages": [{"role": "user", "content": prompt}]}, timeout=20)
             r.raise_for_status()
             j = r.json()
@@ -100,6 +100,38 @@ class Model:
             return j["choices"][0]["message"]["content"], {"in": u.get("prompt_tokens", 0), "out": u.get("completion_tokens", 0),
                                                             "cost": u.get("cost", 0.0)}
         raise RuntimeError("no provider")
+
+
+    def json_call(self, prompt: str, max_tokens: int = 400) -> dict:
+        """Ask for one JSON object. Returns {data, model, provider, tokens_in, tokens_out, cost_usd, ms, error}.
+        A failure, a budget stop or unparseable output gives data None; the caller then uses plain code alone."""
+        out = {"data": None, "model": self.name, "provider": self.provider, "tokens_in": 0, "tokens_out": 0,
+               "cost_usd": 0.0, "ms": 0, "error": None}
+        if not self.available:
+            out["error"] = "no model configured"
+            return out
+        if _SPENT["usd"] >= BUDGET_USD:
+            out["error"] = f"model budget of ${BUDGET_USD:.2f} reached"
+            return out
+        t0 = time.time()
+        try:
+            raw, usage = self._call(prompt, max_tokens)
+            out["tokens_in"] = usage.get("in", len(prompt) // 4)
+            out["tokens_out"] = usage.get("out", len(raw or "") // 4)
+            cost = usage.get("cost")
+            out["cost_usd"] = float(cost) if cost is not None else (out["tokens_in"] + out["tokens_out"]) * PRICE_PER_MTOK / 1e6
+            out["cost_estimated"] = cost is None
+            _SPENT["usd"] += out["cost_usd"]
+            _SPENT["calls"] += 1
+            txt = (raw or "").strip()
+            if txt.startswith("```"):
+                txt = txt.strip("`").split("\n", 1)[-1].rsplit("```", 1)[0]
+            start, end = txt.find("{"), txt.rfind("}")
+            out["data"] = json.loads(txt[start:end + 1]) if start >= 0 else None
+        except Exception as e:
+            out["error"] = repr(e)[:200]
+        out["ms"] = int((time.time() - t0) * 1000)
+        return out
 
 
 def describe_models() -> list[str]:
