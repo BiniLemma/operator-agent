@@ -21,6 +21,10 @@ PROMPT = ("You label one email a prospect sent to a software vendor. Answer with
 BUDGET_USD = float(os.environ.get("MODEL_BUDGET_USD", "1.00"))     # per process; the 10 Academy key allows $3 a week
 PRICE_PER_MTOK = float(os.environ.get("MODEL_PRICE_PER_MTOK", "0.40"))  # used only when the provider reports no cost
 _SPENT = {"usd": 0.0, "calls": 0}
+# tried in order when the chosen OpenRouter model is not available to the key (404, 403 or 400)
+FALLBACKS = [m.strip() for m in os.environ.get("OPENROUTER_FALLBACKS", "google/gemini-2.5-flash,google/gemini-2.5-flash-lite,"
+             "openai/gpt-4o-mini,openai/gpt-4.1-mini,anthropic/claude-3.5-haiku,meta-llama/llama-3.3-70b-instruct,"
+             "mistralai/mistral-small-3.2-24b-instruct,openrouter/auto").split(",") if m.strip()]
 
 
 def spent() -> dict:
@@ -59,6 +63,7 @@ class Model:
         t0 = time.time()
         try:
             raw, usage = self._call(prompt)
+            out["model"] = self.name
             word = (raw or "").strip().split()[0].strip(".,").lower() if raw else ""
             out["label"] = word if word in LABELS else None
             out["tokens_in"] = usage.get("in", len(prompt) // 4)
@@ -80,8 +85,9 @@ class Model:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.name}:generateContent"
             r = httpx.post(url, params={"key": key}, json={"contents": [{"parts": [{"text": prompt}]}],
                                                            "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0}},
-                           timeout=20)
-            r.raise_for_status()
+                           timeout=30)
+            if r.status_code >= 400:
+                raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
             j = r.json()
             u = j.get("usageMetadata", {})
             return j["candidates"][0]["content"]["parts"][0]["text"], {"in": u.get("promptTokenCount", 0),
@@ -91,11 +97,23 @@ class Model:
                 url, key = "https://openrouter.ai/api/v1/chat/completions", os.environ["OPENROUTER_API_KEY"]
             else:
                 url, key = self.gateway["url"].rstrip("/") + "/chat/completions", self.gateway.get("token", "")
-            r = httpx.post(url, headers={"Authorization": f"Bearer {key}"},
-                           json={"model": self.name, "max_tokens": max_tokens, "temperature": 0, "usage": {"include": True},
-                                 "messages": [{"role": "user", "content": prompt}]}, timeout=20)
-            r.raise_for_status()
-            j = r.json()
+            j = None
+            tried = []
+            for name in ([self.name] + [m for m in FALLBACKS if m != self.name]) if self.provider == "openrouter" else [self.name]:
+                r = httpx.post(url, headers={"Authorization": f"Bearer {key}"},
+                               json={"model": name, "max_tokens": max_tokens, "temperature": 0, "usage": {"include": True},
+                                     "messages": [{"role": "user", "content": prompt}]}, timeout=30)
+                if r.status_code in (400, 403, 404) and self.provider == "openrouter":
+                    tried.append(f"{name}: {r.status_code} {r.text[:160]}")
+                    continue                     # this model is not available to this key: try the next one
+                if r.status_code >= 400:
+                    raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+                j = r.json()
+                if name != self.name:
+                    self.name = name                 # remember the model that works for the rest of the run
+                break
+            if j is None:
+                raise RuntimeError("no model available to this key; tried " + " | ".join(tried))
             u = j.get("usage", {})
             return j["choices"][0]["message"]["content"], {"in": u.get("prompt_tokens", 0), "out": u.get("completion_tokens", 0),
                                                             "cost": u.get("cost", 0.0)}
@@ -116,6 +134,7 @@ class Model:
         t0 = time.time()
         try:
             raw, usage = self._call(prompt, max_tokens)
+            out["model"] = self.name
             out["tokens_in"] = usage.get("in", len(prompt) // 4)
             out["tokens_out"] = usage.get("out", len(raw or "") // 4)
             cost = usage.get("cost")
@@ -145,3 +164,5 @@ if __name__ == "__main__":
     print("provider:", m.provider, "model:", m.name, "budget per process: $%.2f" % BUDGET_USD)
     r = m.label("Hmm, not sure yet. Maybe after our planning week, can you ping me then?")
     print(json.dumps({k: v for k, v in r.items()}, indent=1))
+    if r.get("label"):
+        print(f"OK: the key works with {m.name}. To always start with it: $env:OPENROUTER_MODEL = \"{m.name}\"")
