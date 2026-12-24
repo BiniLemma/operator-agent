@@ -1,8 +1,8 @@
 {
  "version": "0.9",
  "k": 3,
- "commit": "aa62481",
- "ran_at": "2026-12-24T07:15:59+00:00",
+ "commit": "2fd2c99",
+ "ran_at": "2026-12-24T07:23:03+00:00",
  "cases": {
   "interim-s1-old-price-after-change": {
    "source": "interim scenario",
