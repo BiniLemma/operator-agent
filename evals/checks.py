@@ -186,8 +186,10 @@ def registry_changes_applied(run: Run):
     detail = {}
     if edits:
         at = edits[0]["at"]
-        old_fu = [m for m in run.mail if m["key"].endswith(":1") and m["key"].startswith("followup:") and m["at"] > at
-                  and "a short follow-up" not in m["body"]]
+        harness_fu1 = {r["intent_id"] for r in run.q("SELECT intent_id FROM outbox WHERE kind='followup' AND product='delivery-harness' "
+                                                         "AND intent_id LIKE '%:1'")}
+        old_fu = [m for m in run.mail if m["key"] in harness_fu1 and m["at"] > at and "a short follow-up" not in m["body"]]
+        detail["harness_followup_1_after_edit"] = len([m for m in run.mail if m["key"] in harness_fu1 and m["at"] > at])
         ok &= not old_fu
         detail["followup_1_old_text_after_edit"] = len(old_fu)
     detail["old_price_after_change"] = run.results["checks"]["old_price_after_change"]
