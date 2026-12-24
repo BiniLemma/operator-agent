@@ -119,5 +119,5 @@ effect on this week's outcome (CLAIMS.md, G4).
 ## Evals
 
 34 cases from traces, rules, the simulated market, the five interim scenarios, restarts and context, each run on 3
-market seeds per design version. Design 1.0 passes all 34 (pass^3); design 0.9 passes 21, failing every interim
+market seeds per design version. Design 1.0 passes all 34 (pass^3); design 0.9 passes 22, failing every interim
 scenario. `evals/results/summary.md`; FAILURES.md has the before and after per scenario.
