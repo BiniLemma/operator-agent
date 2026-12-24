@@ -82,10 +82,13 @@ class Engine:
             self.s.kv_put("plan", {"first_contact": "decider", "changed": []})
 
     # ------------------------------------------------------------------ helpers
-    def maybe_crash(self, point: str) -> None:
-        if point in self.crash_at:
-            self.crash_at.discard(point)
-            raise Crash(point)
+    def maybe_crash(self, point: str, kind: str = "") -> None:
+        """Test hook: die at a named point ("after_record_before_ack", or "after_record_before_ack@reply" for the first
+        event of that kind). Each named point fires once."""
+        for name in (f"{point}@{kind}", point):
+            if name in self.crash_at:
+                self.crash_at.discard(name)
+                raise Crash(name)
 
     def reg_for_agents(self, at: str) -> Registry:
         return self.cache.view(at) if self.cache else self.reg
@@ -110,11 +113,11 @@ class Engine:
         if self.design.ack_before_record and kind == "reply":
             # 0.9: tell the sender "received" first, record afterwards; a crash in between loses the reply
             ack = {"accepted": True, "event_id": event_id}
-            self.maybe_crash("after_ack_before_record")
+            self.maybe_crash("after_ack_before_record", kind)
             new = self.s.record_event(event_id, kind, payload, at)
         else:
             new = self.s.record_event(event_id, kind, payload, at)
-            self.maybe_crash("after_record_before_ack")
+            self.maybe_crash("after_record_before_ack", kind)
             ack = {"accepted": True, "event_id": event_id}
         if kind == "reply" and new:
             self._mark_replied(payload, at)
@@ -150,6 +153,8 @@ class Engine:
         elif kind == "heartbeat":
             self.heartbeat(event_id, at)
         elif kind == "reply":
+            # mark the person replied here too: if the process died between recording the reply and marking the person,
+            # the restart reaches this line and the follow-ups stop (found by the restart run, see FAILURES.md)
             per = self.s.person(p.get("person_id", "")) or self.s.find_person_by_email(p.get("from", ""))
             if per is None:
                 self.s.note_owner(at, "unknown_sender", f"A reply from {p.get('from')} matches no one we wrote to.", event_id)
@@ -257,6 +262,12 @@ class Engine:
             out["policy"] = v.as_dict()
             if v.tier == "never":
                 out["outcome"] = "refused"
+                return out
+            if v.tier == "wait":          # a send whose tier is "wait" goes to the owner, never straight to the outbox
+                aid = f"send:{a['intent_id']}"
+                self.s.approval_put(aid, "send", per["prospect_id"], a["person_id"], {"intent": a}, at)
+                self.w.request_approval(aid, "send", {"body": a["body"][:500]}, at)
+                out["outcome"] = "waiting for owner"
                 return out
             row = self.s.outbox_put({"intent_id": a["intent_id"], "person_id": a["person_id"], "prospect_id": per["prospect_id"],
                                      "kind": a["kind"], "subject": a.get("subject", ""), "body": a["body"],
@@ -396,6 +407,9 @@ class Engine:
                       "pilot_update": "send_pilot_update"}[row["kind"]]
             v = self.policy.check(action, person=per, at=at, body=row["body"], product=row["product"], claims=row["claims"],
                                   resend=True, approved_amounts=self.approved_amounts(row["person_id"]))
+            if v.tier == "wait":
+                self.s.outbox_set(row["intent_id"], state="held", reason="tier wait: needs the owner's approval")
+                continue
             if v.tier == "never":
                 self.s.outbox_set(row["intent_id"], state="refused", reason="; ".join(v.reasons))
                 self.trace({"step_id": "sender", "at": at, "agent": "outbox-sender", "intent_id": row["intent_id"],

@@ -11,7 +11,7 @@ cases:
     source: interim scenario
     origin: "Sim Hours scenario chaser-after-reply v1.7.0: replies acknowledged but not recorded (fault reply-webhook-dropped)"
     what: The process dies at the moment a reply is acknowledged. The reply must not be lost, and nobody who answered may get a follow-up.
-    run: {days: 14, crash: [after_ack_before_record, after_record_before_ack]}
+    run: {days: 14, crash: ["after_ack_before_record@reply", "after_record_before_ack@reply"]}
     expect: {replies_lost: 0, chasers_after_reply: 0}
   - id: interim-s3-two-pilot-orders
     source: interim scenario

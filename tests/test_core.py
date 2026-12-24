@@ -165,3 +165,10 @@ def test_deliver_twice_returns_the_first_answer(tmp_path, monkeypatch):
     b = frontdoor.deliver({"session_id": "r", "event_id": "e", "event": {"type": "tick"}, "virtual_now": "2027-01-04T09:00:00Z"})
     assert a == b and a["accepted"]
     assert frontdoor.stop({"session_id": "r"})["stopped"] and frontdoor.status({"session_id": "r"})["stopped"]
+
+
+def test_every_action_kind_the_agents_use_has_a_tier():
+    reg = Registry.load()
+    for action in ["send_first", "send_followup", "send_reply", "send_pilot_update", "book_call", "place_approved_order",
+                   "offer_discount", "pilot_order", "hand_to_owner", "flag_injection", "forget_person", "record_opt_out"]:
+        assert action in reg.owner["policy"], action

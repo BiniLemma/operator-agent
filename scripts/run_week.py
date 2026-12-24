@@ -228,7 +228,8 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--design", default="1.0", choices=sorted(DESIGNS))
     ap.add_argument("--days", type=int, default=28)
-    ap.add_argument("--crash", action="append", default=[])
+    ap.add_argument("--crash", action="append", default=[], help="after_send_before_mark, after_submit_before_record, "
+                    "after_record_before_ack, after_ack_before_record")
     ap.add_argument("--factory-timeout-first", action="store_true")
     a = ap.parse_args()
     res = run(ROOT / a.out, a.seed, a.design, a.days, a.crash, a.factory_timeout_first)

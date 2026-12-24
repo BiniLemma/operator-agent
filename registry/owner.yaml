@@ -15,6 +15,7 @@ policy:
   send_first: act
   send_followup: act
   send_reply: act
+  send_pilot_update: act
   quote_price: act
   offer_payment_terms: act
   book_call: act_and_tell
