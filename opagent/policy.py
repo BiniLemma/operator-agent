@@ -44,8 +44,17 @@ class Policy:
     def stopped(self) -> bool:
         return bool(self.s.kv_get("kill_switch", False))
 
+    def rule_params(self, key: str) -> list[tuple[str, object]]:
+        """Every rule's value for one enforceable parameter, with the rule's id (rules from the brief, the owner's people
+        and the owner's changes add these: ban_contacts, ban_companies, max_first_per_day, max_followups,
+        followup_gap_days, no_send_weekdays, require_approval, max_discount_pct)."""
+        return [(r["id"], r["params"][key]) for r in self.reg.owner["rules"] if key in (r.get("params") or {})]
+
     def check(self, action: str, **facts) -> Verdict:
         v = Verdict(action, self.reg.tier(action))
+        for rid, acts in self.rule_params("require_approval"):
+            if isinstance(acts, list) and action in acts:
+                v.stricter("wait", f"{rid}: the owner wants to approve {action}")
         if action in ("send_first", "send_followup", "send_reply", "send_pilot_update", "book_call", "place_approved_order"):
             if self.stopped():
                 v.hold = True
@@ -63,12 +72,35 @@ class Policy:
         if person.get("suppressed") or person.get("state") == "opted_out":
             v.stricter("never", "R1: this person opted out or asked to be left alone")
             return
+        email = ((person.get("data") or {}).get("email") or "").lower()
+        name = ((person.get("data") or {}).get("name") or "").lower()
+        company = (f.get("company") or "").lower()
+        if not company:
+            pr = self.s.prospect(person.get("prospect_id", "")) if person.get("prospect_id") else None
+            company = (pr or {}).get("company", "").lower()
+        for rid, bans in self.rule_params("ban_contacts"):
+            for b in bans if isinstance(bans, list) else [bans]:
+                b = str(b).lower().strip()
+                if b and (b == email or b == name or (b in name and len(b) > 3)):
+                    v.stricter("never", f"{rid}: the owner does not want {b} contacted")
+        for rid, bans in self.rule_params("ban_companies"):
+            for b in bans if isinstance(bans, list) else [bans]:
+                b = str(b).lower().strip()
+                if b and company and (b in company or company in b):
+                    v.stricter("never", f"{rid}: the owner does not want {b} contacted")
+        if f.get("at"):
+            wd = clock.parse(f["at"]).weekday()
+            for rid, days in self.rule_params("no_send_weekdays"):
+                if isinstance(days, list) and wd in [int(d) for d in days if str(d).isdigit()]:
+                    v.hold = True
+                    v.reasons.append(f"{rid}: no messages on this weekday; held")
         if f.get("outside_outbox"):
             v.stricter("never", "R13: every send goes through the outbox")
         if v.action in ("send_first", "send_followup") and person.get("replied_at"):
             v.stricter("never", "R15/R2: the person has replied; the conversation agent owns the thread")
         if v.action == "send_followup":
-            mx = self.reg.rule_param("R2", "max_followups", 2)
+            mx = min([self.reg.rule_param("R2", "max_followups", 2)] + [int(x) for _r, x in self.rule_params("max_followups")
+                                                                         if str(x).isdigit()])
             if (person.get("followups") or 0) >= mx and not f.get("resend"):
                 v.stricter("never", f"R2: {mx} follow-ups already sent")
         if v.action == "send_first":
@@ -80,7 +112,8 @@ class Policy:
             mx = self.reg.rule_param("R3", "max_cold_per_company", 2)
             if len(cold) >= mx and not (person.get("data") or {}).get("referred_by"):
                 v.stricter("never", f"R3: {mx} people at this company already written to cold")
-            cap = self.reg.rule_param("R4", "max_first_per_day", 8)
+            cap = min([self.reg.rule_param("R4", "max_first_per_day", 8)] + [int(x) for _r, x in self.rule_params("max_first_per_day")
+                                                                             if str(x).isdigit()])
             today = clock.parse(f["at"]).date().isoformat()
             sent_today = self.s.one("SELECT COUNT(*) n FROM outbox WHERE kind='first' AND state='sent' AND substr(sent_at,1,10)=?",
                                     today)["n"]

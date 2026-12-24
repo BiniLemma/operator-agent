@@ -151,7 +151,7 @@ class ContextBuilder:
                     "payment_terms": p["price"].get("payment_terms", []),
                     "answers": [{"id": a["id"], "topics": a["topics"], "text": a["text"], "claims": a["claims"]}
                                 for a in p["answers"]],
-                    "claims": {c["id"]: {"url": c["evidence"]["url"]} for c in p["claims"]},
+                    "claims": {c["id"]: {"url": c["evidence"].get("url") or c["evidence"]["file"]} for c in p["claims"]},
                     "does_not": [{"id": d["id"], "text": d["text"], "topics": d["topics"], "instead": d.get("instead", "")}
                                  for d in p["does_not"]],
                     "other_products": [{"id": o["id"], "name": o["name"],

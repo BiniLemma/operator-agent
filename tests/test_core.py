@@ -222,3 +222,42 @@ def test_plain_opt_out_is_never_overridden_by_the_model():
     fake = FakeModel({"labels": ["call_yes"]})
     r, rec = model_reading.read(fake, "Please stop emailing me.", does_not=dn, answers=ans, people=[], slots=[])
     assert r["labels"] == ["opt_out"] and rec is None
+
+
+def test_rules_from_the_brief_are_enforced(env):
+    reg, s = env
+    reg.owner["rules"].append({"id": "R100", "text": "Never contact Acme.", "owner": "brief", "scope": {"level": "business"},
+                               "kind": "contact", "params": {"ban_companies": ["Acme"]}})
+    v = Policy(reg, s).check("send_first", person=s.person("ann"), at="2027-01-05T09:00:00", body="x", product="delivery-harness")
+    assert v.tier == "never" and "R100" in " ".join(v.reasons)
+    reg.owner["rules"][-1]["params"] = {"no_send_weekdays": [1]}           # Tuesday
+    v = Policy(reg, s).check("send_reply", person=s.person("ann"), at="2027-01-05T09:00:00", body="x", product="delivery-harness")
+    assert v.hold
+    reg.owner["rules"][-1]["params"] = {"require_approval": ["book_call"]}
+    assert Policy(reg, s).check("book_call").tier == "wait"
+
+
+def test_brief_becomes_products_and_rules_and_checks_quotes():
+    from opagent import brief as B
+    reg = Registry.load()
+    brief = ("Owner: Maya Chen runs Fernway Analytics. Product: Fernway Audit, a data quality audit for small teams. "
+             "Price: $900 per audit; a pilot of 2 audits costs $1,600. Fernway Audit found 40 broken joins at Kestrel Bank "
+             "(case study: https://fernway.example.test/kestrel). Never contact anyone at Orbit Ltd.")
+    fake = FakeModel({"owner_name": "Maya Chen", "products": [{
+        "name": "Fernway Audit", "summary": "A data quality audit for small teams.", "unit": "per audit", "price": 900,
+        "pilot_price": 1600, "pilot_units": 2, "payment_terms": [],
+        "claims": [{"text": "Found 40 broken joins at Kestrel Bank.", "evidence": "https://fernway.example.test/kestrel",
+                    "quote": "Fernway Audit found 40 broken joins at Kestrel Bank", "topics": ["results", "case study"]},
+                   {"text": "Used by 500 banks.", "evidence": "x", "quote": "Used by 500 banks", "topics": ["clients"]}],
+        "does_not": [{"text": "It does not fix the data.", "topics": ["fix"]}]}],
+        "rules": [{"text": "Never contact anyone at Orbit Ltd.", "kind": "contact", "params": {"ban_companies": ["Orbit Ltd"]}}],
+        "goal": {"text": "Book 5 calls", "target": 5}})
+    offer = B.extract(brief, fake)
+    assert offer["dropped_claims"] == ["Used by 500 banks."]              # its quote is not in the brief
+    out = B.install(reg, offer, "2027-01-04T08:00:00")
+    p = reg.products["fernway-audit"]
+    assert out["owner"] == "Maya Chen" and reg.owner["goal"]["target"] == 5
+    assert p["price"]["amount"] == 900 and p["price"]["pilot"]["amount"] == 1600
+    assert [c["text"] for c in p["claims"]] == ["Found 40 broken joins at Kestrel Bank."]
+    assert all(not t["approved"] for t in p["templates"])                 # new templates wait for the owner (R8)
+    assert any((r.get("params") or {}).get("ban_companies") == ["Orbit Ltd"] for r in reg.owner["rules"])

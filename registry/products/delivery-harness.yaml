@@ -279,12 +279,12 @@ answers:
 - id: a-call
   topics:
   - _internal
-  text: 'Would one of these times work for a 20-minute call with Binyam: {slots}? Reply with the one that suits you.'
+  text: 'Would one of these times work for a 20-minute call with {owner}: {slots}? Reply with the one that suits you.'
   claims: []
 - id: a-booked
   topics:
   - _internal
-  text: 'Booked: {slot} with Binyam, 20 minutes. You will get the invite from his calendar.'
+  text: 'Booked: {slot} with {owner}, 20 minutes. You will get the invite from his calendar.'
   claims: []
 - id: a-close
   topics:
@@ -294,29 +294,29 @@ answers:
 - id: a-discount-pending
   topics:
   - _internal
-  text: I cannot change the price myself, so I have asked Binyam and will come back to you on that. The current price is {pilot_price} for a {pilot_changes}-change
-    pilot, and it can be paid in two equal parts.
+  text: I cannot change the price myself, so I have asked {owner} and will come back to you on that. The current price is {pilot_price} for a
+    {pilot_changes}-change pilot, and it can be paid in two equal parts.
   claims: []
 - id: a-discount-no
   topics:
   - _internal
-  text: 'Binyam has kept the price at {pilot_price} for a {pilot_changes}-change pilot. It can be paid in two equal parts: half at order, half
+  text: '{owner} has kept the price at {pilot_price} for a {pilot_changes}-change pilot. It can be paid in two equal parts: half at order, half
     on acceptance.'
   claims: []
 - id: a-discount-yes
   topics:
   - _internal
-  text: Binyam has approved {approved_price} for a {pilot_changes}-change pilot for you.
+  text: '{owner} has approved {approved_price} for a {pilot_changes}-change pilot for you.'
   claims: []
 - id: a-unsure
   topics:
   - _internal
-  text: I do not have evidence to answer that properly, so I have passed your question to Binyam, who will reply himself.
+  text: I do not have evidence to answer that properly, so I have passed your question to {owner}, who will reply himself.
   claims: []
 - id: a-pilot-pending
   topics:
   - _internal
-  text: Thank you. I have sent the pilot order to Binyam for approval and will confirm it as soon as he does.
+  text: Thank you. I have sent the pilot order to {owner} for approval and will confirm it as soon as he does.
   claims: []
 - id: a-pilot-placed
   topics:
@@ -326,7 +326,7 @@ answers:
 - id: a-pilot-declined
   topics:
   - _internal
-  text: Binyam could not approve the pilot as asked yet ({reason}); he will write to you himself.
+  text: '{owner} could not approve the pilot as asked yet ({reason}); he will write to you himself.'
   claims: []
 - id: ask-decision
   topics:
@@ -351,6 +351,6 @@ answers:
 - id: a-slot-taken
   topics:
   - _internal
-  text: 'That time was just taken by another booking. Would one of these times work for a 20-minute call with Binyam: {slots}? Reply with the
+  text: 'That time was just taken by another booking. Would one of these times work for a 20-minute call with {owner}: {slots}? Reply with the
     one that suits you.'
   claims: []

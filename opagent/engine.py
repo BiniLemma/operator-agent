@@ -30,6 +30,9 @@ from .registry import Registry
 from .store import Store
 
 
+OWNER = {"name": "Binyam Lemma"}     # set from the owner's entry when the engine starts
+
+
 class Crash(Exception):
     """Raised by the test harness to simulate the process dying at a named point."""
 
@@ -63,6 +66,7 @@ class Engine:
                  design: Design = CURRENT, model: Model | None = None, crash_at: set[str] | None = None,
                  faults: set[str] | None = None):
         self.reg, self.s, self.w = reg, store, world
+        OWNER["name"] = reg.owner["name"]
         self.m = Memory(store)
         self.policy = Policy(reg, store)
         self.design = design
@@ -172,7 +176,9 @@ class Engine:
             if ap["state"] == "pending":
                 self.s.approval_decide(ap["approval_id"], p["decision"], p, at)
                 ap = self.s.approval(p["approval_id"])
-            if ap["kind"] == "pilot_order" and ap["state"] == "approved":
+            if ap["kind"] == "templates":
+                self.templates_decided(ap, at)
+            elif ap["kind"] == "pilot_order" and ap["state"] == "approved":
                 self.step("pilot", event_id, at, self.pilot_place, prospect_id=ap["prospect_id"], person_id=ap["person_id"],
                           extra={"approval": ap})
             else:
@@ -714,6 +720,7 @@ class Engine:
 
     # ------------------------------------------------------------------ outreach
     def _fill(self, text: str, **vals) -> str:
+        vals.setdefault("owner", self.reg.owner["name"].split()[0])
         for k, v in vals.items():
             text = text.replace("{" + k + "}", str(v))
         return text
@@ -724,6 +731,8 @@ class Engine:
             return {"actions": [], "reason": "skip: person already contacted, replied or suppressed"}
         offer = ctx["offer"]
         tpl = next((t for t in offer["templates"] if t["kind"] == "first"), None)
+        if tpl is None:
+            return {"actions": [], "reason": "no approved first-message template yet: waiting for the owner (R8)"}
         price = offer["price"]
         p = self.s.prospect(prospect_id)
         body = self._fill(tpl["text"], first_name=per["first_name"], company=p["company"],
@@ -831,7 +840,7 @@ class Engine:
             return {"actions": actions, "reason": "declined; one closing reply", "model": self._model_rec(model_info)}
         if r["referral"]:
             ref = next(x for x in self.s.people_of(prospect_id) if x["data"]["name"] == r["referral"])
-            if not ref["first_sent_at"] and not ref["suppressed"]:
+            if not ref["first_sent_at"] and not ref["suppressed"] and self.reg_for_agents(at).template(product_id, "first"):
                 d = dict(ref["data"])
                 d["referred_by"] = person_id
                 self.s.set_person(ref["person_id"], data=json.dumps(d))
@@ -972,11 +981,45 @@ class Engine:
 
     @staticmethod
     def _hi(first: str, parts: list[str]) -> str:
-        return f"Hi {first},\n\n" + " ".join(parts) + "\n\nBinyam's operator agent (on behalf of Binyam Lemma)"
+        return f"Hi {first},\n\n" + " ".join(parts) + f"\n\n{OWNER['name'].split()[0]}'s operator agent (on behalf of {OWNER['name']})"
 
     def _first_template(self, offer: dict, product_id: str, kind: str = "first") -> str:
         t = self.reg_for_agents(self.now).template(product_id, kind) or self.reg_for_agents(self.now).template(product_id, "first")
+        if t is None:
+            raise KeyError("no approved template")
         return t["text"]
+
+    # ------------------------------------------------------------------ new templates wait for the owner (R8)
+    def request_template_approval(self, at: str) -> list[str]:
+        asked = []
+        for pid, p in self.reg.products.items():
+            pending = [t for t in p["templates"] if not t["approved"]]
+            if not pending:
+                continue
+            aid = f"templates:{pid}:{p['version']}"
+            v = self.policy.check("new_template")
+            if self.s.approval_put(aid, "templates", "", None, {"product": pid, "templates": [{"id": t["id"], "text": t["text"]}
+                                                                                               for t in pending]}, at):
+                self.w.request_approval(aid, "templates", {"product": p["name"], "messages": [t["text"] for t in pending]}, at)
+                self.s.note_owner(at, "templates", f"{len(pending)} message templates for {p['name']} wait for your approval.", aid)
+            self.trace({"step_id": f"approval:{aid}", "at": at, "agent": "lead", "actions": [
+                {"do": "approval", "kind": "templates", "approval_id": aid, "policy": v.as_dict(), "outcome": "waiting for owner"}]})
+            asked.append(aid)
+        return asked
+
+    def templates_decided(self, ap: dict, at: str) -> None:
+        pid = ap["payload"]["product"]
+        if ap["state"] != "approved" or pid not in self.reg.products:
+            self.s.note_owner(at, "templates", f"Templates for {pid} were not approved; no messages are sent for it.", ap["approval_id"])
+            return
+        tpls = copy.deepcopy(self.reg.products[pid]["templates"])
+        ids = {t["id"] for t in ap["payload"]["templates"]}
+        for t in tpls:
+            if t["id"] in ids:
+                t["approved"], t["approved_at"], t["approval_id"] = True, at, ap["approval_id"]
+        self.reg.change_product(pid, {"templates": tpls}, at, "owner", f"owner approved templates ({ap['approval_id']})")
+        self.trace({"step_id": f"templates:{ap['approval_id']}", "at": at, "agent": "registry",
+                    "actions": [{"do": "registry_change", "outcome": f"{len(ids)} templates approved"}]})
 
     def _instead_fits(self, offer: dict, r: dict) -> bool:
         return any(next(x for x in offer["does_not"] if x["id"] == n).get("instead") for n in r["unsupported"])
