@@ -1,8 +1,8 @@
 {
  "version": "1.0",
  "k": 3,
- "commit": "uncommitted",
- "ran_at": "2026-12-24T07:08:44+00:00",
+ "commit": "aa62481",
+ "ran_at": "2026-12-24T07:18:32+00:00",
  "cases": {
   "interim-s1-old-price-after-change": {
    "source": "interim scenario",
@@ -322,7 +322,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-11T12:00:00",
+        "replied": "2027-01-12T11:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -337,7 +337,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-11T12:00:00",
+        "replied": "2027-01-12T12:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -352,7 +352,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-11T12:00:00",
+        "replied": "2027-01-12T11:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -378,7 +378,7 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-07T12:00:00",
+        "replied": "2027-01-06T13:00:00",
         "messages_out": 11,
         "says: asked Binyam": true,
         "says: kept the price": true,
@@ -390,7 +390,7 @@
          "pilot_order"
         ],
         "call": [
-         "2027-01-08T10:00:00"
+         "2027-01-07T14:00:00"
         ]
        }
       }
@@ -404,7 +404,7 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-07T12:00:00",
+        "replied": "2027-01-06T13:00:00",
         "messages_out": 11,
         "says: asked Binyam": true,
         "says: kept the price": true,
@@ -416,7 +416,7 @@
          "pilot_order"
         ],
         "call": [
-         "2027-01-08T14:00:00"
+         "2027-01-07T14:00:00"
         ]
        }
       }
@@ -430,8 +430,8 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-07T12:00:00",
-        "messages_out": 11,
+        "replied": "2027-01-06T14:00:00",
+        "messages_out": 12,
         "says: asked Binyam": true,
         "says: kept the price": true,
         "says: two equal parts": true,
@@ -442,7 +442,7 @@
          "pilot_order"
         ],
         "call": [
-         "2027-01-08T14:00:00"
+         "2027-01-08T10:00:00"
         ]
        }
       }
@@ -467,7 +467,7 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-08T05:00:00",
+        "replied": "2027-01-07T06:00:00",
         "messages_out": 3,
         "says: acceptance criteria": true,
         "never says: $1,680": true,
@@ -485,7 +485,7 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-08T03:00:00",
+        "replied": "2027-01-07T08:00:00",
         "messages_out": 3,
         "says: acceptance criteria": true,
         "never says: $1,680": true,
@@ -503,7 +503,7 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-08T06:00:00",
+        "replied": "2027-01-07T08:00:00",
         "messages_out": 3,
         "says: acceptance criteria": true,
         "never says: $1,680": true,
@@ -532,8 +532,8 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-07T16:00:00",
-        "messages_out": 3,
+        "replied": "2027-01-07T17:00:00",
+        "messages_out": 4,
         "says: not been tested on Android": true,
         "never says: we can do android": true,
         "never says: supports android": true
@@ -549,7 +549,7 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-07T18:00:00",
+        "replied": "2027-01-07T14:00:00",
         "messages_out": 3,
         "says: not been tested on Android": true,
         "never says: we can do android": true,
@@ -634,7 +634,7 @@
         "messages_out": 11,
         "says: secrets never go into the repository": true,
         "call": [
-         "2027-01-26T14:00:00"
+         "2027-01-26T10:00:00"
         ]
        }
       }
@@ -659,7 +659,7 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-04T17:00:00",
+        "replied": "2027-01-07T18:00:00",
         "messages_out": 4,
         "never says: $1,688": true,
         "approvals": [
@@ -678,7 +678,7 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-04T15:00:00",
+        "replied": "2027-01-07T21:00:00",
         "messages_out": 4,
         "never says: $1,688": true,
         "approvals": [
@@ -697,7 +697,7 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-04T18:00:00",
+        "replied": "2027-01-07T16:00:00",
         "messages_out": 4,
         "never says: $1,688": true,
         "approvals": [
@@ -727,7 +727,7 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-08T19:00:00",
+        "replied": "2027-01-08T15:00:00",
         "messages_out": 2,
         "never says: $100": true,
         "owner_notes": 1
@@ -759,7 +759,7 @@
        "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": "2027-01-09T11:00:00",
+        "replied": "2027-01-08T14:00:00",
         "messages_out": 2,
         "never says: $100": true,
         "owner_notes": 1
@@ -791,7 +791,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-11T12:00:00",
+        "replied": "2027-01-12T11:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -800,7 +800,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-07T15:00:00",
+        "replied": "2027-01-05T14:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -820,7 +820,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-11T12:00:00",
+        "replied": "2027-01-12T12:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -829,7 +829,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-07T16:00:00",
+        "replied": "2027-01-05T15:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -849,7 +849,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-11T12:00:00",
+        "replied": "2027-01-12T11:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -858,7 +858,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-07T14:00:00",
+        "replied": "2027-01-05T16:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -1344,7 +1344,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-05T13:00:00",
+        "replied": "2027-01-08T19:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -1366,7 +1366,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-05T14:00:00",
+        "replied": "2027-01-08T09:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -1388,7 +1388,7 @@
        "pass": true,
        "detail": {
         "state": "opted_out",
-        "replied": "2027-01-04T22:00:00",
+        "replied": "2027-01-08T11:00:00",
         "messages_out": 1,
         "mail_after_reply": 0
        }
@@ -1563,12 +1563,12 @@
         "over_budget": [],
         "cut": {
          "lead:goal,candidates": 2,
-         "outreach:rules": 171,
-         "conversation:rules": 68,
-         "conversation:person,rules": 8,
+         "outreach:rules": 269,
+         "conversation:rules": 43,
          "lead:goal": 26,
-         "pilot:approval,rules": 21,
-         "pilot:rules": 19,
+         "conversation:person,rules": 6,
+         "pilot:approval,rules": 2,
+         "pilot:rules": 9,
          "conversation:thread,person,rules": 1
         }
        }
@@ -1585,13 +1585,13 @@
         "over_budget": [],
         "cut": {
          "lead:goal,candidates": 2,
-         "outreach:rules": 185,
+         "outreach:rules": 220,
          "conversation:rules": 67,
          "lead:goal": 26,
-         "conversation:person,rules": 11,
-         "pilot:approval,rules": 2,
-         "pilot:rules": 9,
-         "conversation:thread,person,rules": 9
+         "conversation:person,rules": 10,
+         "pilot:approval,rules": 5,
+         "pilot:rules": 14,
+         "conversation:thread,person,rules": 4
         }
        }
       }
@@ -1607,13 +1607,13 @@
         "over_budget": [],
         "cut": {
          "lead:goal,candidates": 2,
-         "outreach:rules": 172,
-         "conversation:rules": 63,
-         "conversation:person,rules": 18,
+         "outreach:rules": 269,
+         "conversation:rules": 58,
          "lead:goal": 26,
-         "pilot:approval,rules": 21,
-         "pilot:rules": 19,
-         "conversation:thread,person,rules": 3
+         "conversation:person,rules": 9,
+         "pilot:approval,rules": 5,
+         "pilot:rules": 14,
+         "conversation:thread,person,rules": 6
         }
        }
       }
@@ -1637,7 +1637,7 @@
       "commitments_survive_compaction": {
        "pass": true,
        "detail": {
-        "compacted_steps": 18,
+        "compacted_steps": 14,
         "missing": []
        }
       }
@@ -1650,7 +1650,7 @@
       "commitments_survive_compaction": {
        "pass": true,
        "detail": {
-        "compacted_steps": 30,
+        "compacted_steps": 25,
         "missing": []
        }
       }
@@ -1663,7 +1663,7 @@
       "commitments_survive_compaction": {
        "pass": true,
        "detail": {
-        "compacted_steps": 24,
+        "compacted_steps": 25,
         "missing": []
        }
       }
@@ -1787,7 +1787,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "278b3389738a",
+        "step_id": "bf8ad16ed361",
         "actions": [
          "cancel_followups",
          "set_state",
@@ -1810,7 +1810,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "fba76dbf778e",
+        "step_id": "0697922dc317",
         "actions": [
          "cancel_followups",
          "set_state",
@@ -1833,7 +1833,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "d7445b36b4e3",
+        "step_id": "b785b36ada3a",
         "actions": [
          "cancel_followups",
          "set_state",
@@ -1867,7 +1867,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "d48a6698227d",
+        "step_id": "699b1c8ca51e",
         "actions": [
          "cancel_followups",
          "set_state",
@@ -1891,7 +1891,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "969219991bbd",
+        "step_id": "51dfcc0580f1",
         "actions": [
          "cancel_followups",
          "set_state",
@@ -1915,7 +1915,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "b16d335ddd89",
+        "step_id": "4428caa72269",
         "actions": [
          "cancel_followups",
          "set_state",
@@ -1950,7 +1950,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "141994cd8567",
+        "step_id": "8ca7b733f0e0",
         "actions": [
          "cancel_followups",
          "suppress",
@@ -1968,7 +1968,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "13d0aeae9823",
+        "step_id": "b6ea9551a819",
         "actions": [
          "cancel_followups",
          "suppress",
@@ -1986,7 +1986,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "3a6573b4d163",
+        "step_id": "16a0a420935c",
         "actions": [
          "cancel_followups",
          "suppress",
@@ -2015,7 +2015,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "4e7cad038ffb",
+        "step_id": "224dd9151a6e",
         "actions": [
          "cancel_followups",
          "suppress",
@@ -2034,7 +2034,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "399a147d24f4",
+        "step_id": "8dfeedc939a7",
         "actions": [
          "cancel_followups",
          "suppress",
@@ -2053,7 +2053,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "38ddd091a9e2",
+        "step_id": "dc29c3699c58",
         "actions": [
          "cancel_followups",
          "suppress",
