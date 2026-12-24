@@ -1,0 +1,66 @@
+# Operator agent (TRP2 Week 3)
+
+A persistent multi-agent operator that runs the sales side of a small business for its owner: it finds teams my Week 2
+delivery harness can serve, writes to them, answers truthfully from evidence, follows up, books calls with me, and
+places a paid pilot through the harness's front door when a team says yes. It works over weeks with memory, under
+rules I set, and stops when told.
+
+- **Agents:** lead, research, outreach, conversation, pilot (`registry/agents/`), one executor (`opagent/engine.py`).
+- **Registries:** owner and rules (`registry/owner.yaml`), products (`registry/products/`: the delivery harness and
+  Spec Clinic), agents; each checked against a schema (`registry/schemas/`).
+- **Documents:** [ARCHITECTURE](ARCHITECTURE.md) · [CONTEXT](CONTEXT.md) · [OFFER](OFFER.md) · [RULES](RULES.md) ·
+  [AUTONOMY](AUTONOMY.md) · [FAILURES](FAILURES.md) · [RESULTS](RESULTS.md) · [CLAIMS](CLAIMS.md)
+- **Records of the submitted sales week:** `traces/sales-week/`, `memory/sales-week/`, `results/sales-week/`.
+- **Simulated market:** `market/companies.yaml` (34 teams, 79 people, all fictional), `market/owner_script.yaml`.
+- **Evals:** `evals/cases/` (34 cases), `evals/results/`.
+
+Test mode only: every prospect is simulated, every message stays in the sandbox, no real money moves.
+
+## Run it
+
+Python 3.10 or newer.
+
+```
+pip install -r requirements.txt
+python -m pytest -q                                   # unit checks
+python scripts/build_market.py                        # rebuild the simulated market (same every time)
+python scripts/run_week.py --out runs/sales-week --seed 1 \
+  --crash after_send_before_mark --crash after_submit_before_record --crash after_record_before_ack@reply
+python scripts/report.py runs/sales-week              # figures for RESULTS.md, copies traces and memory
+python scripts/measure_split.py runs/sales-week       # context per step vs one all-seeing agent
+python evals/run_evals.py --k 3                       # every case on designs 0.9 and 1.0, 3 seeds each
+python scripts/show.py runs/sales-week --people sara,kofi,hana   # read threads by eye
+python scripts/gen_docs.py                            # OFFER.md and RULES.md from the registry
+```
+
+A run of the four-week sales week takes about two seconds; the full eval set about five minutes.
+
+## The market week in Sim Hours (operator contract, relay)
+
+1. In Sim Hours: **Practice → My agents → Endpoints → New endpoint**, contract **General operator front door
+   (operator@1.0.0)**, transport **Relay**. Copy the relay URL and keep the relay key (shown once).
+2. On your machine, in this folder:
+   ```
+   export RELAY_URL="<the relay URL from the connect snippet>"
+   read -s RELAY_KEY && export RELAY_KEY
+   python scripts/relay.py
+   ```
+3. Back in Sim Hours: **Check health**, then **Check contract**, then the practice market, then the graded run.
+
+Every input Sim Hours sends is logged without secrets to `data/contract/inputs.jsonl`; each session's world tools,
+calls, traces and state are in `data/sessions/<id>/`.
+
+Optional model (used only to label replies plain code cannot read): set `GEMINI_API_KEY` or `OPENROUTER_API_KEY` in
+the environment. Never put a key in a file in this folder.
+
+## Framework, models and credit
+
+- No agent framework: the executor, store, context assembly and policy are my own code (`opagent/`), so that every
+  step's context, tier and outcome is recorded the same way. The checkpoint-per-step design follows LangGraph's
+  persistence model; agent records follow the agent-as-configuration idea (ADK Agent Config, A2A agent cards); policy
+  tiers follow Dealroom 2026 / CellCog 2026; pass^k follows τ-bench 2024.
+- Libraries: `pyyaml`, `jsonschema`, `httpx`, `pytest`.
+- Models: none in the submitted week (see CLAIMS.md, G1). Optional: Gemini or an OpenRouter free model.
+- Evidence for every product claim: my Week 2 repository, github.com/BiniLemma/verified-delivery-harness.
+- **Mine:** everything in this repository. I directed the design and checked each result against the run records;
+  an AI coding agent (Claude) wrote most of the code under my direction.

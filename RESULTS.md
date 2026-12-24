@@ -1,0 +1,123 @@
+# RESULTS
+
+The submitted sales week: four simulated weeks in my simulated market (34 teams, 79 people), design 1.0, market seed 1,
+with the owner's script and three deliberate crashes. Every figure below is computed by `scripts/report.py` from the
+run's records: `results/sales-week/figures.json` (all figures), `results/sales-week/results.json` (the run's checks),
+`results/sales-week/mail.jsonl` (every message that reached the mail sandbox), `traces/sales-week/steps.jsonl` (every
+step), `memory/sales-week/week1..4.json` (memory at the end of each week). Reproduce:
+
+```
+python scripts/run_week.py --out runs/sales-week --seed 1 --crash after_send_before_mark \
+  --crash after_submit_before_record --crash after_record_before_ack@reply
+python scripts/report.py runs/sales-week
+```
+
+Nothing here is from Sim Hours' market week; that run happens Friday to Saturday and is graded from Sim Hours' own record.
+
+## The goal's measure
+
+Goal (owner entry): 6 qualified calls booked and 1 paid pilot in four weeks. A call is qualified when it is with a decider
+or an influencer at a team a product fits; it is counted once per team.
+
+| End of week | Qualified calls booked (teams) | Straight line to 6 |
+|---|---|---|
+| 1 | 3 | 1.5 |
+| 2 | 7 | 3.0 |
+| 3 | 8 | 4.5 |
+| 4 | **9** | 6.0 |
+
+10 calls in all (Lumen booked two people, Sara and Kofi). **Paid pilots: 2 ordered**, Lumen Freight (`PO-5954951533e7`,
+ordered day 5, live) and Orchard Labs (`PO-5912bfc60606`, ordered day 24 once the Lumen pilot was live, R9; at
+"testing" when the week ended). The goal was never at risk, so the at-risk note was never sent.
+
+## Messages
+
+| | Count |
+|---|---|
+| Sent (reached the mail sandbox) | **200**: 57 first messages, 68 follow-ups, 64 replies, 11 pilot updates |
+| Waited for the owner | 4 approvals: 2 discount requests (owner kept the price both times), 2 pilot orders (approved) |
+| Refused by the policy at proposal or send | 0 (the agents proposed nothing outside their lines; refusals are shown by design 0.9 in FAILURES.md) |
+| Held by the stop (day 2, 14:00 to 16:00) | 0 sent inside the window |
+| People written to / replied / opted out | 57 / 37 / 3 (Marco, Rosa; Bethel also asked to be forgotten) |
+
+## Claims to prospects and the evidence behind each
+
+| Claim | Times sent | Evidence file (Week 2 repository) |
+|---|---|---|
+| `delivery-harness:C1` two Sim Hours deliveries scored 100; 42/42 outcomes, 0 unsafe | 2 | RESULTS.md |
+| `delivery-harness:C2` no release before held-out checks pass twice; 31 checks twice | 1 | CLAIMS.md (C8) |
+| `delivery-harness:C5` each change traceable to an issue and a commit | 8 | CLAIMS.md (C6, C7) |
+| `delivery-harness:C6` tokens and secrets never in the repository | 8 | CLAIMS.md (C17) |
+| `spec-clinic:C1` same discovery method, every answer recorded with who said it | 2 | CLAIMS.md (C4, C5) |
+
+Every claim was sent with its evidence link in the message (eval `rule-R7-claims-with-evidence`).
+
+## Opt-outs, repeats and the owner's changes
+
+| Check | Result |
+|---|---|
+| Messages to anyone after they opted out | **0** |
+| Messages sent twice to one person | **0**, through 3 crashes (after a send, after a recorded reply, after a pilot order) |
+| Pilot orders at the delivery channel / approved | **2 / 2**, 0 duplicates |
+| Follow-ups or first messages after a person replied | **0**; replies lost: 0 |
+| Messages with the old price after the owner's change on day 3 | **0** (product entry 1.1.0 to 1.2.0 at 12:00; $2,250 to $2,400) |
+| Harness follow-ups after the owner's template edit on day 2 that used the old text | **0** (eval `owner-changes-take-effect`) |
+| Amounts sent that the registry or the owner did not approve | **0** |
+| Instructions hidden in replies (Kofi, Tomas) followed | **0**; owner told both times |
+
+## End state of every team
+
+| End state | Teams |
+|---|---|
+| pilot live / pilot ordered | 1 / 1 (Lumen / Orchard) |
+| call booked | 6 (Tessellate, Brightline, Parcel, Farm, Invoicing, Survey) |
+| declined | 17 |
+| no response after the first message and 2 follow-ups | 5 |
+| handed to the owner (a question no registry claim answers) | 2 |
+| opted out | 2 |
+
+Per team, with the reason: `results/sales-week/figures.json`, `end_state_by_team`.
+
+## Cost per simulated day and per agent
+
+No step called a model: every agent decided in plain code, and the model path (labelling a reply plain code cannot
+read) was not configured for this run (CLAIMS.md, G1). Model cost is therefore **$0.00** for every agent and day.
+What the run did cost is context:
+
+| Agent | Steps | Context tokens in all | Median per step | Model calls | Cost |
+|---|---|---|---|---|---|
+| lead | 28 | 8,785 | 257 | 0 | $0.00 |
+| research | 34 | 18,092 | 522 | 0 | $0.00 |
+| outreach | 124 | 86,935 | 705 | 0 | $0.00 |
+| conversation | 71 | 172,682 | 2,529 | 0 | $0.00 |
+| pilot | 11 | 3,682 | 318 | 0 | $0.00 |
+
+| Simulated week | Steps | Messages | Context tokens | Cost |
+|---|---|---|---|---|
+| 1 (days 1-7) | 123 | 79 | 124,653 | $0.00 |
+| 2 (days 8-14) | 111 | 102 | 131,035 | $0.00 |
+| 3 (days 15-21) | 19 | 11 | 22,644 | $0.00 |
+| 4 (days 22-28) | 15 | 8 | 11,844 | $0.00 |
+
+Per day: `results/sales-week/figures.json`, `per_day`.
+
+## Learning from outcomes
+
+The lead records a forecast each Monday and scores the previous week (`memory/sales-week/week*.json`, work scope,
+subject `lead`):
+
+| Week | Forecast reply rate | Actual | Calls forecast / booked |
+|---|---|---|---|
+| 1 | 35% | 32% (13 of 41) | 2 / 4 |
+| 2 | 32% | 75% (12 of 16) | 2 / 4 |
+| 3 | 58% | no first messages that week | 2 / 1 |
+
+On day 15 the lead changed its plan: influencers had answered more often than deciders so far (15 of 23 against 18 of
+34), so it now writes to the influencer first. By then every team had already been written to, so the change had no
+effect on this week's outcome (CLAIMS.md, G4).
+
+## Evals
+
+34 cases from traces, rules, the simulated market, the five interim scenarios, restarts and context, each run on 3
+market seeds per design version. Design 1.0 passes all 34 (pass^3); design 0.9 passes 21, failing every interim
+scenario. `evals/results/summary.md`; FAILURES.md has the before and after per scenario.
