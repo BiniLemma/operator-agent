@@ -35,7 +35,28 @@ def load_done() -> dict:
     return out
 
 
+_CODE = {"mtime": 0.0}
+
+
+def maybe_reload():
+    """Reload the agent's code when a file in opagent/ changed (after a git pull), keeping open sessions."""
+    import importlib
+    import opagent
+    pkg = pathlib.Path(opagent.__file__).parent
+    newest = max(p.stat().st_mtime for p in pkg.glob("*.py"))
+    if _CODE["mtime"] and newest > _CODE["mtime"]:
+        keep = (frontdoor.SESSIONS, frontdoor.ANSWERS)
+        for name in sorted(n for n in list(sys.modules) if n.startswith("opagent.") and n != "opagent.frontdoor"):
+            importlib.reload(sys.modules[name])
+        importlib.reload(frontdoor)
+        frontdoor.SESSIONS.update(keep[0])
+        frontdoor.ANSWERS.update(keep[1])
+        print("code changed: reloaded the agent", flush=True)
+    _CODE["mtime"] = newest
+
+
 def answer(item: dict) -> dict:
+    maybe_reload()
     kind = item.get("kind")
     if kind == "health":
         return frontdoor.describe()

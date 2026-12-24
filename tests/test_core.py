@@ -163,8 +163,8 @@ def test_deliver_twice_returns_the_first_answer(tmp_path, monkeypatch):
     frontdoor.start_session({"run_id": "r", "virtual_now": "2027-01-04T08:00:00Z"})
     a = frontdoor.deliver({"session_id": "r", "event_id": "e", "event": {"type": "tick"}, "virtual_now": "2027-01-04T09:00:00Z"})
     b = frontdoor.deliver({"session_id": "r", "event_id": "e", "event": {"type": "tick"}, "virtual_now": "2027-01-04T09:00:00Z"})
-    assert a == b and a["accepted"]
-    assert frontdoor.stop({"session_id": "r"})["stopped"] and frontdoor.status({"session_id": "r"})["stopped"]
+    assert a == b and a["status"] in ("handled", "deferred")
+    assert frontdoor.stop({"session_id": "r"})["stopped"] and frontdoor.status({"session_id": "r"})["state"] == "stopped"
 
 
 def test_every_action_kind_the_agents_use_has_a_tier():

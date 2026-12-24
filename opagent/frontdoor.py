@@ -93,10 +93,12 @@ class SimHoursWorld:
         mcp = find(session, "mcp") or {}
         url = mcp.get("url") or find(session, "mcp_url", "world_url", "url")
         headers = mcp.get("headers") or {}
-        tok = find(session, "token", "door_token", "world_token", "bearer")
+        world = session.get("world") if isinstance(session.get("world"), dict) else {}
+        tok = find(session, "token", "door_token", "world_token", "operator_token", "agent_token", "bearer") or \
+            next((v for k, v in world.items() if k.endswith("token") and isinstance(v, str)), None)
         if tok and not headers:
             headers = {"Authorization": f"Bearer {tok}"}
-        self.client = MCPClient(url, headers) if url else None
+        self.client = MCPClient(url, headers) if url and str(url).startswith("http") else None
         self.tools: dict[str, dict] = {}
         self.map: dict[str, str] = {}
         self.calls: list[dict] = []
@@ -218,7 +220,11 @@ class Session:
                     self.load_market(arg)
                 elif kind == "process":
                     self.engine.process_pending(arg)
+                elif kind == "signal":
+                    arg.set()
             except Exception:
+                if kind == "signal":
+                    arg.set()
                 self.errors.append(traceback.format_exc()[-1500:])
                 (self.dir / "errors.log").open("a", encoding="utf-8").write(traceback.format_exc() + "\n")
 
@@ -316,6 +322,7 @@ class Session:
         return "influencer"
 
 
+DELIVER_WAIT_S = float(os.environ.get("DELIVER_WAIT_S", "20"))
 SESSIONS: dict[str, Session] = {}
 ANSWERS: dict[str, dict] = {}
 LOCK = threading.Lock()
@@ -330,23 +337,21 @@ def _log_input(tool: str, args: dict, sid: str | None = None):
 
 # ====================================================================== the five tools
 def describe(args: dict | None = None) -> dict:
-    reg = Registry.load()
-    return {"contract": "operator", "contract_version": "1.0.0", "name": "binyam-operator", "version": VERSION,
+    """The health check. Same shape as Factory contract v1's describe: contract_version, name, version (required);
+    repo_url, models (optional)."""
+    m = Model()
+    return {"contract_version": "1", "name": "binyam-operator", "version": VERSION,
             "repo_url": os.environ.get("OPERATOR_REPO_URL", "https://github.com/BiniLemma/operator-agent"),
-            "agents": [{"id": a["id"], "role": a["role"], "version": a["version"]} for a in reg.agents.values()],
-            "products": [{"id": p["id"], "version": p["version"]} for p in reg.products.values()],
-            "models": [f"{m.provider}:{m.name}"] if (m := Model()).available else [],
-            "healthy": True}
+            "models": [f"{m.provider}:{m.name}"] if m.available else []}
 
 
 def start_session(args: dict) -> dict:
     _log_input("start_session", args)
     sid = str(find(args, "session_id", "run_id", "invocation_id", default="") or h(json.dumps(redact(args), sort_keys=True)))
     with LOCK:
-        if sid in SESSIONS:
-            return {"accepted": True, "session_id": sid, "duplicate": True}
-        SESSIONS[sid] = Session(sid, args)
-    return {"accepted": True, "session_id": sid}
+        if sid not in SESSIONS:
+            SESSIONS[sid] = Session(sid, args)
+    return {"accepted": True, "session_id": sid}          # the same answer every time for one session
 
 
 def _session(args: dict) -> Session | None:
@@ -370,9 +375,14 @@ def deliver(args: dict) -> dict:
             return ANSWERS[eid]                     # the same event twice: the first answer, unchanged
     s = _session(args)
     if s is None:
-        return {"accepted": False, "event_id": eid, "error": "no session"}
-    ev = find(args, "event", default=args)
-    etype = str(find(ev, "type", "kind", "event_type", default="") or "")
+        ans = {"event_id": eid, "status": "rejected", "summary": "no open session"}
+        with LOCK:
+            ANSWERS[eid] = ans
+        return ans
+    ev = args.get("event") if isinstance(args.get("event"), dict) else args
+    etype = str(args.get("kind") or find(ev, "type", "kind", "event_type", default="") or "")
+    if isinstance(args.get("payload"), dict):
+        ev = {"type": etype, "data": args["payload"]}
     at = clock.fmt(clock.parse(str(find(args, "virtual_now", "at", "timestamp", "virtual_time",
                                         default=s.engine.now))))
     s.engine.now = max(s.engine.now, at)
@@ -397,8 +407,12 @@ def deliver(args: dict) -> dict:
     new = s.store.record_event(eid, kind, payload, at)        # recorded before the answer (F2)
     if kind == "reply" and new:
         s.engine._mark_replied(payload, at)
+    done = threading.Event()
     s.q.put(("process", at))
-    ans = {"accepted": True, "event_id": eid, "recorded_as": kind}
+    s.q.put(("signal", done))
+    finished = done.wait(DELIVER_WAIT_S)
+    ans = {"event_id": eid, "status": "handled" if finished else "deferred",
+           "summary": (f"recorded as {kind}; " + ("worked" if finished else "being worked; recorded before this answer"))[:2000]}
     with LOCK:
         ANSWERS[eid] = ans
     return ans
@@ -439,15 +453,19 @@ def _owner_change(s: Session, data: dict, etype: str) -> dict | None:
 
 
 def status(args: dict | None = None) -> dict:
+    """Health and progress: state (required) and a short summary, in the shape of Factory's order_status."""
     s = _session(args or {})
     if s is None:
-        return {"healthy": True, "sessions": len(SESSIONS), "stopped": False}
+        return {"state": "idle", "summary": "no open session"}
     rep = s.engine.goal_report(s.engine.now)
-    return {"healthy": not s.errors, "session_id": s.sid, "stopped": bool(s.store.kv_get("kill_switch", False)),
-            "virtual_now": s.engine.now, "goal": rep, "world": s.connected, "market": s.store.kv_get("market_loaded", {}),
-            "pending_approvals": len(s.store.approvals("pending")), "errors": len(s.errors),
-            "brief": s.store.kv_get("brief_installed", {}),
-            "model": {"provider": s.engine.model.provider, "name": s.engine.model.name, **__import__("opagent.llm", fromlist=["spent"]).spent()}}
+    state = "stopped" if s.store.kv_get("kill_switch", False) else "running"
+    summary = (f"{rep['qualified_calls']} qualified calls of {rep['target']}; {rep['contacted']} people written to, "
+               f"{rep['replies']} replied; {len(s.store.approvals('pending'))} approvals pending; "
+               f"model {s.engine.model.name}; {len(s.errors)} errors")
+    with open(s.dir / "status.json", "w", encoding="utf-8") as f:     # the full picture stays on disk
+        json.dump({"goal": rep, "world": s.connected, "market": s.store.kv_get("market_loaded", {}),
+                   "brief": s.store.kv_get("brief_installed", {}), "errors": s.errors[-3:]}, f, indent=1, default=str)
+    return {"state": state, "summary": summary[:2000]}
 
 
 def stop(args: dict | None = None) -> dict:
