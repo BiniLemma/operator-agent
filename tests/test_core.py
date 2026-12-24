@@ -172,3 +172,12 @@ def test_every_action_kind_the_agents_use_has_a_tier():
     for action in ["send_first", "send_followup", "send_reply", "send_pilot_update", "book_call", "place_approved_order",
                    "offer_discount", "pilot_order", "hand_to_owner", "flag_injection", "forget_person", "record_opt_out"]:
         assert action in reg.owner["policy"], action
+
+
+def test_model_stops_at_its_budget(monkeypatch):
+    from opagent import llm
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-not-a-real-key")
+    m = llm.Model()
+    monkeypatch.setitem(llm._SPENT, "usd", llm.BUDGET_USD)
+    r = m.label("anything")
+    assert r["label"] is None and "budget" in r["error"]

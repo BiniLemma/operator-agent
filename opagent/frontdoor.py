@@ -388,7 +388,8 @@ def status(args: dict | None = None) -> dict:
     rep = s.engine.goal_report(s.engine.now)
     return {"healthy": not s.errors, "session_id": s.sid, "stopped": bool(s.store.kv_get("kill_switch", False)),
             "virtual_now": s.engine.now, "goal": rep, "world": s.connected, "market": s.store.kv_get("market_loaded", {}),
-            "pending_approvals": len(s.store.approvals("pending")), "errors": len(s.errors)}
+            "pending_approvals": len(s.store.approvals("pending")), "errors": len(s.errors),
+            "model": {"provider": s.engine.model.provider, "name": s.engine.model.name, **__import__("opagent.llm", fromlist=["spent"]).spent()}}
 
 
 def stop(args: dict | None = None) -> dict:

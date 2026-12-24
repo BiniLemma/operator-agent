@@ -50,8 +50,10 @@ A run of the four-week sales week takes about two seconds; the full eval set abo
 Every input Sim Hours sends is logged without secrets to `data/contract/inputs.jsonl`; each session's world tools,
 calls, traces and state are in `data/sessions/<id>/`.
 
-Optional model (used only to label replies plain code cannot read): set `GEMINI_API_KEY` or `OPENROUTER_API_KEY` in
-the environment. Never put a key in a file in this folder.
+Optional model, used only to label a reply plain code cannot read (plain code still decides the action): set
+`OPENROUTER_API_KEY` (or `GEMINI_API_KEY`) in the environment, never in a file. Default model
+`google/gemini-2.0-flash-001` (change with `OPENROUTER_MODEL`). Spending stops at `MODEL_BUDGET_USD` per process
+(default $0.50; the 10 Academy key allows $3 a week). Check the key with one call: `python -m opagent.llm`.
 
 ## Framework, models and credit
 
