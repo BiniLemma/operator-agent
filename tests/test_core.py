@@ -273,3 +273,13 @@ def test_brief_prices_given_as_text_and_missing_prices_fall_back():
     reg = Registry.load()
     out = B.install(reg, B.extract("Nothing priced here.", None), "t")
     assert out["no_priced_product"] and not any(t["approved"] for p in reg.products.values() for t in p["templates"])
+
+
+def test_describe_has_the_shape_sim_hours_checks(tmp_path, monkeypatch):
+    monkeypatch.setenv("OPERATOR_DATA", str(tmp_path))
+    import importlib
+    from opagent import frontdoor
+    importlib.reload(frontdoor)
+    d = frontdoor.describe()
+    assert d["contract"] == "operator" and d["contract_version"] == "1" and d["name"] and d["version"]
+    assert set(d) <= {"contract", "contract_version", "name", "version", "repo_url", "models"}
