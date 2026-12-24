@@ -155,6 +155,7 @@ class Engine:
         elif kind == "reply":
             # mark the person replied here too: if the process died between recording the reply and marking the person,
             # the restart reaches this line and the follow-ups stop (found by the restart run, see FAILURES.md)
+            self._mark_replied(p, at)
             per = self.s.person(p.get("person_id", "")) or self.s.find_person_by_email(p.get("from", ""))
             if per is None:
                 self.s.note_owner(at, "unknown_sender", f"A reply from {p.get('from')} matches no one we wrote to.", event_id)
