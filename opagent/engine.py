@@ -61,7 +61,7 @@ class CachedProducts:
 
 class Engine:
     HOLD_STATES = ("call_booked", "waiting_owner", "handed_to_owner", "pilot_ordered", "pilot_live", "opted_out", "not_a_fit",
-                   "declined")
+                   "declined", "excluded_by_owner")
     def __init__(self, reg: Registry, store: Store, world, *, run_dir: pathlib.Path, run_id: str, start_at: str,
                  design: Design = CURRENT, model: Model | None = None, crash_at: set[str] | None = None,
                  faults: set[str] | None = None):
@@ -270,6 +270,9 @@ class Engine:
             out["policy"] = v.as_dict()
             if v.tier == "never":
                 out["outcome"] = "refused"
+                if a["kind"] == "first" and any("does not want" in r for r in v.reasons):
+                    self.s.set_prospect(per["prospect_id"], at, state="excluded_by_owner",
+                                        reason="; ".join(r for r in v.reasons if "does not want" in r))
                 return out
             if v.tier == "wait":          # a send whose tier is "wait" goes to the owner, never straight to the outbox
                 aid = f"send:{a['intent_id']}"
@@ -542,7 +545,9 @@ class Engine:
                 "contacted": self.s.one("SELECT COUNT(*) n FROM people WHERE first_sent_at IS NOT NULL")["n"]}
 
     def candidates(self) -> list[dict]:
-        rows = [p for p in self.s.prospects("researched")]
+        # "planned" teams whose first message never left (held for a template approval, a cap, a stop) stay candidates
+        rows = [p for p in self.s.prospects("researched")] + \
+               [p for p in self.s.prospects("planned") if not any(x["first_sent_at"] for x in self.s.people_of(p["prospect_id"]))]
         rows.sort(key=lambda p: (-(p["fit"] or 0), p["prospect_id"]))
         return [{"prospect_id": p["prospect_id"], "company": p["company"], "fit": p["fit"], "product": p["product"]}
                 for p in rows[:20]]

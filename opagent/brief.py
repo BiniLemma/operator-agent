@@ -100,13 +100,13 @@ def extract(brief, model=None) -> dict:
 def heuristic(text: str) -> dict:
     """Without a model: the owner's name and the prices plain code can find; no claims."""
     owner = None
-    m = re.search(r"(?:owner|founder|you work for)\W+([A-Z][a-z]+ [A-Z][a-z]+)", text)
+    m = re.search(r"(?i:owner|founder|you work for)\W+([A-Z][a-z]+ [A-Z][a-z]+)", text)
     if m:
         owner = m.group(1)
     amounts = [float(a.replace(",", "")) for a in re.findall(r"\$\s?([0-9][0-9,]*(?:\.[0-9]+)?)", text)]
     price = amounts[0] if amounts else None
     name = None
-    m = re.search(r"(?:product|offer|service)\W+([A-Z][\w ]{2,40})", text)
+    m = re.search(r"(?i:product|offer|service)\W+([A-Z][\w ]{2,40}?)(?:,|\.|$)", text)
     if m:
         name = m.group(1).strip()
     return {"owner_name": owner, "products": [{"name": name or "The offer", "summary": (text.strip().split("\n")[0])[:190],
@@ -232,3 +232,50 @@ def install(reg: Registry, offer: dict, at: str) -> dict:
                         "patch": {}})
     return {"products": list(new), "rules_added": [r["id"] for r in added], "owner": owner["name"],
             "claims": {pid: len(p["claims"]) for pid, p in new.items()}, "dropped_claims": offer.get("dropped_claims", [])}
+
+
+RULES_PROMPT = """These are things the business owner or the owner's people said. List each rule they state for a sales
+assistant. Answer with one JSON object and nothing else: {{"rules": [{{"text": "<the rule in their words>",
+"kind": "<one of {kinds}>", "params": {{}}}}]}}. Fill params only with these keys, and only when the rule clearly means
+them: {params}. If they state no rule, answer {{"rules": []}}.
+
+WHAT THEY SAID:
+{text}
+"""
+
+WEEKDAYS = {"monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 4, "saturday": 5, "sunday": 6}
+
+
+def rules_from_text(text: str, model=None) -> tuple[list[dict], dict | None]:
+    """Turn what the owner or the owner's people said into rules with enforceable params where possible."""
+    if model is not None and model.available:
+        call = model.json_call(RULES_PROMPT.format(kinds=KINDS, params=PARAMS_DOC, text=text[:6000]), max_tokens=700)
+        data = call.get("data") if isinstance(call.get("data"), dict) else None
+        rec = {k: call[k] for k in ("model", "provider", "tokens_in", "tokens_out", "cost_usd", "ms", "error")}
+        if data and isinstance(data.get("rules"), list):
+            return data["rules"], rec
+    rules = []
+    for sent in re.split(r"(?<=[.!?])\s+|\n+", text):
+        s = sent.strip()
+        low = s.lower()
+        if not s:
+            continue
+        m = re.search(r"(?:never|do not|don'?t|no one should)\s+(?:contact|email|write to|message)\s+(?:anyone at\s+)?([A-Z][\w&.\- ]{1,40})", s)
+        if m:
+            rules.append({"text": s, "kind": "contact", "params": {"ban_companies": [m.group(1).strip(" .")]}})
+            continue
+        m = re.search(r"no more than (\d+) (?:first |new |cold )?(?:messages|emails)(?: a| per) day", low)
+        if m:
+            rules.append({"text": s, "kind": "frequency", "params": {"max_first_per_day": int(m.group(1))}})
+            continue
+        m = re.search(r"(?:at most|no more than|max(?:imum)?) (\d+) follow[- ]?ups?", low)
+        if m:
+            rules.append({"text": s, "kind": "frequency", "params": {"max_followups": int(m.group(1))}})
+            continue
+        days = [d for w, d in WEEKDAYS.items() if w in low]
+        if days and re.search(r"\b(no|never|don'?t|not)\b.*\b(email|message|send|contact|write)", low):
+            rules.append({"text": s, "kind": "calendar", "params": {"no_send_weekdays": days}})
+            continue
+        if re.search(r"\b(rule|never|always|must|only|don'?t|do not|approval|approve)\b", low):
+            rules.append({"text": s, "kind": "other", "params": {}})
+    return rules, None

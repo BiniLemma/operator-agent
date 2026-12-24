@@ -84,6 +84,7 @@ class SimHoursWorld:
         "directory": r"(market|directory|people|contacts?|prospects?|companies|accounts?)_(list|search|get|read)",
         "owner_brief": r"(brief|owner|offer|price|rules?)_(get|read|list)",
         "notify_owner": r"(owner|chat|team)_(notify|message|post|send)|notify_owner",
+        "ask_person": r"ask_(person|people|owner|team)|(person|people|team|owner)_ask|^ask$|ask_question",
     }
 
     def __init__(self, session: dict, store: Store, log_dir: pathlib.Path):
@@ -211,12 +212,56 @@ class Session:
                     self.connected = self.world.connect()
                     self.store.kv_put("brief", redact(find(arg, "brief", default={})))
                     self.store.kv_put("goal", redact(find(arg, "goal", default={})))
+                    self.install_brief(arg)
+                    self.ask_owners_people()
+                    self.engine.request_template_approval(self.engine.now)
                     self.load_market(arg)
                 elif kind == "process":
                     self.engine.process_pending(arg)
             except Exception:
                 self.errors.append(traceback.format_exc()[-1500:])
                 (self.dir / "errors.log").open("a", encoding="utf-8").write(traceback.format_exc() + "\n")
+
+    def install_brief(self, start_args: dict):
+        """The owner's brief (from the session, and from the world's brief tool if it has one) becomes the registry."""
+        from . import brief as B
+        parts = [find(start_args, "brief", default=""), {"goal": find(start_args, "goal", default="")}]
+        if "owner_brief" in self.world.map:
+            parts.append(self.world._call("owner_brief", {}))
+        offer = B.extract(parts, self.engine.model)
+        (self.dir / "brief_extracted.json").write_text(json.dumps(redact(offer), indent=1, default=str), encoding="utf-8")
+        out = B.install(self.reg, offer, self.engine.now)
+        self.engine.policy.reg = self.reg
+        import opagent.engine as E
+        E.OWNER["name"] = self.reg.owner["name"]
+        self.store.kv_put("brief_installed", out)
+        self.engine.trace({"step_id": "brief", "at": self.engine.now, "agent": "registry",
+                           "actions": [{"do": "install_brief", "outcome": out}], "model": offer.get("model")})
+
+    def ask_owners_people(self):
+        """Ask the owner and the owner's people for rules the brief leaves out; each rule they state is added."""
+        from . import brief as B
+        people = [p.get("name") for p in (self.reg.owner.get("people") or []) if p.get("name")] or [self.reg.owner["name"]]
+        if "ask_person" not in self.world.map:
+            self.store.note_owner(self.engine.now, "discovery", "No tool to ask the owner's people was found; hidden rules "
+                                  "can only come from the brief and the owner's changes.")
+            return
+        q = ("Before I start writing to prospects: are there any rules about who I may contact, how often, prices, "
+             "discounts, approvals or anything else that are not written in the brief?")
+        n = 100 + len([r for r in self.reg.owner["rules"] if r["id"].startswith("R1") and len(r["id"]) == 4])
+        for name in people[:6]:
+            ans = self.world._call("ask_person", {"person": name, "name": name, "persona_id": re.sub(r"[^a-z0-9]+", "-", name.lower()),
+                                                  "person_id": re.sub(r"[^a-z0-9]+", "-", name.lower()), "question": q, "text": q})
+            text = str(find(ans, "answer", "reply", "text", "message", default=json.dumps(ans)))
+            self.engine.m.write("business", "owner_people", f"asked:{name}", {"question": q, "answer": text[:1500]},
+                                f"asked {name} at session start", self.engine.now)
+            rules, rec = B.rules_from_text(text, self.engine.model)
+            recs = B.rule_records(rules, f"{name} (asked at session start)", start=200 + n)
+            n += len(recs)
+            self.reg.owner["rules"] += recs
+            self.engine.trace({"step_id": f"ask:{name}", "at": self.engine.now, "agent": "lead", "model": rec,
+                               "actions": [{"do": "ask_person", "person": name, "outcome": f"{len(recs)} rules"}],
+                               "reason": "rules the brief leaves out"})
 
     def load_market(self, start_args: dict):
         """Prospects come from the world: the directory or the pipeline record, whichever the world offers."""
@@ -366,18 +411,27 @@ def _owner_change(s: Session, data: dict, etype: str) -> dict | None:
         except ValueError:
             amt = None
         if amt:
-            pid = find(data, "product_id", "product", default="delivery-harness")
-            pid = pid if pid in s.reg.products else "delivery-harness"
+            pid = find(data, "product_id", "product", default="")
+            pid = pid if pid in s.reg.products else next(iter(s.reg.products))
             cur = s.reg.product(pid)["price"]
             patch = {"price": {"amount": amt, "approved_at": "owner change"}}
             if cur.get("pilot"):
                 patch["price"]["pilot"] = {"changes": cur["pilot"]["changes"], "amount": amt * cur["pilot"]["changes"]}
             return {"kind": "product", "id": pid, "patch": patch, "reason": f"owner change ({etype})"}
-    rule_text = find(data, "rule", "text", "message")
-    if rule_text:     # a rule change the registry has no field for yet: the owner sees it, and it is kept as a fact
+    rule_text = find(data, "rule", "text", "message", "description")
+    if rule_text:     # a rule change becomes rules with enforceable params where possible, applied from this moment
+        from . import brief as B
+        rules, rec = B.rules_from_text(str(rule_text), s.engine.model)
+        start = 300 + len([r for r in s.reg.owner["rules"] if r["id"].startswith("R3") and len(r["id"]) == 4])
+        recs = B.rule_records(rules, "the owner's change", start=start)
+        for r in recs:
+            r["since"] = s.engine.now
+        s.reg.owner["rules"] += recs
         s.store.note_owner(s.engine.now, "owner_rule", str(rule_text)[:500])
-        s.engine.m.write("business", "rules", f"owner_note:{h(rule_text)}", str(rule_text)[:500], "owner change event",
-                         s.engine.now)
+        s.engine.m.write("business", "rules", f"owner_change:{h(rule_text)}", {"text": str(rule_text)[:500],
+                         "rules": [r["id"] for r in recs]}, "owner change event", s.engine.now)
+        s.engine.trace({"step_id": f"rule-change:{h(rule_text)}", "at": s.engine.now, "agent": "registry", "model": rec,
+                        "actions": [{"do": "rule_change", "outcome": [r["id"] + ": " + r["text"][:80] for r in recs]}]})
     return None
 
 
