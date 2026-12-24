@@ -7,12 +7,12 @@ model: {use: none, purpose: "ordering and status are plain calls; no model neede
 tools: [submit_order, order_status, outbox_put]
 triggers: [owner_decision, pilot_status, heartbeat]
 context_recipe:
-  budget_tokens: 500
+  budget_tokens: 620
   sources:
-    - {name: approval, from: approvals, form: "the owner's approval: prospect, product, terms", budget_tokens: 120}
+    - {name: approval, from: approvals, form: "the owner's approval: prospect, product, terms", budget_tokens: 200}
     - {name: channel, from: product_registry, form: "delivery channel kind and tools, the pilot-update template", budget_tokens: 150}
     - {name: order, from: "memory:work", form: "the order id, its last state and when the customer was last told", budget_tokens: 120}
-    - {name: rules, from: owner_registry, form: "R9, R13", budget_tokens: 80}
+    - {name: rules, from: owner_registry, form: "R9, R13", budget_tokens: 110}
   may_write: ["memory:work (order id, states)", "outbox intent", "pipeline.state"]
   kept_out: ["the conversation thread", "prices other than the approved terms", "other customers' orders"]
 rules_in_scope: [R9, R13]

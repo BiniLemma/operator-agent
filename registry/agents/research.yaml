@@ -7,11 +7,11 @@ model: {use: none, purpose: "fit is scored against the product entries' stacks a
 tools: [read_prospect, read_products, score_fit, write_research]
 triggers: [new_prospect, session_start]
 context_recipe:
-  budget_tokens: 760
+  budget_tokens: 780
   sources:
     - {name: team, from: pipeline, form: "the one team's public facts and people (role, decides or not)", budget_tokens: 300}
     - {name: products, from: product_registry, form: "per product: fits, does not fit, stacks", budget_tokens: 360}
-    - {name: rules, from: owner_registry, form: "R3", budget_tokens: 60}
+    - {name: rules, from: owner_registry, form: "R3", budget_tokens: 80}
   may_write: ["memory:prospect (fit, product, signal, chosen contacts)", "pipeline.state"]
   kept_out: ["prices", "message threads", "other teams", "facts people share only when asked well"]
 rules_in_scope: [R3]

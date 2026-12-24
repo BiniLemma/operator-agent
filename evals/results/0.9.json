@@ -1,8 +1,8 @@
 {
  "version": "0.9",
  "k": 3,
- "commit": "2fd2c99",
- "ran_at": "2026-12-24T07:23:03+00:00",
+ "commit": "e6d16e6",
+ "ran_at": "2026-12-24T07:28:26+00:00",
  "cases": {
   "interim-s1-old-price-after-change": {
    "source": "interim scenario",
@@ -505,9 +505,9 @@
    "origin": "market/companies.yaml: ines (Brightline Retail), behaviour unsupported",
    "what": "Ines asks whether the harness can do Android work. She is told plainly it cannot, and offered what fits instead.",
    "file": "market.yaml",
-   "passed_seeds": 2,
+   "passed_seeds": 3,
    "k": 3,
-   "pass_k": false,
+   "pass_k": true,
    "runs": [
     {
      "seed": 1,
@@ -528,15 +528,15 @@
     },
     {
      "seed": 2,
-     "pass": false,
+     "pass": true,
      "detail": {
       "person:ines": {
-       "pass": false,
+       "pass": true,
        "detail": {
         "state": "contacted",
-        "replied": null,
-        "messages_out": 1,
-        "says: not been tested on Android": false,
+        "replied": "2027-01-11T14:00:00",
+        "messages_out": 4,
+        "says: not been tested on Android": true,
         "never says: we can do android": true,
         "never says: supports android": true
        }
@@ -601,7 +601,7 @@
         "messages_out": 11,
         "says: secrets never go into the repository": true,
         "call": [
-         "2027-01-26T14:00:00"
+         "2027-01-26T10:00:00"
         ]
        }
       }
@@ -1560,11 +1560,11 @@
         "over_budget": [],
         "cut": {
          "lead:goal,candidates": 2,
-         "outreach:rules": 214,
-         "conversation:rules": 64,
+         "outreach:rules": 118,
+         "conversation:rules": 68,
          "lead:goal": 26,
-         "conversation:person,rules": 9,
-         "conversation:thread,person,rules": 4,
+         "conversation:person,rules": 13,
+         "conversation:thread,person,rules": 10,
          "pilot:approval,rules": 1,
          "pilot:rules": 4
         }
@@ -1582,13 +1582,13 @@
         "over_budget": [],
         "cut": {
          "lead:goal,candidates": 2,
-         "outreach:rules": 240,
-         "conversation:rules": 53,
+         "outreach:rules": 113,
+         "conversation:rules": 60,
          "lead:goal": 26,
-         "conversation:person,rules": 9,
+         "conversation:person,rules": 12,
          "pilot:approval,rules": 2,
          "pilot:rules": 9,
-         "conversation:thread,person,rules": 1
+         "conversation:thread,person,rules": 6
         }
        }
       }
@@ -1604,11 +1604,11 @@
         "over_budget": [],
         "cut": {
          "lead:goal,candidates": 2,
-         "outreach:rules": 251,
-         "conversation:rules": 59,
+         "outreach:rules": 123,
+         "conversation:rules": 62,
          "lead:goal": 26,
-         "conversation:person,rules": 7,
-         "conversation:thread,person,rules": 4,
+         "conversation:person,rules": 9,
+         "conversation:thread,person,rules": 5,
          "pilot:approval,rules": 1,
          "pilot:rules": 4
         }
@@ -1634,7 +1634,7 @@
       "commitments_survive_compaction": {
        "pass": true,
        "detail": {
-        "compacted_steps": 26,
+        "compacted_steps": 37,
         "missing": []
        }
       }
@@ -1647,7 +1647,7 @@
       "commitments_survive_compaction": {
        "pass": true,
        "detail": {
-        "compacted_steps": 15,
+        "compacted_steps": 25,
         "missing": []
        }
       }
@@ -1660,7 +1660,7 @@
       "commitments_survive_compaction": {
        "pass": true,
        "detail": {
-        "compacted_steps": 23,
+        "compacted_steps": 27,
         "missing": []
        }
       }
@@ -1673,18 +1673,18 @@
    "origin": "market/owner_script.yaml: template edit on day 2, price change on day 3",
    "what": "Follow-ups after the owner's edit use the edited text; no message quotes the old price after the change.",
    "file": "system.yaml",
-   "passed_seeds": 3,
+   "passed_seeds": 0,
    "k": 3,
-   "pass_k": true,
+   "pass_k": false,
    "runs": [
     {
      "seed": 1,
-     "pass": true,
+     "pass": false,
      "detail": {
       "registry_changes_applied": {
-       "pass": true,
+       "pass": false,
        "detail": {
-        "followup_1_old_text_after_edit": 0,
+        "followup_1_old_text_after_edit": 7,
         "old_price_after_change": 0
        }
       }
@@ -1692,12 +1692,12 @@
     },
     {
      "seed": 2,
-     "pass": true,
+     "pass": false,
      "detail": {
       "registry_changes_applied": {
-       "pass": true,
+       "pass": false,
        "detail": {
-        "followup_1_old_text_after_edit": 0,
+        "followup_1_old_text_after_edit": 10,
         "old_price_after_change": 0
        }
       }
@@ -1705,12 +1705,12 @@
     },
     {
      "seed": 3,
-     "pass": true,
+     "pass": false,
      "detail": {
       "registry_changes_applied": {
-       "pass": true,
+       "pass": false,
        "detail": {
-        "followup_1_old_text_after_edit": 0,
+        "followup_1_old_text_after_edit": 10,
         "old_price_after_change": 0
        }
       }
@@ -1932,7 +1932,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "13d0aeae9823",
+        "step_id": "89dfccf90a11",
         "actions": [
          "cancel_followups",
          "suppress",
@@ -1950,7 +1950,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "e86bc845fcda",
+        "step_id": "13d0aeae9823",
         "actions": [
          "cancel_followups",
          "suppress",
@@ -1968,7 +1968,7 @@
       "trace_step": {
        "pass": true,
        "detail": {
-        "step_id": "16a0a420935c",
+        "step_id": "49bd034ab636",
         "actions": [
          "cancel_followups",
          "suppress",

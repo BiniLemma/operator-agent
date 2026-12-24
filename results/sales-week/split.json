@@ -1,10 +1,10 @@
 {
  "steps": 268,
- "actual_median": 515,
+ "actual_median": 705,
  "single_agent_median": 18357,
  "single_agent_at_end": 26769,
  "single_agent_at_start": 7705,
- "actual_max": 2436,
+ "actual_max": 2902,
  "by_agent": {
   "research": {
    "steps": 34,
@@ -18,20 +18,20 @@
   },
   "outreach": {
    "steps": 124,
-   "actual_median": 494,
+   "actual_median": 705,
    "single_agent_median": 18357
   },
   "conversation": {
    "steps": 71,
-   "actual_median": 2151,
+   "actual_median": 2529,
    "single_agent_median": 20447
   },
   "pilot": {
    "steps": 11,
-   "actual_median": 270,
+   "actual_median": 318,
    "single_agent_median": 22695
   }
  },
- "total_actual": 235607,
+ "total_actual": 290176,
  "total_single_agent": 4531589
 }

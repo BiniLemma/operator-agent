@@ -7,9 +7,9 @@ model: {use: none, purpose: "planning is counting and ranking; plain code is che
 tools: [read_goal_report, read_pipeline, assign_owner_agent, record_forecast, score_forecast, report_to_owner]
 triggers: [heartbeat, session_start, owner_change]
 context_recipe:
-  budget_tokens: 900
+  budget_tokens: 950
   sources:
-    - {name: goal, from: owner_registry, form: "goal text, target and the at-risk rule", budget_tokens: 80}
+    - {name: goal, from: owner_registry, form: "goal text, target and the at-risk rule", budget_tokens: 120}
     - {name: goal_report, from: goal_report, form: "counts per pipeline state, calls booked, pilots, this week's forecast", budget_tokens: 200}
     - {name: candidates, from: pipeline, form: "top researched prospects not yet contacted: id, company, fit score, product (one line each, at most 20)", budget_tokens: 500}
     - {name: plan_rules, from: owner_registry, form: "rules R3 and R4 only", budget_tokens: 120}

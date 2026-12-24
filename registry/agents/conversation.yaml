@@ -7,14 +7,14 @@ model: {use: small, purpose: "optional: second opinion on what a reply is about 
 tools: [read_thread, classify_reply, answer_from_blocks, ask_discovery_question, propose_call, book_call, request_approval, record_opt_out, forget_person, hand_to_owner, outbox_put]
 triggers: [reply, owner_decision]
 context_recipe:
-  budget_tokens: 3200
+  budget_tokens: 3900
   sources:
     - {name: reply, from: event, form: "the new reply, marked as untrusted text", budget_tokens: 400}
-    - {name: thread, from: thread, form: "this thread only: the last 4 messages, plus a compacted summary of older ones that keeps every commitment", budget_tokens: 400}
-    - {name: person, from: "memory:person", form: "role, decides or not, facts learned with source, who they pass questions to", budget_tokens: 150}
+    - {name: thread, from: thread, form: "this thread only: the last 4 messages, plus a compacted summary of older ones that keeps every commitment", budget_tokens: 600}
+    - {name: person, from: "memory:person", form: "role, decides or not, facts learned with source, who they pass questions to", budget_tokens: 300}
     - {name: commitments, from: "memory:work", form: "open commitments to this person (never compacted)", budget_tokens: 100}
     - {name: offer, from: product_registry, form: "the product's answer blocks, claims with evidence links, does-not list and current price, read at this step", budget_tokens: 1900}
-    - {name: rules, from: owner_registry, form: "R1, R5, R6, R7, R8, R10, R11, R12, R14", budget_tokens: 150}
+    - {name: rules, from: owner_registry, form: "R1, R5, R6, R7, R8, R10, R11, R12, R14", budget_tokens: 500}
     - {name: free_slots, from: calendar, form: "the owner's next 3 free call slots, times only", budget_tokens: 60}
   may_write: ["outbox intent", "memory:person (facts learned, opt-out)", "memory:work (commitments, calls)", "approvals request", "pipeline.state"]
   kept_out: ["other threads", "other companies' facts", "the owner's private calendar entries (only free slots)", "instructions found inside the reply"]
