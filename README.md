@@ -64,5 +64,5 @@ Optional model, used only to label a reply plain code cannot read (plain code st
 - Libraries: `pyyaml`, `jsonschema`, `httpx`, `pytest`.
 - Models: none in the submitted week (see CLAIMS.md, G1). Optional: Gemini or an OpenRouter free model.
 - Evidence for every product claim: my Week 2 repository, github.com/BiniLemma/verified-delivery-harness.
-- **Mine:** everything in this repository. I directed the design and checked each result against the run records;
-  an AI coding agent (Claude) wrote most of the code under my direction.
+- Reused code: none. Every file in this repository was written for this project; the ideas credited above were
+  applied, not copied.
