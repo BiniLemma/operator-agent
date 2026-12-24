@@ -144,11 +144,11 @@ def generated():
         for j in range(n_people):
             nm = names.pop()
             role, dec = roles[j]
-            replies = {"decider": 0.45, "influencer": 0.6, "budget": 0.15}[dec] + rng.choice([-0.1, 0, 0.1])
+            replies = {"decider": 0.2, "influencer": 0.35, "budget": 0.1}[dec] + rng.choice([-0.1, 0, 0.1])
             beh = "normal"
             p = dict(pid=f"{slug}-{nm.split()[0].lower()}", name=nm, role=role, decides=dec, behavior=beh,
                      replies=round(max(0.0, min(1.0, replies)), 2), delay_h=rng.choice([3, 6, 12, 24, 48]),
-                     interest=rng.choice([0.2, 0.35, 0.5, 0.65]),
+                     interest=rng.choice([0.3, 0.45, 0.6]),
                      first_reply=text if j < 2 else "Please route this through our CTO.", asks=asks,
                      pilot_after_call=(dec == "decider" and budget >= 2500 and kind == "web" and rng.random() < 0.3),
                      hidden={"decision_makers": "The CTO decides; finance signs anything over $1,000." if dec != "decider"

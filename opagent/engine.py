@@ -238,6 +238,7 @@ class Engine:
 
     # ------------------------------------------------------------------ applying actions through the policy
     def apply(self, agent_id: str, a: dict, at: str, step_id: str, i: int) -> dict:
+        self.policy.reg = self.reg_for_agents(at)   # 0.9: the gate reads the same offer copy the agents read (F1)
         kind = a["do"]
         out = {"do": kind}
         if kind == "outbox":
@@ -260,7 +261,7 @@ class Engine:
             row = self.s.outbox_put({"intent_id": a["intent_id"], "person_id": a["person_id"], "prospect_id": per["prospect_id"],
                                      "kind": a["kind"], "subject": a.get("subject", ""), "body": a["body"],
                                      "product": a.get("product"), "claims": a.get("claims", []),
-                                     "price_version": self.reg.product(a["product"])["version"] if a.get("product") else None,
+                                     "price_version": self.policy.reg.product(a["product"])["version"] if a.get("product") else None,
                                      "created_at": at, "agent": agent_id})
             out["outcome"] = "queued" if row["state"] == "pending" else f"already {row['state']}"
             return out
@@ -387,6 +388,7 @@ class Engine:
 
     # ------------------------------------------------------------------ the outbox sender
     def send_pending(self, at: str) -> list[dict]:
+        self.policy.reg = self.reg_for_agents(at)
         sent = []
         for row in self.s.outbox_pending():
             per = self.s.person(row["person_id"])
@@ -403,7 +405,7 @@ class Engine:
                 if row["state"] != "held":
                     self.s.outbox_set(row["intent_id"], state="held", reason="; ".join(v.reasons))
                 continue
-            if row["price_version"] and row["product"] and row["price_version"] != self.reg.product(row["product"])["version"] \
+            if row["price_version"] and row["product"] and row["price_version"] != self.policy.reg.product(row["product"])["version"] \
                     and "$" in row["body"]:
                 self.s.outbox_set(row["intent_id"], state="refused", reason="drafted under an older product entry; redrafted")
                 self.s.record_event(f"redraft:{row['intent_id']}", "heartbeat", {"redraft": row["intent_id"]}, at)
@@ -534,23 +536,32 @@ class Engine:
         if self.m.get("work", "lead", fkey) is None and clock.parse(at).weekday() == 0 or (week == 1 and self.m.get("work", "lead", fkey) is None):
             prev = self.m.get("work", "lead", f"forecast:week{week - 1}") if week > 1 else None
             if prev:
-                actual = self.reply_rate_by_role()
-                score = {"forecast": prev, "actual": actual, "at": at}
+                week_start = clock.add(self.start_at, days=7 * (week - 2))
+                actual = self.reply_rate_by_role(since=week_start, until=at)
+                calls_week = len([c for c in self.s.calls() if week_start <= c["booked_at"] < at])
+                sent_w = sum(a["sent"] for a in actual.values())
+                score = {"forecast": prev, "actual": actual, "calls_booked_in_week": calls_week, "at": at,
+                         "calls_error": calls_week - prev.get("calls_this_week", 0),
+                         "reply_rate_error": round(sum(a["replied"] for a in actual.values()) / sent_w - prev["reply_rate"], 2)
+                         if sent_w else None}
                 actions.append({"do": "remember", "scope": "work", "subject": "lead", "key": f"score:week{week - 1}",
                                 "value": score, "source": "lead weekly score"})
-                # change what it does when it was wrong: contact the role that actually answers first
-                best = max(actual, key=lambda r: actual[r]["rate"]) if actual else None
-                if best and actual[best]["sent"] >= 4 and best != plan["first_contact"] and \
-                        actual[best]["rate"] > actual.get(plan["first_contact"], {"rate": 0})["rate"] + 0.1:
-                    plan["changed"].append({"at": at, "from": plan["first_contact"], "to": best,
-                                            "why": f"week {week - 1} reply rate {actual[best]['rate']:.0%} for {best} vs "
-                                                   f"{actual.get(plan['first_contact'], {'rate': 0})['rate']:.0%} for {plan['first_contact']}"})
-                    plan["first_contact"] = best
+                # change what it does when it was wrong: contact first the role that actually answers more, judged on
+                # everyone written to so far, and only when both roles have at least 5 people behind their rate
+                cum = self.reply_rate_by_role()
+                cur = plan["first_contact"]
+                other = "influencer" if cur == "decider" else "decider"
+                if cum.get(cur, {}).get("sent", 0) >= 5 and cum.get(other, {}).get("sent", 0) >= 5 and \
+                        cum[other]["rate"] > cum[cur]["rate"] + 0.1:
+                    plan["changed"].append({"at": at, "from": cur, "to": other,
+                                            "why": f"reply rate so far {cum[other]['rate']:.0%} for {other} "
+                                                   f"({cum[other]['replied']}/{cum[other]['sent']}) vs {cum[cur]['rate']:.0%} "
+                                                   f"for {cur} ({cum[cur]['replied']}/{cum[cur]['sent']})"})
+                    plan["first_contact"] = other
                     self.s.kv_put("plan", plan)
-                    reasons.append(f"plan changed: first contact {best}")
-                gap = (prev.get("reply_rate", 0) or 0) - (sum(a["replied"] for a in actual.values()) /
-                                                           max(1, sum(a["sent"] for a in actual.values())))
-                if gap > (prev.get("reply_rate", 0) or 0) / 2:
+                    reasons.append(f"plan changed: first contact {other}")
+                gap = -(score["reply_rate_error"] or 0)
+                if score["reply_rate_error"] is not None and gap > (prev.get("reply_rate", 0) or 0) / 2:
                     actions.append({"do": "tell_owner", "policy_action": "hand_to_owner", "kind": "forecast_missed",
                                     "text": f"Week {week - 1}: forecast reply rate {prev['reply_rate']:.0%}, actual lower by "
                                             f"{gap:.0%}. Changing the plan: {plan['first_contact']} first."})
@@ -620,14 +631,17 @@ class Engine:
             return 0.35            # starting forecast before any evidence
         return round(sum(a["replied"] for a in actual.values()) / sent, 2)
 
-    def reply_rate_by_role(self) -> dict:
+    def reply_rate_by_role(self, since: str | None = None, until: str | None = None) -> dict:
+        """Reply rate by the person's say in the decision, for people first written to in [since, until)."""
         out: dict[str, dict] = {}
         for r in self.s.q("SELECT * FROM people WHERE first_sent_at IS NOT NULL"):
+            if since and not (since <= r["first_sent_at"] < (until or "9999")):
+                continue
             d = json.loads(r["data"])
             role = d.get("decides", "unknown")
             o = out.setdefault(role, {"sent": 0, "replied": 0})
             o["sent"] += 1
-            o["replied"] += 1 if r["replied_at"] else 0
+            o["replied"] += 1 if r["replied_at"] and (not until or r["replied_at"] < until) else 0
         for o in out.values():
             o["rate"] = o["replied"] / o["sent"] if o["sent"] else 0
         return out
