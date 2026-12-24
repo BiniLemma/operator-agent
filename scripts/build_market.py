@@ -201,7 +201,7 @@ def main():
     out = ROOT / "market" / "companies.yaml"
     header = ("# Simulated prospect teams (all fictional; addresses on example.test). Built by scripts/build_market.py.\n"
               "# Teams 1-4 are the market of the interim Sim Hours world; teams 5-34 are generated from a fixed seed.\n")
-    out.write_text(header + yaml.safe_dump({"teams": teams}, sort_keys=False, width=140, allow_unicode=True))
+    out.write_text(header + yaml.safe_dump({"teams": teams}, sort_keys=False, width=140, allow_unicode=True), encoding="utf-8")
     n_people = sum(len(t["people"]) for t in teams)
     bad = [(p["person_id"], p["behavior"]) for t in teams for p in t["people"] if p["behavior"] != "normal"]
     print(f"{len(teams)} teams, {n_people} people; unusual behaviour: {bad}")

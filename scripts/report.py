@@ -24,9 +24,9 @@ START = "2027-01-04T08:00:00"
 def main(run: pathlib.Path):
     db = sqlite3.connect(run / "state.db")
     db.row_factory = sqlite3.Row
-    res = json.loads((run / "results.json").read_text())
-    steps = [json.loads(x) for x in open(run / "traces" / "steps.jsonl")]
-    mail = [json.loads(x) for x in open(run / "mail.jsonl")]
+    res = json.loads((run / "results.json").read_text(encoding="utf-8"))
+    steps = [json.loads(x) for x in open(run / "traces" / "steps.jsonl", encoding="utf-8")]
+    mail = [json.loads(x) for x in open(run / "mail.jsonl", encoding="utf-8")]
     reg = Registry.load()
 
     # cost and context per agent and per simulated day
@@ -89,7 +89,7 @@ def main(run: pathlib.Path):
            "refused": refused, "registry_changes": res["registry_changes"], "end_state_by_team": ends}
     out = ROOT / "results" / "sales-week"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "figures.json").write_text(json.dumps(fig, indent=1, default=str))
+    (out / "figures.json").write_text(json.dumps(fig, indent=1, default=str), encoding="utf-8")
     for f in ("results.json", "mail.jsonl", "registry-history.json"):
         shutil.copy(run / f, out / f)
     shutil.rmtree(ROOT / "traces" / "sales-week", ignore_errors=True)

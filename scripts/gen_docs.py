@@ -69,10 +69,10 @@ def main():
     reg = Registry.load()
     files = {"OFFER.md": offer(reg), "RULES.md": rules(reg)}
     if "--check" in sys.argv:
-        bad = [f for f, t in files.items() if (ROOT / f).read_text() != t]
+        bad = [f for f, t in files.items() if (ROOT / f).read_text(encoding="utf-8") != t]
         sys.exit(f"out of date: {bad}" if bad else 0)
     for f, t in files.items():
-        (ROOT / f).write_text(t)
+        (ROOT / f).write_text(t, encoding="utf-8")
         print("wrote", f)
 
 

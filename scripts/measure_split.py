@@ -22,7 +22,7 @@ def main(run: pathlib.Path):
     db = sqlite3.connect(run / "state.db")
     db.row_factory = sqlite3.Row
     reg = Registry.load()
-    steps = [json.loads(x) for x in open(run / "traces" / "steps.jsonl") if '"context"' in x]
+    steps = [json.loads(x) for x in open(run / "traces" / "steps.jsonl", encoding="utf-8") if '"context"' in x]
     msgs = [dict(r) for r in db.execute("SELECT person_id, direction, body, at FROM messages ORDER BY at")]
     prospects = [dict(r) for r in db.execute("SELECT prospect_id, company, data FROM prospects")]
     fixed = tokens({"products": reg.products, "rules": reg.owner["rules"], "prospects": prospects})
@@ -44,7 +44,7 @@ def main(run: pathlib.Path):
            "total_actual": sum(r["actual"] for r in rows), "total_single_agent": sum(r["single_agent"] for r in rows)}
     dest = ROOT / "results" / run.name
     dest.mkdir(parents=True, exist_ok=True)
-    (dest / "split.json").write_text(json.dumps(out, indent=1))
+    (dest / "split.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps(out, indent=1))
 
 

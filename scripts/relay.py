@@ -26,7 +26,7 @@ DONE = frontdoor.DATA / "relay-answers.jsonl"
 def load_done() -> dict:
     out = {}
     if DONE.exists():
-        for line in DONE.read_text().splitlines():
+        for line in DONE.read_text(encoding="utf-8").splitlines():
             try:
                 d = json.loads(line)
                 out[d["message_id"]] = d["output"]
@@ -79,7 +79,7 @@ def worker(client: MCPClient, done: dict, lock: threading.Lock):
         if out is not None and prev is None:
             with lock:
                 done[mid] = out
-                with open(DONE, "a") as f:
+                with open(DONE, "a", encoding="utf-8") as f:
                     f.write(json.dumps({"message_id": mid, "output": out}, default=str) + "\n")
         try:
             r = client.call("endpoint_reply", reply)

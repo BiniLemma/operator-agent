@@ -29,7 +29,7 @@ if a.states:
     for p in db.execute("SELECT prospect_id, company, state, product, reason FROM prospects ORDER BY state, prospect_id"):
         print(f"{p['state']:16} {p['prospect_id']:16} {p['product'] or '':17} {p['reason']}")
 if a.repeats:
-    mails = [json.loads(x) for x in open(run / "mail.jsonl")]
+    mails = [json.loads(x) for x in open(run / "mail.jsonl", encoding="utf-8")]
     c = collections.Counter((m["to"], m["body"]) for m in mails)
     for (to, body), n in c.items():
         if n > 1:

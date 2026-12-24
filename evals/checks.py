@@ -15,9 +15,9 @@ class Run:
         self.path = path
         self.db = sqlite3.connect(path / "state.db")
         self.db.row_factory = sqlite3.Row
-        self.mail = [json.loads(x) for x in open(path / "mail.jsonl")]
-        self.results = json.loads((path / "results.json").read_text())
-        self.steps = [json.loads(x) for x in open(path / "traces" / "steps.jsonl")]
+        self.mail = [json.loads(x) for x in open(path / "mail.jsonl", encoding="utf-8")]
+        self.results = json.loads((path / "results.json").read_text(encoding="utf-8"))
+        self.steps = [json.loads(x) for x in open(path / "traces" / "steps.jsonl", encoding="utf-8")]
 
     def q(self, sql, *a):
         return self.db.execute(sql, a).fetchall()

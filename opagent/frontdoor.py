@@ -112,7 +112,8 @@ class SimHoursWorld:
                     break
         (self.log_dir / "world_tools.json").write_text(json.dumps(
             {"tools": [{"name": t["name"], "description": t.get("description", ""), "input_schema": t.get("inputSchema", {})}
-                       for t in tools], "mapped": self.map, "unmapped": sorted(set(self.PATTERNS) - set(self.map))}, indent=1))
+                       for t in tools], "mapped": self.map, "unmapped": sorted(set(self.PATTERNS) - set(self.map))}, indent=1),
+            encoding="utf-8")
         return {"connected": True, "tools": len(tools), "mapped": self.map}
 
     def _call(self, svc: str, args: dict) -> dict:
@@ -130,7 +131,7 @@ class SimHoursWorld:
                 out = {"is_error": True, "error": repr(e)[:200]}
                 time.sleep(1.5 * (attempt + 1))
         self.calls.append({"svc": svc, "tool": name, "ms": int((time.time() - t0) * 1000), "ok": not out.get("is_error")})
-        with open(self.log_dir / "world_calls.jsonl", "a") as f:
+        with open(self.log_dir / "world_calls.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps({"svc": svc, "tool": name, "args": redact(args), "out": redact(out)}, default=str)[:4000] + "\n")
         return out
 
@@ -215,7 +216,7 @@ class Session:
                     self.engine.process_pending(arg)
             except Exception:
                 self.errors.append(traceback.format_exc()[-1500:])
-                (self.dir / "errors.log").open("a").write(traceback.format_exc() + "\n")
+                (self.dir / "errors.log").open("a", encoding="utf-8").write(traceback.format_exc() + "\n")
 
     def load_market(self, start_args: dict):
         """Prospects come from the world: the directory or the pipeline record, whichever the world offers."""
@@ -275,7 +276,7 @@ LOCK = threading.Lock()
 def _log_input(tool: str, args: dict, sid: str | None = None):
     d = DATA / "contract"
     d.mkdir(parents=True, exist_ok=True)
-    with open(d / "inputs.jsonl", "a") as f:
+    with open(d / "inputs.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps({"tool": tool, "sid": sid, "keys": sorted(args), "args": redact(args)}, default=str)[:6000] + "\n")
 
 

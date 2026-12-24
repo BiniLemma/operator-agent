@@ -22,7 +22,7 @@ class RegistryError(ValueError):
 
 
 def _schema(name: str) -> dict:
-    return json.loads((REG / "schemas" / f"{name}.schema.json").read_text())
+    return json.loads((REG / "schemas" / f"{name}.schema.json").read_text(encoding="utf-8"))
 
 
 def validate(kind: str, record: dict) -> None:
@@ -34,7 +34,7 @@ def validate(kind: str, record: dict) -> None:
 
 
 def _load_yaml(path: pathlib.Path) -> dict:
-    return yaml.safe_load(path.read_text())
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
 @dataclass

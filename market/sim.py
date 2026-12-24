@@ -27,11 +27,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 
 
 def load_market() -> list[dict]:
-    return yaml.safe_load((HERE / "companies.yaml").read_text())["teams"]
+    return yaml.safe_load((HERE / "companies.yaml").read_text(encoding="utf-8"))["teams"]
 
 
 def load_owner_script() -> dict:
-    return yaml.safe_load((HERE / "owner_script.yaml").read_text())
+    return yaml.safe_load((HERE / "owner_script.yaml").read_text(encoding="utf-8"))
 
 
 class MailSandbox:

@@ -125,16 +125,16 @@ def run(out: pathlib.Path, seed: int = 1, design_key: str = "1.0", days: int = 2
         # memory at the end of each simulated week
         wk = clock.week_index(START, t)
         if t.endswith("23:00:00") and clock.parse(t).weekday() == 6 and wk != last_week_snap:
-            (out / "memory" / f"week{wk + 1}.json").write_text(json.dumps(Memory(store).snapshot(), indent=1, default=str))
+            (out / "memory" / f"week{wk + 1}.json").write_text(json.dumps(Memory(store).snapshot(), indent=1, default=str), encoding="utf-8")
             last_week_snap = wk
         t = clock.add(t, hours=1)
-    (out / "memory" / "final.json").write_text(json.dumps(Memory(store).snapshot(), indent=1, default=str))
-    with open(out / "mail.jsonl", "w") as f:
+    (out / "memory" / "final.json").write_text(json.dumps(Memory(store).snapshot(), indent=1, default=str), encoding="utf-8")
+    with open(out / "mail.jsonl", "w", encoding="utf-8") as f:
         for m in world.mail.sent:
             f.write(json.dumps(m) + "\n")
     res = results(store, world, reg, restarts, design, seed, days)
-    (out / "results.json").write_text(json.dumps(res, indent=1, default=str))
-    (out / "registry-history.json").write_text(json.dumps(reg.history, indent=1, default=str))
+    (out / "results.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
+    (out / "registry-history.json").write_text(json.dumps(reg.history, indent=1, default=str), encoding="utf-8")
     return res
 
 

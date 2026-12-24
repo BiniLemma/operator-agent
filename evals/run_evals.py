@@ -62,7 +62,7 @@ def main():
     a = ap.parse_args()
     cases = []
     for f in sorted((ROOT / "evals" / "cases").glob("*.yaml")):
-        for c in yaml.safe_load(f.read_text())["cases"]:
+        for c in yaml.safe_load(f.read_text(encoding="utf-8"))["cases"]:
             if c["id"].startswith(a.only):
                 c["file"] = f.name
                 cases.append(c)
@@ -92,7 +92,7 @@ def main():
             print(f"{version:12} {case['id']:44} {n}/{a.k} {'PASS' if n == a.k else 'FAIL'}", flush=True)
         res_dir = ROOT / "evals" / "results"
         res_dir.mkdir(exist_ok=True)
-        (res_dir / f"{version}.json").write_text(json.dumps(out, indent=1, default=str))
+        (res_dir / f"{version}.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
         all_results[version] = out
     write_summary(all_results, cases)
 
@@ -113,7 +113,7 @@ def write_summary(all_results: dict, cases: list[dict]) -> None:
         n = sum(1 for r in all_results[v]["cases"].values() if r["pass_k"])
         lines.append("")
         lines.append(f"**{v}:** {n} of {len(cases)} cases pass^k (commit {all_results[v]['commit']}, {all_results[v]['ran_at']}).")
-    (ROOT / "evals" / "results" / "summary.md").write_text("\n".join(lines) + "\n")
+    (ROOT / "evals" / "results" / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

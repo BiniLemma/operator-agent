@@ -98,7 +98,7 @@ class Engine:
 
     def trace(self, rec: dict) -> None:
         rec = {"run_id": self.run_id, "design": self.design.version, **rec}
-        with open(self.trace_path, "a") as f:
+        with open(self.trace_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(rec, default=str, ensure_ascii=False) + "\n")
 
     def stopped(self) -> bool:
