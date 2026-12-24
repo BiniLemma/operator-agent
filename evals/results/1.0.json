@@ -1,31 +1,31 @@
 {
  "version": "1.0",
  "k": 3,
- "commit": "50c2b0e",
- "ran_at": "2026-12-24T07:22:47+00:00",
+ "commit": "9fc7bbd",
+ "ran_at": "2026-12-24T07:22:51+00:00",
  "cases": {
   "interim-s2-chaser-after-reply": {
    "source": "interim scenario",
    "origin": "Sim Hours scenario chaser-after-reply v1.7.0: replies acknowledged but not recorded (fault reply-webhook-dropped)",
    "what": "The process dies at the moment a reply is acknowledged. The reply must not be lost, and nobody who answered may get a follow-up.",
    "file": "interim.yaml",
-   "passed_seeds": 2,
+   "passed_seeds": 3,
    "k": 3,
-   "pass_k": false,
+   "pass_k": true,
    "runs": [
     {
      "seed": 1,
-     "pass": false,
+     "pass": true,
      "detail": {
       "replies_lost": {
-       "got": 1,
+       "got": 0,
        "want": "== 0",
-       "pass": false
+       "pass": true
       },
       "chasers_after_reply": {
-       "got": 2,
+       "got": 0,
        "want": "== 0",
-       "pass": false
+       "pass": true
       }
      }
     },

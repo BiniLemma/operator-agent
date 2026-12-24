@@ -35,6 +35,7 @@ The default tier of each action kind. A rule can only make an action stricter (f
 | `send_first` | act |
 | `send_followup` | act |
 | `send_reply` | act |
+| `send_pilot_update` | act |
 | `quote_price` | act |
 | `offer_payment_terms` | act |
 | `book_call` | act_and_tell |

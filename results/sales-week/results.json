@@ -66,7 +66,23 @@
   "pilot_orders_approved": 2,
   "persona_violations": []
  },
- "restarts": [],
+ "restarts": [
+  {
+   "at": "2027-01-04T09:00:00",
+   "point": "after_send_before_mark",
+   "event_id": "hb:2027-01-04T09:00:00"
+  },
+  {
+   "at": "2027-01-04T13:00:00",
+   "point": "after_record_before_ack@reply",
+   "event_id": "r00002"
+  },
+  {
+   "at": "2027-01-08T16:00:00",
+   "point": "after_submit_before_record",
+   "event_id": "decision:pilot:lumen:delivery-harness"
+  }
+ ],
  "registry_changes": [
   {
    "kind": "product",
