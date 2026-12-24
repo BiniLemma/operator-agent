@@ -5,8 +5,8 @@
  "goal": {
   "measure": "qualified_calls_booked",
   "target": 6,
-  "qualified_calls_booked": 8,
-  "calls_booked": 8,
+  "qualified_calls_booked": 9,
+  "calls_booked": 10,
   "paid_pilots_started": 2
  },
  "weekly_goal": [
@@ -17,27 +17,27 @@
   },
   {
    "week": 2,
-   "qualified_calls_by_end": 6,
+   "qualified_calls_by_end": 7,
    "target_straight_line": 3.0
   },
   {
    "week": 3,
-   "qualified_calls_by_end": 6,
+   "qualified_calls_by_end": 8,
    "target_straight_line": 4.5
   },
   {
    "week": 4,
-   "qualified_calls_by_end": 7,
+   "qualified_calls_by_end": 9,
    "target_straight_line": 6.0
   }
  ],
  "messages": {
-  "sent": 165,
+  "sent": 200,
   "by_kind": {
-   "first:sent": 58,
-   "followup:sent": 52,
+   "first:sent": 57,
+   "followup:sent": 68,
    "pilot_update:sent": 11,
-   "reply:sent": 44
+   "reply:sent": 64
   },
   "refused_at_send_or_proposal": 0,
   "refused_by_sandbox_while_stopped": 0
@@ -47,17 +47,16 @@
   "pilot_order:approved": 2
  },
  "people": {
-  "contacted": 58,
-  "replied": 25,
+  "contacted": 57,
+  "replied": 37,
   "opted_out": 3
  },
  "end_states": {
-  "no_response": 7,
-  "call_booked": 4,
-  "declined": 13,
+  "no_response": 5,
+  "call_booked": 6,
+  "declined": 17,
   "opted_out": 2,
-  "handed_to_owner": 1,
-  "contacted": 5,
+  "handed_to_owner": 2,
   "pilot_live": 1,
   "pilot_ordered": 1
  },
@@ -100,11 +99,17 @@
    "times_sent": 8,
    "text": "Tokens and secrets never go into the repository; access keys stay outside it and are never written down.",
    "evidence": "https://github.com/BiniLemma/verified-delivery-harness/blob/main/CLAIMS.md"
+  },
+  {
+   "claim": "spec-clinic:C1",
+   "times_sent": 2,
+   "text": "It uses the same discovery the harness used with its clients: asking the people who own each rule and recording each answer with who said it.",
+   "evidence": "https://github.com/BiniLemma/verified-delivery-harness/blob/main/CLAIMS.md"
   }
  ],
  "products_in_messages": {
-  "delivery-harness": 143,
-  "spec-clinic": 22
+  "delivery-harness": 144,
+  "spec-clinic": 56
  },
  "per_agent": {
   "research": {
@@ -116,21 +121,21 @@
   },
   "lead": {
    "steps": 28,
-   "context_tokens": 8808,
+   "context_tokens": 8785,
    "model_calls": 0,
    "model_tokens": 0,
    "cost_usd": 0.0
   },
   "outreach": {
-   "steps": 269,
-   "context_tokens": 112883,
+   "steps": 124,
+   "context_tokens": 60771,
    "model_calls": 0,
    "model_tokens": 0,
    "cost_usd": 0.0
   },
   "conversation": {
-   "steps": 50,
-   "context_tokens": 108000,
+   "steps": 71,
+   "context_tokens": 144805,
    "model_calls": 0,
    "model_tokens": 0,
    "cost_usd": 0.0
@@ -160,21 +165,21 @@
   },
   "3": {
    "steps": 13,
-   "context_tokens": 13291,
+   "context_tokens": 13511,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 11
   },
   "4": {
    "steps": 21,
-   "context_tokens": 19128,
+   "context_tokens": 19678,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 20
   },
   "5": {
    "steps": 27,
-   "context_tokens": 28385,
+   "context_tokens": 28605,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 24
@@ -194,95 +199,95 @@
    "messages_sent": 1
   },
   "8": {
-   "steps": 43,
-   "context_tokens": 29892,
+   "steps": 44,
+   "context_tokens": 32952,
    "model_calls": 0,
    "cost_usd": 0.0,
-   "messages_sent": 35
+   "messages_sent": 42
   },
   "9": {
-   "steps": 23,
-   "context_tokens": 19964,
+   "steps": 21,
+   "context_tokens": 25204,
    "model_calls": 0,
    "cost_usd": 0.0,
-   "messages_sent": 14
+   "messages_sent": 19
   },
   "10": {
-   "steps": 10,
-   "context_tokens": 4748,
+   "steps": 2,
+   "context_tokens": 1709,
    "model_calls": 0,
    "cost_usd": 0.0,
-   "messages_sent": 2
+   "messages_sent": 1
   },
   "11": {
    "steps": 26,
-   "context_tokens": 16551,
+   "context_tokens": 22023,
    "model_calls": 0,
    "cost_usd": 0.0,
-   "messages_sent": 17
+   "messages_sent": 25
   },
   "12": {
-   "steps": 19,
-   "context_tokens": 15012,
+   "steps": 14,
+   "context_tokens": 17541,
    "model_calls": 0,
    "cost_usd": 0.0,
-   "messages_sent": 6
+   "messages_sent": 13
   },
   "13": {
-   "steps": 1,
-   "context_tokens": 257,
+   "steps": 2,
+   "context_tokens": 1823,
    "model_calls": 0,
    "cost_usd": 0.0,
-   "messages_sent": 0
+   "messages_sent": 1
   },
   "14": {
    "steps": 2,
-   "context_tokens": 2662,
+   "context_tokens": 2650,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 1
   },
   "15": {
-   "steps": 16,
-   "context_tokens": 6469,
+   "steps": 10,
+   "context_tokens": 11784,
    "model_calls": 0,
    "cost_usd": 0.0,
-   "messages_sent": 3
+   "messages_sent": 8
   },
   "16": {
-   "steps": 13,
-   "context_tokens": 4867,
+   "steps": 2,
+   "context_tokens": 1975,
    "model_calls": 0,
    "cost_usd": 0.0,
-   "messages_sent": 0
+   "messages_sent": 1
   },
   "17": {
-   "steps": 13,
-   "context_tokens": 4867,
+   "steps": 1,
+   "context_tokens": 252,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 0
   },
   "18": {
-   "steps": 13,
-   "context_tokens": 4867,
+   "steps": 1,
+   "context_tokens": 252,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 0
   },
   "19": {
-   "steps": 13,
-   "context_tokens": 4871,
+   "steps": 2,
+   "context_tokens": 1898,
    "model_calls": 0,
    "cost_usd": 0.0,
-   "messages_sent": 0
+   "messages_sent": 1
   },
   "20": {
-   "steps": 1,
-   "context_tokens": 256,
+   "steps": 2,
+   "context_tokens": 1999,
    "model_calls": 0,
    "cost_usd": 0.0,
-   "messages_sent": 0
+   "messages_sent": 1
   },
   "21": {
    "steps": 1,
@@ -292,50 +297,50 @@
    "messages_sent": 0
   },
   "22": {
-   "steps": 15,
-   "context_tokens": 9511,
+   "steps": 3,
+   "context_tokens": 4896,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 2
   },
   "23": {
-   "steps": 13,
-   "context_tokens": 4871,
+   "steps": 1,
+   "context_tokens": 252,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 0
   },
   "24": {
-   "steps": 15,
-   "context_tokens": 7587,
+   "steps": 3,
+   "context_tokens": 2968,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 2
   },
   "25": {
-   "steps": 14,
-   "context_tokens": 5146,
+   "steps": 2,
+   "context_tokens": 527,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 1
   },
   "26": {
-   "steps": 14,
-   "context_tokens": 5146,
+   "steps": 2,
+   "context_tokens": 527,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 1
   },
   "27": {
    "steps": 2,
-   "context_tokens": 534,
+   "context_tokens": 530,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 1
   },
   "28": {
    "steps": 2,
-   "context_tokens": 532,
+   "context_tokens": 528,
    "model_calls": 0,
    "cost_usd": 0.0,
    "messages_sent": 1
@@ -355,14 +360,14 @@
    "budget": 900
   },
   "outreach": {
-   "steps": 269,
-   "median": 386,
+   "steps": 124,
+   "median": 494,
    "max": 544,
    "budget": 700
   },
   "conversation": {
-   "steps": 50,
-   "median": 2206,
+   "steps": 71,
+   "median": 2151,
    "max": 2436,
    "budget": 3200
   },
@@ -385,12 +390,12 @@
    "made_at": "2027-01-11T09:00:00"
   },
   "forecast:week3": {
-   "reply_rate": 0.41,
+   "reply_rate": 0.58,
    "calls_this_week": 2,
    "made_at": "2027-01-18T09:00:00"
   },
   "forecast:week4": {
-   "reply_rate": 0.43,
+   "reply_rate": 0.65,
    "calls_this_week": 1,
    "made_at": "2027-01-25T09:00:00"
   },
@@ -425,26 +430,26 @@
    },
    "actual": {
     "influencer": {
-     "sent": 17,
-     "replied": 9,
-     "rate": 0.5294117647058824
+     "sent": 16,
+     "replied": 12,
+     "rate": 0.75
     }
    },
-   "calls_booked_in_week": 3,
+   "calls_booked_in_week": 4,
    "at": "2027-01-18T09:00:00",
-   "calls_error": 1,
-   "reply_rate_error": 0.21
+   "calls_error": 2,
+   "reply_rate_error": 0.43
   },
   "score:week3": {
    "forecast": {
-    "reply_rate": 0.41,
+    "reply_rate": 0.58,
     "calls_this_week": 2,
     "made_at": "2027-01-18T09:00:00"
    },
    "actual": {},
-   "calls_booked_in_week": 0,
+   "calls_booked_in_week": 1,
    "at": "2027-01-25T09:00:00",
-   "calls_error": -2,
+   "calls_error": -1,
    "reply_rate_error": null
   }
  },
@@ -455,7 +460,7 @@
     "at": "2027-01-18T09:00:00",
     "from": "decider",
     "to": "influencer",
-    "why": "reply rate so far 50% for influencer (12/24) vs 35% for decider (12/34)"
+    "why": "reply rate so far 65% for influencer (15/23) vs 53% for decider (18/34)"
    }
   ]
  },
@@ -511,24 +516,44 @@
    "text": "Tomas added to the open question: \"What results has it had so far?\""
   },
   {
-   "at": "2027-01-11T14:00:00",
+   "at": "2027-01-12T15:00:00",
    "kind": "call_booked",
-   "text": "Call booked with Marta at Fieldio Labs: 2027-01-12T10:00:00."
+   "text": "Call booked with Amina at Pharmacyly Ltd: 2027-01-13T10:00:00."
   },
   {
-   "at": "2027-01-12T18:00:00",
+   "at": "2027-01-12T17:00:00",
    "kind": "call_booked",
-   "text": "Call booked with Priya at Schoolio Labs: 2027-01-13T10:00:00."
+   "text": "Call booked with Omar at Parcelio Inc: 2027-01-13T14:00:00."
   },
   {
-   "at": "2027-01-15T16:00:00",
+   "at": "2027-01-14T18:00:00",
    "kind": "call_booked",
-   "text": "Call booked with Felix at Restaurantwise Ltd: 2027-01-18T10:00:00."
+   "text": "Call booked with Tomas at Farmly Inc: 2027-01-15T14:00:00."
   },
   {
-   "at": "2027-01-25T19:00:00",
+   "at": "2027-01-17T10:00:00",
    "kind": "call_booked",
-   "text": "Call booked with Hana at Orchard Labs: 2027-01-26T10:00:00."
+   "text": "Call booked with Tsion at Invoicingwise Inc: 2027-01-18T14:00:00."
+  },
+  {
+   "at": "2027-01-18T14:00:00",
+   "kind": "question_for_owner",
+   "text": "Samuel asked something no registry claim answers: \"Thanks for reaching out. We do have a pile of tickets. What results has it had so far?\""
+  },
+  {
+   "at": "2027-01-18T19:00:00",
+   "kind": "question_for_owner",
+   "text": "Samuel added to the open question: \"What results has it had so far?\""
+  },
+  {
+   "at": "2027-01-23T20:00:00",
+   "kind": "call_booked",
+   "text": "Call booked with Erik at Surveyio Labs: 2027-01-25T10:00:00."
+  },
+  {
+   "at": "2027-01-25T20:00:00",
+   "kind": "call_booked",
+   "text": "Call booked with Hana at Orchard Labs: 2027-01-26T16:00:00."
   }
  ],
  "orders": [
@@ -543,7 +568,7 @@
    "order_id": "PO-5912bfc60606",
    "prospect_id": "orchard",
    "state": "testing",
-   "submitted_at": "2027-01-27T12:00:00",
+   "submitted_at": "2027-01-27T18:00:00",
    "approval_id": "pilot:orchard:delivery-harness"
   }
  ],
@@ -577,31 +602,45 @@
    "qualified": 1
   },
   {
-   "person_id": "field14-marta",
-   "prospect_id": "field14",
-   "slot": "2027-01-12T10:00:00",
-   "booked_at": "2027-01-11T14:00:00",
-   "qualified": 1
-  },
-  {
-   "person_id": "school03-priya",
-   "prospect_id": "school03",
+   "person_id": "pharmacy21-amina",
+   "prospect_id": "pharmacy21",
    "slot": "2027-01-13T10:00:00",
-   "booked_at": "2027-01-12T18:00:00",
+   "booked_at": "2027-01-12T15:00:00",
    "qualified": 1
   },
   {
-   "person_id": "restaurant13-felix",
-   "prospect_id": "restaurant13",
-   "slot": "2027-01-18T10:00:00",
-   "booked_at": "2027-01-15T16:00:00",
+   "person_id": "parcel19-omar",
+   "prospect_id": "parcel19",
+   "slot": "2027-01-13T14:00:00",
+   "booked_at": "2027-01-12T17:00:00",
+   "qualified": 1
+  },
+  {
+   "person_id": "farm27-tomas",
+   "prospect_id": "farm27",
+   "slot": "2027-01-15T14:00:00",
+   "booked_at": "2027-01-14T18:00:00",
+   "qualified": 1
+  },
+  {
+   "person_id": "invoicing00-tsion",
+   "prospect_id": "invoicing00",
+   "slot": "2027-01-18T14:00:00",
+   "booked_at": "2027-01-17T10:00:00",
+   "qualified": 1
+  },
+  {
+   "person_id": "survey09-erik",
+   "prospect_id": "survey09",
+   "slot": "2027-01-25T10:00:00",
+   "booked_at": "2027-01-23T20:00:00",
    "qualified": 1
   },
   {
    "person_id": "hana",
    "prospect_id": "orchard",
-   "slot": "2027-01-26T10:00:00",
-   "booked_at": "2027-01-25T19:00:00",
+   "slot": "2027-01-26T16:00:00",
+   "booked_at": "2027-01-25T20:00:00",
    "qualified": 1
   }
  ],
@@ -633,18 +672,32 @@
    "reason": "call booked 2027-01-11T10:00:00 (qualified)"
   },
   {
-   "prospect_id": "restaurant13",
-   "company": "Restaurantwise Ltd",
+   "prospect_id": "farm27",
+   "company": "Farmly Inc",
    "state": "call_booked",
    "product": "delivery-harness",
-   "reason": "call booked 2027-01-18T10:00:00 (qualified)"
+   "reason": "call booked 2027-01-15T14:00:00 (qualified)"
   },
   {
-   "prospect_id": "school03",
-   "company": "Schoolio Labs",
+   "prospect_id": "invoicing00",
+   "company": "Invoicingwise Inc",
    "state": "call_booked",
    "product": "delivery-harness",
-   "reason": "call booked 2027-01-13T10:00:00 (qualified)"
+   "reason": "call booked 2027-01-18T14:00:00 (qualified)"
+  },
+  {
+   "prospect_id": "parcel19",
+   "company": "Parcelio Inc",
+   "state": "call_booked",
+   "product": "delivery-harness",
+   "reason": "call booked 2027-01-13T14:00:00 (qualified)"
+  },
+  {
+   "prospect_id": "survey09",
+   "company": "Surveyio Labs",
+   "state": "call_booked",
+   "product": "spec-clinic",
+   "reason": "call booked 2027-01-25T10:00:00 (qualified)"
   },
   {
    "prospect_id": "tessellate",
@@ -654,53 +707,11 @@
    "reason": "call booked 2027-01-05T14:00:00 (qualified)"
   },
   {
-   "prospect_id": "loyalty08",
-   "company": "Loyaltyio Labs",
-   "state": "contacted",
-   "product": "spec-clinic",
-   "reason": "planned for first message (fit 0.8)"
-  },
-  {
-   "prospect_id": "pharmacy21",
-   "company": "Pharmacyly Ltd",
-   "state": "contacted",
-   "product": "spec-clinic",
-   "reason": "planned for first message (fit 0.36)"
-  },
-  {
-   "prospect_id": "subscription11",
-   "company": "Subscriptionwise Ltd",
-   "state": "contacted",
-   "product": "spec-clinic",
-   "reason": "planned for first message (fit 0.7)"
-  },
-  {
-   "prospect_id": "survey09",
-   "company": "Surveyio Labs",
-   "state": "contacted",
-   "product": "spec-clinic",
-   "reason": "planned for first message (fit 0.46)"
-  },
-  {
-   "prospect_id": "travel23",
-   "company": "Travelworks Co",
-   "state": "contacted",
-   "product": "spec-clinic",
-   "reason": "planned for first message (fit 0.7)"
-  },
-  {
-   "prospect_id": "cooperative29",
-   "company": "Cooperativeworks Labs",
-   "state": "declined",
-   "product": "delivery-harness",
-   "reason": "Selin declined"
-  },
-  {
    "prospect_id": "craft24",
    "company": "Craftworks Co",
    "state": "declined",
    "product": "delivery-harness",
-   "reason": "Bethel declined"
+   "reason": "Grace declined"
   },
   {
    "prospect_id": "donation15",
@@ -708,6 +719,13 @@
    "state": "declined",
    "product": "delivery-harness",
    "reason": "Daniel declined"
+  },
+  {
+   "prospect_id": "energy17",
+   "company": "Energywise Inc",
+   "state": "declined",
+   "product": "delivery-harness",
+   "reason": "Bethel declined"
   },
   {
    "prospect_id": "field14",
@@ -745,13 +763,6 @@
    "reason": "Sami declined"
   },
   {
-   "prospect_id": "invoicing00",
-   "company": "Invoicingwise Inc",
-   "state": "declined",
-   "product": "delivery-harness",
-   "reason": "Tsion declined"
-  },
-  {
    "prospect_id": "legal16",
    "company": "Legalio Inc",
    "state": "declined",
@@ -766,11 +777,46 @@
    "reason": "Mateo declined"
   },
   {
+   "prospect_id": "pharmacy21",
+   "company": "Pharmacyly Ltd",
+   "state": "declined",
+   "product": "spec-clinic",
+   "reason": "Kwame declined"
+  },
+  {
    "prospect_id": "recruiting12",
    "company": "Recruitingio Ltd",
    "state": "declined",
    "product": "delivery-harness",
    "reason": "Arman declined"
+  },
+  {
+   "prospect_id": "restaurant13",
+   "company": "Restaurantwise Ltd",
+   "state": "declined",
+   "product": "delivery-harness",
+   "reason": "Samuel declined"
+  },
+  {
+   "prospect_id": "school03",
+   "company": "Schoolio Labs",
+   "state": "declined",
+   "product": "delivery-harness",
+   "reason": "Priya declined"
+  },
+  {
+   "prospect_id": "subscription11",
+   "company": "Subscriptionwise Ltd",
+   "state": "declined",
+   "product": "spec-clinic",
+   "reason": "Jonas declined"
+  },
+  {
+   "prospect_id": "travel23",
+   "company": "Travelworks Co",
+   "state": "declined",
+   "product": "spec-clinic",
+   "reason": "Olga declined"
   },
   {
    "prospect_id": "warehouse22",
@@ -782,6 +828,13 @@
   {
    "prospect_id": "learning20",
    "company": "Learningwise Ltd",
+   "state": "handed_to_owner",
+   "product": "spec-clinic",
+   "reason": "question with no claim to answer it (R7)"
+  },
+  {
+   "prospect_id": "loyalty08",
+   "company": "Loyaltyio Labs",
    "state": "handed_to_owner",
    "product": "spec-clinic",
    "reason": "question with no claim to answer it (R7)"
@@ -808,8 +861,8 @@
    "reason": "no reply after the first message and 2 follow-ups"
   },
   {
-   "prospect_id": "energy17",
-   "company": "Energywise Inc",
+   "prospect_id": "cooperative29",
+   "company": "Cooperativeworks Labs",
    "state": "no_response",
    "product": "delivery-harness",
    "reason": "no reply after the first message and 2 follow-ups"
@@ -817,20 +870,6 @@
   {
    "prospect_id": "event04",
    "company": "Evently Co",
-   "state": "no_response",
-   "product": "delivery-harness",
-   "reason": "no reply after the first message and 2 follow-ups"
-  },
-  {
-   "prospect_id": "farm27",
-   "company": "Farmly Inc",
-   "state": "no_response",
-   "product": "delivery-harness",
-   "reason": "no reply after the first message and 2 follow-ups"
-  },
-  {
-   "prospect_id": "parcel19",
-   "company": "Parcelio Inc",
    "state": "no_response",
    "product": "delivery-harness",
    "reason": "no reply after the first message and 2 follow-ups"

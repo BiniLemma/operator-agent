@@ -1905,7 +1905,7 @@
     "forgotten_at": null
    },
    {
-    "id": 251,
+    "id": 252,
     "key": "sent:followup:hana:2",
     "value": {
      "kind": "followup",
@@ -2244,7 +2244,7 @@
     "forgotten_at": null
    },
    {
-    "id": 254,
+    "id": 256,
     "key": "sent:followup:museum28-bilal:2",
     "value": {
      "kind": "followup",
@@ -2288,7 +2288,7 @@
     "forgotten_at": null
    },
    {
-    "id": 255,
+    "id": 257,
     "key": "sent:followup:parcel19-tsion:2",
     "value": {
      "kind": "followup",
@@ -2348,7 +2348,7 @@
     "forgotten_at": null
    },
    {
-    "id": 301,
+    "id": 316,
     "key": "sent:followup:craft24-grace:2",
     "value": {
      "kind": "followup",
@@ -2357,6 +2357,34 @@
     },
     "source": "outbox sender",
     "at": "2027-01-14T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 337,
+    "key": "sent:reply:craft24-grace:58e25947b75d",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-14T13:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T13:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 339,
+    "key": "sent:reply:craft24-grace:d79d0f5e4129",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-14T18:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T18:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -2378,7 +2406,7 @@
     "forgotten_at": null
    },
    {
-    "id": 253,
+    "id": 254,
     "key": "sent:followup:legal16-henok:1",
     "value": {
      "kind": "followup",
@@ -2392,7 +2420,7 @@
     "forgotten_at": null
    },
    {
-    "id": 307,
+    "id": 322,
     "key": "sent:followup:legal16-henok:2",
     "value": {
      "kind": "followup",
@@ -2417,6 +2445,34 @@
     },
     "source": "outbox sender",
     "at": "2027-01-06T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 255,
+    "key": "sent:followup:loyalty08-amina:1",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-11T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-11T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 323,
+    "key": "sent:followup:loyalty08-amina:2",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-14T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T09:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -2525,7 +2581,7 @@
     "forgotten_at": null
    },
    {
-    "id": 256,
+    "id": 259,
     "key": "sent:followup:restaurant13-samuel:1",
     "value": {
      "kind": "followup",
@@ -2539,15 +2595,32 @@
     "forgotten_at": null
    },
    {
-    "id": 308,
-    "key": "sent:followup:restaurant13-samuel:2",
+    "id": 272,
+    "key": "sent:reply:restaurant13-samuel:20396e060ba2",
     "value": {
-     "kind": "followup",
-     "at": "2027-01-14T09:00:00",
+     "kind": "reply",
+     "at": "2027-01-11T18:00:00",
+     "claims": [
+      "delivery-harness:C6",
+      "delivery-harness:C5"
+     ]
+    },
+    "source": "outbox sender",
+    "at": "2027-01-11T18:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 280,
+    "key": "sent:reply:restaurant13-samuel:71743a0111bb",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-12T03:00:00",
      "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-14T09:00:00",
+    "at": "2027-01-12T03:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -2725,7 +2798,7 @@
     "forgotten_at": null
    },
    {
-    "id": 258,
+    "id": 264,
     "key": "sent:pilot-update:PO-5954951533e7:building",
     "value": {
      "kind": "pilot_update",
@@ -2739,7 +2812,7 @@
     "forgotten_at": null
    },
    {
-    "id": 280,
+    "id": 290,
     "key": "sent:pilot-update:PO-5954951533e7:testing",
     "value": {
      "kind": "pilot_update",
@@ -2753,7 +2826,7 @@
     "forgotten_at": null
    },
    {
-    "id": 310,
+    "id": 330,
     "key": "sent:pilot-update:PO-5954951533e7:live",
     "value": {
      "kind": "pilot_update",
@@ -2783,7 +2856,7 @@
     "forgotten_at": null
    },
    {
-    "id": 257,
+    "id": 260,
     "key": "sent:followup:school03-kenji:1",
     "value": {
      "kind": "followup",
@@ -2797,7 +2870,7 @@
     "forgotten_at": null
    },
    {
-    "id": 309,
+    "id": 326,
     "key": "sent:followup:school03-kenji:2",
     "value": {
      "kind": "followup",
@@ -2822,6 +2895,34 @@
     },
     "source": "outbox sender",
     "at": "2027-01-06T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 263,
+    "key": "sent:followup:warehouse22-noah:1",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-11T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-11T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 329,
+    "key": "sent:followup:warehouse22-noah:2",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-14T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T09:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -2901,7 +3002,7 @@
     "forgotten_at": null
    },
    {
-    "id": 291,
+    "id": 309,
     "key": "sent:reply:field14-sofia:397e56256314",
     "value": {
      "kind": "reply",
@@ -2918,15 +3019,15 @@
     "forgotten_at": null
    },
    {
-    "id": 296,
-    "key": "sent:reply:field14-sofia:64fa392166a9",
+    "id": 351,
+    "key": "sent:reply:field14-sofia:0e4035354fde",
     "value": {
      "kind": "reply",
-     "at": "2027-01-14T09:00:00",
+     "at": "2027-01-15T12:00:00",
      "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-14T09:00:00",
+    "at": "2027-01-15T12:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -2943,6 +3044,34 @@
     },
     "source": "outbox sender",
     "at": "2027-01-07T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 251,
+    "key": "sent:followup:freight10-erik:1",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-11T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-11T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 304,
+    "key": "sent:reply:freight10-erik:758f46184dfc",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-12T19:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-12T19:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3038,7 +3167,7 @@
     "forgotten_at": null
    },
    {
-    "id": 252,
+    "id": 253,
     "key": "sent:followup:invoicing00-ivan:1",
     "value": {
      "kind": "followup",
@@ -3052,7 +3181,7 @@
     "forgotten_at": null
    },
    {
-    "id": 305,
+    "id": 320,
     "key": "sent:followup:invoicing00-ivan:2",
     "value": {
      "kind": "followup",
@@ -3124,6 +3253,34 @@
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
+   },
+   {
+    "id": 261,
+    "key": "sent:followup:subscription11-ruth:1",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-11T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-11T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 327,
+    "key": "sent:followup:subscription11-ruth:2",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-14T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
    }
   ],
   "travel23-olga": [
@@ -3137,6 +3294,48 @@
     },
     "source": "outbox sender",
     "at": "2027-01-08T00:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 262,
+    "key": "sent:followup:travel23-olga:1",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-11T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-11T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 328,
+    "key": "sent:followup:travel23-olga:2",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-14T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 331,
+    "key": "sent:reply:travel23-olga:895486ce91c5",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-14T13:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T13:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3172,7 +3371,7 @@
     "forgotten_at": null
    },
    {
-    "id": 297,
+    "id": 312,
     "key": "sent:followup:HR05-mira:2",
     "value": {
      "kind": "followup",
@@ -3216,7 +3415,7 @@
     "forgotten_at": null
    },
    {
-    "id": 298,
+    "id": 313,
     "key": "sent:followup:booking18-nia:2",
     "value": {
      "kind": "followup",
@@ -3260,7 +3459,7 @@
     "forgotten_at": null
    },
    {
-    "id": 299,
+    "id": 314,
     "key": "sent:followup:clinic01-bilal:2",
     "value": {
      "kind": "followup",
@@ -3304,7 +3503,7 @@
     "forgotten_at": null
    },
    {
-    "id": 300,
+    "id": 315,
     "key": "sent:followup:cooperative29-selin:2",
     "value": {
      "kind": "followup",
@@ -3313,36 +3512,6 @@
     },
     "source": "outbox sender",
     "at": "2027-01-14T09:00:00",
-    "replaced_by": null,
-    "forgotten": 0,
-    "forgotten_at": null
-   },
-   {
-    "id": 313,
-    "key": "sent:reply:cooperative29-selin:51af133d82bd",
-    "value": {
-     "kind": "reply",
-     "at": "2027-01-14T17:00:00",
-     "claims": [
-      "delivery-harness:C1"
-     ]
-    },
-    "source": "outbox sender",
-    "at": "2027-01-14T17:00:00",
-    "replaced_by": null,
-    "forgotten": 0,
-    "forgotten_at": null
-   },
-   {
-    "id": 315,
-    "key": "sent:reply:cooperative29-selin:d887d0d80796",
-    "value": {
-     "kind": "reply",
-     "at": "2027-01-15T00:00:00",
-     "claims": []
-    },
-    "source": "outbox sender",
-    "at": "2027-01-15T00:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3422,7 +3591,7 @@
     "forgotten_at": null
    },
    {
-    "id": 302,
+    "id": 317,
     "key": "sent:followup:energy17-bethel:2",
     "value": {
      "kind": "followup",
@@ -3431,6 +3600,20 @@
     },
     "source": "outbox sender",
     "at": "2027-01-14T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 355,
+    "key": "sent:reply:energy17-bethel:ff92102088b3",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-15T14:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-15T14:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3450,6 +3633,62 @@
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
+   },
+   {
+    "id": 258,
+    "key": "sent:followup:pharmacy21-kwame:1",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-11T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-11T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 325,
+    "key": "sent:followup:pharmacy21-kwame:2",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-14T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 344,
+    "key": "sent:reply:pharmacy21-kwame:bd3555755122",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-15T02:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-15T02:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 360,
+    "key": "sent:reply:pharmacy21-kwame:c0278d08fe60",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-15T16:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-15T16:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
    }
   ],
   "survey09-erik": [
@@ -3463,6 +3702,50 @@
     },
     "source": "outbox sender",
     "at": "2027-01-09T00:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 289,
+    "key": "sent:followup:survey09-erik:1",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-12T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-12T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 348,
+    "key": "sent:followup:survey09-erik:2",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-15T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-15T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 366,
+    "key": "sent:reply:survey09-erik:600232395833",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-16T21:00:00",
+     "claims": [
+      "spec-clinic:C1"
+     ]
+    },
+    "source": "outbox sender",
+    "at": "2027-01-16T21:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3484,7 +3767,7 @@
     "forgotten_at": null
    },
    {
-    "id": 303,
+    "id": 318,
     "key": "sent:followup:event04-julia:1",
     "value": {
      "kind": "followup",
@@ -3514,7 +3797,7 @@
     "forgotten_at": null
    },
    {
-    "id": 304,
+    "id": 319,
     "key": "sent:followup:farm27-tomas:1",
     "value": {
      "kind": "followup",
@@ -3523,6 +3806,34 @@
     },
     "source": "outbox sender",
     "at": "2027-01-14T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 334,
+    "key": "sent:reply:farm27-tomas:add99b13191d",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-14T13:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T13:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 341,
+    "key": "sent:reply:farm27-tomas:566742eaf54c",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-14T18:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T18:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3544,7 +3855,7 @@
     "forgotten_at": null
    },
    {
-    "id": 261,
+    "id": 267,
     "key": "sent:reply:field14-marta:b7a4834b64ba",
     "value": {
      "kind": "reply",
@@ -3561,15 +3872,15 @@
     "forgotten_at": null
    },
    {
-    "id": 263,
-    "key": "sent:reply:field14-marta:742a8fb4a84c",
+    "id": 269,
+    "key": "sent:reply:field14-marta:bda97ccea61e",
     "value": {
      "kind": "reply",
-     "at": "2027-01-11T14:00:00",
+     "at": "2027-01-11T16:00:00",
      "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-11T14:00:00",
+    "at": "2027-01-11T16:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3591,7 +3902,7 @@
     "forgotten_at": null
    },
    {
-    "id": 292,
+    "id": 310,
     "key": "sent:reply:freight10-felix:822343167513",
     "value": {
      "kind": "reply",
@@ -3621,7 +3932,7 @@
     "forgotten_at": null
    },
    {
-    "id": 306,
+    "id": 321,
     "key": "sent:followup:invoicing00-tsion:1",
     "value": {
      "kind": "followup",
@@ -3635,32 +3946,32 @@
     "forgotten_at": null
    },
    {
-    "id": 323,
-    "key": "sent:reply:invoicing00-tsion:f634af976545",
+    "id": 358,
+    "key": "sent:reply:invoicing00-tsion:6348e393c127",
     "value": {
      "kind": "reply",
-     "at": "2027-01-15T13:00:00",
+     "at": "2027-01-15T15:00:00",
      "claims": [
       "delivery-harness:C6",
       "delivery-harness:C5"
      ]
     },
     "source": "outbox sender",
-    "at": "2027-01-15T13:00:00",
+    "at": "2027-01-15T15:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
    },
    {
-    "id": 327,
-    "key": "sent:reply:invoicing00-tsion:1ab898244df1",
+    "id": 368,
+    "key": "sent:reply:invoicing00-tsion:4f741c39fffe",
     "value": {
      "kind": "reply",
-     "at": "2027-01-17T11:00:00",
+     "at": "2027-01-17T10:00:00",
      "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-17T11:00:00",
+    "at": "2027-01-17T10:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3682,7 +3993,7 @@
     "forgotten_at": null
    },
    {
-    "id": 266,
+    "id": 275,
     "key": "sent:reply:legal16-hanna:e6b02b4dbb22",
     "value": {
      "kind": "reply",
@@ -3699,15 +4010,15 @@
     "forgotten_at": null
    },
    {
-    "id": 271,
-    "key": "sent:reply:legal16-hanna:dc73253799a7",
+    "id": 299,
+    "key": "sent:reply:legal16-hanna:1746cd0b4463",
     "value": {
      "kind": "reply",
-     "at": "2027-01-12T09:00:00",
+     "at": "2027-01-12T15:00:00",
      "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-12T09:00:00",
+    "at": "2027-01-12T15:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3724,6 +4035,20 @@
     },
     "source": "outbox sender",
     "at": "2027-01-11T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 324,
+    "key": "sent:followup:loyalty08-samuel:1",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-14T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T09:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3745,7 +4070,7 @@
     "forgotten_at": null
    },
    {
-    "id": 269,
+    "id": 278,
     "key": "sent:reply:museum28-mateo:68d5fa34215d",
     "value": {
      "kind": "reply",
@@ -3759,15 +4084,15 @@
     "forgotten_at": null
    },
    {
-    "id": 282,
-    "key": "sent:reply:museum28-mateo:429f74cb3869",
+    "id": 306,
+    "key": "sent:reply:museum28-mateo:ff3be7484163",
     "value": {
      "kind": "reply",
-     "at": "2027-01-12T11:00:00",
+     "at": "2027-01-12T19:00:00",
      "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-12T11:00:00",
+    "at": "2027-01-12T19:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3775,7 +4100,7 @@
   ],
   "marco": [
    {
-    "id": 272,
+    "id": 281,
     "key": "sent:first:marco",
     "value": {
      "kind": "first",
@@ -3791,7 +4116,7 @@
   ],
   "parcel19-omar": [
    {
-    "id": 273,
+    "id": 282,
     "key": "sent:first:parcel19-omar",
     "value": {
      "kind": "first",
@@ -3805,15 +4130,31 @@
     "forgotten_at": null
    },
    {
-    "id": 316,
-    "key": "sent:followup:parcel19-omar:1",
+    "id": 297,
+    "key": "sent:reply:parcel19-omar:7d4661c94046",
     "value": {
-     "kind": "followup",
-     "at": "2027-01-15T09:00:00",
+     "kind": "reply",
+     "at": "2027-01-12T14:00:00",
+     "claims": [
+      "delivery-harness:C1"
+     ]
+    },
+    "source": "outbox sender",
+    "at": "2027-01-12T14:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 303,
+    "key": "sent:reply:parcel19-omar:6535692e3dbe",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-12T17:00:00",
      "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-15T09:00:00",
+    "at": "2027-01-12T17:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3821,7 +4162,7 @@
   ],
   "pharmacy21-amina": [
    {
-    "id": 274,
+    "id": 283,
     "key": "sent:first:pharmacy21-amina",
     "value": {
      "kind": "first",
@@ -3833,64 +4174,31 @@
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
-   }
-  ],
-  "restaurant13-felix": [
-   {
-    "id": 275,
-    "key": "sent:first:restaurant13-felix",
-    "value": {
-     "kind": "first",
-     "at": "2027-01-12T09:00:00",
-     "claims": []
-    },
-    "source": "outbox sender",
-    "at": "2027-01-12T09:00:00",
-    "replaced_by": null,
-    "forgotten": 0,
-    "forgotten_at": null
    },
    {
-    "id": 317,
-    "key": "sent:followup:restaurant13-felix:1",
-    "value": {
-     "kind": "followup",
-     "at": "2027-01-15T09:00:00",
-     "claims": []
-    },
-    "source": "outbox sender",
-    "at": "2027-01-15T09:00:00",
-    "replaced_by": null,
-    "forgotten": 0,
-    "forgotten_at": null
-   },
-   {
-    "id": 320,
-    "key": "sent:reply:restaurant13-felix:28813441f594",
+    "id": 294,
+    "key": "sent:reply:pharmacy21-amina:876ea1d83a38",
     "value": {
      "kind": "reply",
-     "at": "2027-01-15T11:00:00",
-     "claims": [
-      "delivery-harness:C6",
-      "delivery-harness:C5"
-     ]
+     "at": "2027-01-12T13:00:00",
+     "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-15T11:00:00",
+    "at": "2027-01-12T13:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
    },
    {
-    "id": 325,
-    "key": "sent:reply:restaurant13-felix:4172b8d708a7",
+    "id": 301,
+    "key": "sent:reply:pharmacy21-amina:545f55fc6afe",
     "value": {
      "kind": "reply",
-     "at": "2027-01-15T16:00:00",
+     "at": "2027-01-12T15:00:00",
      "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-15T16:00:00",
+    "at": "2027-01-12T15:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3898,7 +4206,7 @@
   ],
   "school03-priya": [
    {
-    "id": 276,
+    "id": 284,
     "key": "sent:first:school03-priya",
     "value": {
      "kind": "first",
@@ -3912,32 +4220,15 @@
     "forgotten_at": null
    },
    {
-    "id": 286,
-    "key": "sent:reply:school03-priya:1b4d6009d687",
+    "id": 345,
+    "key": "sent:followup:school03-priya:1",
     "value": {
-     "kind": "reply",
-     "at": "2027-01-12T14:00:00",
-     "claims": [
-      "delivery-harness:C6",
-      "delivery-harness:C5"
-     ]
-    },
-    "source": "outbox sender",
-    "at": "2027-01-12T14:00:00",
-    "replaced_by": null,
-    "forgotten": 0,
-    "forgotten_at": null
-   },
-   {
-    "id": 288,
-    "key": "sent:reply:school03-priya:d1fa90ea28cf",
-    "value": {
-     "kind": "reply",
-     "at": "2027-01-12T18:00:00",
+     "kind": "followup",
+     "at": "2027-01-15T09:00:00",
      "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-12T18:00:00",
+    "at": "2027-01-15T09:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -3945,7 +4236,7 @@
   ],
   "subscription11-jonas": [
    {
-    "id": 277,
+    "id": 285,
     "key": "sent:first:subscription11-jonas",
     "value": {
      "kind": "first",
@@ -3957,11 +4248,39 @@
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
+   },
+   {
+    "id": 346,
+    "key": "sent:followup:subscription11-jonas:1",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-15T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-15T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 363,
+    "key": "sent:reply:subscription11-jonas:5f7eddda0e49",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-15T23:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-15T23:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
    }
   ],
   "survey09-ada": [
    {
-    "id": 278,
+    "id": 286,
     "key": "sent:first:survey09-ada",
     "value": {
      "kind": "first",
@@ -3973,11 +4292,55 @@
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
+   },
+   {
+    "id": 347,
+    "key": "sent:followup:survey09-ada:1",
+    "value": {
+     "kind": "followup",
+     "at": "2027-01-15T09:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-15T09:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 354,
+    "key": "sent:reply:survey09-ada:54c8962e2716",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-15T13:00:00",
+     "claims": [
+      "spec-clinic:C1"
+     ]
+    },
+    "source": "outbox sender",
+    "at": "2027-01-15T13:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 362,
+    "key": "sent:reply:survey09-ada:4076f7badd7c",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-15T17:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-15T17:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
    }
   ],
   "travel23-leo": [
    {
-    "id": 279,
+    "id": 287,
     "key": "sent:first:travel23-leo",
     "value": {
      "kind": "first",
@@ -3989,33 +4352,47 @@
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
+   },
+   {
+    "id": 311,
+    "key": "sent:reply:travel23-leo:0f409635f306",
+    "value": {
+     "kind": "reply",
+     "at": "2027-01-14T03:00:00",
+     "claims": []
+    },
+    "source": "outbox sender",
+    "at": "2027-01-14T03:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
    }
   ],
   "warehouse22-elena": [
    {
-    "id": 293,
+    "id": 288,
     "key": "sent:first:warehouse22-elena",
     "value": {
      "kind": "first",
-     "at": "2027-01-13T09:00:00",
+     "at": "2027-01-12T09:00:00",
      "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-13T09:00:00",
+    "at": "2027-01-12T09:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
    },
    {
-    "id": 294,
-    "key": "sent:reply:warehouse22-elena:3a9a99b53919",
+    "id": 349,
+    "key": "sent:followup:warehouse22-elena:1",
     "value": {
-     "kind": "reply",
-     "at": "2027-01-14T02:00:00",
+     "kind": "followup",
+     "at": "2027-01-15T09:00:00",
      "claims": []
     },
     "source": "outbox sender",
-    "at": "2027-01-14T02:00:00",
+    "at": "2027-01-15T09:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -4413,7 +4790,7 @@
   ],
   "field14-marta": [
    {
-    "id": 259,
+    "id": 265,
     "key": "call_offered",
     "value": [
      "2027-01-12T10:00:00",
@@ -4427,7 +4804,7 @@
     "forgotten_at": null
    },
    {
-    "id": 260,
+    "id": 266,
     "key": "asked:ask-decision",
     "value": "2027-01-11T11:00:00",
     "source": "conversation agent",
@@ -4437,11 +4814,47 @@
     "forgotten_at": null
    },
    {
-    "id": 262,
+    "id": 268,
     "key": "decision_makers",
     "value": "decides; finance signs anything over $1,000",
-    "source": "reply from Marta at 2027-01-11T14:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
-    "at": "2027-01-11T14:00:00",
+    "source": "reply from Marta at 2027-01-11T16:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
+    "at": "2027-01-11T16:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   }
+  ],
+  "restaurant13-samuel": [
+   {
+    "id": 270,
+    "key": "call_offered",
+    "value": [
+     "2027-01-12T10:00:00",
+     "2027-01-12T14:00:00",
+     "2027-01-12T16:00:00"
+    ],
+    "source": "conversation agent",
+    "at": "2027-01-11T18:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 271,
+    "key": "asked:ask-decision",
+    "value": "2027-01-11T18:00:00",
+    "source": "conversation agent",
+    "at": "2027-01-11T18:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 279,
+    "key": "decision_makers",
+    "value": "decide, with finance signing off",
+    "source": "reply from Samuel at 2027-01-12T03:00:00: \"I decide, with finance signing off.\"",
+    "at": "2027-01-12T03:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -4449,12 +4862,12 @@
   ],
   "legal16-hanna": [
    {
-    "id": 264,
+    "id": 273,
     "key": "call_offered",
     "value": [
+     "2027-01-12T10:00:00",
      "2027-01-12T14:00:00",
-     "2027-01-12T16:00:00",
-     "2027-01-13T10:00:00"
+     "2027-01-12T16:00:00"
     ],
     "source": "conversation agent",
     "at": "2027-01-11T22:00:00",
@@ -4463,7 +4876,7 @@
     "forgotten_at": null
    },
    {
-    "id": 265,
+    "id": 274,
     "key": "asked:ask-decision",
     "value": "2027-01-11T22:00:00",
     "source": "conversation agent",
@@ -4473,11 +4886,11 @@
     "forgotten_at": null
    },
    {
-    "id": 270,
+    "id": 298,
     "key": "decision_makers",
     "value": "decides; finance signs anything over $1,000",
-    "source": "reply from Hanna at 2027-01-12T09:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
-    "at": "2027-01-12T09:00:00",
+    "source": "reply from Hanna at 2027-01-12T15:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
+    "at": "2027-01-12T15:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -4485,12 +4898,12 @@
   ],
   "museum28-mateo": [
    {
-    "id": 267,
+    "id": 276,
     "key": "call_offered",
     "value": [
+     "2027-01-12T10:00:00",
      "2027-01-12T14:00:00",
-     "2027-01-12T16:00:00",
-     "2027-01-13T10:00:00"
+     "2027-01-12T16:00:00"
     ],
     "source": "conversation agent",
     "at": "2027-01-11T22:00:00",
@@ -4499,7 +4912,7 @@
     "forgotten_at": null
    },
    {
-    "id": 268,
+    "id": 277,
     "key": "asked:ask-decision",
     "value": "2027-01-11T22:00:00",
     "source": "conversation agent",
@@ -4509,11 +4922,11 @@
     "forgotten_at": null
    },
    {
-    "id": 281,
+    "id": 305,
     "key": "decision_makers",
     "value": "decides; finance signs anything over $1,000",
-    "source": "reply from Mateo at 2027-01-12T11:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
-    "at": "2027-01-12T11:00:00",
+    "source": "reply from Mateo at 2027-01-12T19:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
+    "at": "2027-01-12T19:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -4521,7 +4934,7 @@
   ],
   "marco": [
    {
-    "id": 283,
+    "id": 291,
     "key": "contact_ok",
     "value": false,
     "source": "opt-out in reply (stop emailing Please stop don't want any more vendor email)",
@@ -4531,9 +4944,45 @@
     "forgotten_at": null
    }
   ],
-  "school03-priya": [
+  "pharmacy21-amina": [
    {
-    "id": 284,
+    "id": 292,
+    "key": "call_offered",
+    "value": [
+     "2027-01-13T10:00:00",
+     "2027-01-13T14:00:00",
+     "2027-01-13T16:00:00"
+    ],
+    "source": "conversation agent",
+    "at": "2027-01-12T13:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 293,
+    "key": "asked:ask-decision",
+    "value": "2027-01-12T13:00:00",
+    "source": "conversation agent",
+    "at": "2027-01-12T13:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 300,
+    "key": "decision_makers",
+    "value": "decides; finance signs anything over $1,000",
+    "source": "reply from Amina at 2027-01-12T15:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
+    "at": "2027-01-12T15:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   }
+  ],
+  "parcel19-omar": [
+   {
+    "id": 295,
     "key": "call_offered",
     "value": [
      "2027-01-13T10:00:00",
@@ -4547,7 +4996,7 @@
     "forgotten_at": null
    },
    {
-    "id": 285,
+    "id": 296,
     "key": "asked:ask-decision",
     "value": "2027-01-12T14:00:00",
     "source": "conversation agent",
@@ -4557,11 +5006,11 @@
     "forgotten_at": null
    },
    {
-    "id": 287,
+    "id": 302,
     "key": "decision_makers",
     "value": "decides; finance signs anything over $1,000",
-    "source": "reply from Priya at 2027-01-12T18:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
-    "at": "2027-01-12T18:00:00",
+    "source": "reply from Omar at 2027-01-12T17:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
+    "at": "2027-01-12T17:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
@@ -4569,12 +5018,12 @@
   ],
   "field14-sofia": [
    {
-    "id": 289,
+    "id": 307,
     "key": "call_offered",
     "value": [
-     "2027-01-13T14:00:00",
      "2027-01-13T16:00:00",
-     "2027-01-14T10:00:00"
+     "2027-01-14T10:00:00",
+     "2027-01-14T14:00:00"
     ],
     "source": "conversation agent",
     "at": "2027-01-12T22:00:00",
@@ -4583,7 +5032,7 @@
     "forgotten_at": null
    },
    {
-    "id": 290,
+    "id": 308,
     "key": "asked:ask-decision",
     "value": "2027-01-12T22:00:00",
     "source": "conversation agent",
@@ -4593,19 +5042,19 @@
     "forgotten_at": null
    },
    {
-    "id": 295,
+    "id": 350,
     "key": "decision_makers",
     "value": "decide, with finance signing off",
-    "source": "reply from Sofia at 2027-01-14T09:00:00: \"I decide, with finance signing off.\"",
-    "at": "2027-01-14T09:00:00",
+    "source": "reply from Sofia at 2027-01-15T12:00:00: \"I decide, with finance signing off.\"",
+    "at": "2027-01-15T12:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
    }
   ],
-  "cooperative29-selin": [
+  "farm27-tomas": [
    {
-    "id": 311,
+    "id": 332,
     "key": "call_offered",
     "value": [
      "2027-01-15T10:00:00",
@@ -4613,35 +5062,71 @@
      "2027-01-15T16:00:00"
     ],
     "source": "conversation agent",
-    "at": "2027-01-14T17:00:00",
+    "at": "2027-01-14T13:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
    },
    {
-    "id": 312,
+    "id": 333,
     "key": "asked:ask-decision",
-    "value": "2027-01-14T17:00:00",
+    "value": "2027-01-14T13:00:00",
     "source": "conversation agent",
-    "at": "2027-01-14T17:00:00",
+    "at": "2027-01-14T13:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
    },
    {
-    "id": 314,
+    "id": 340,
     "key": "decision_makers",
     "value": "decides; finance signs anything over $1,000",
-    "source": "reply from Selin at 2027-01-15T00:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
-    "at": "2027-01-15T00:00:00",
+    "source": "reply from Tomas at 2027-01-14T18:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
+    "at": "2027-01-14T18:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
    }
   ],
-  "restaurant13-felix": [
+  "craft24-grace": [
    {
-    "id": 318,
+    "id": 335,
+    "key": "call_offered",
+    "value": [
+     "2027-01-15T10:00:00",
+     "2027-01-15T14:00:00",
+     "2027-01-15T16:00:00"
+    ],
+    "source": "conversation agent",
+    "at": "2027-01-14T13:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 336,
+    "key": "asked:ask-decision",
+    "value": "2027-01-14T13:00:00",
+    "source": "conversation agent",
+    "at": "2027-01-14T13:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 338,
+    "key": "decision_makers",
+    "value": "decide, with finance signing off",
+    "source": "reply from Grace at 2027-01-14T18:00:00: \"I decide, with finance signing off.\"",
+    "at": "2027-01-14T18:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   }
+  ],
+  "pharmacy21-kwame": [
+   {
+    "id": 342,
     "key": "call_offered",
     "value": [
      "2027-01-18T10:00:00",
@@ -4649,35 +5134,35 @@
      "2027-01-18T16:00:00"
     ],
     "source": "conversation agent",
-    "at": "2027-01-15T11:00:00",
+    "at": "2027-01-15T02:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
    },
    {
-    "id": 319,
+    "id": 343,
     "key": "asked:ask-decision",
-    "value": "2027-01-15T11:00:00",
+    "value": "2027-01-15T02:00:00",
     "source": "conversation agent",
-    "at": "2027-01-15T11:00:00",
+    "at": "2027-01-15T02:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
    },
    {
-    "id": 324,
+    "id": 359,
     "key": "decision_makers",
-    "value": "decides; finance signs anything over $1,000",
-    "source": "reply from Felix at 2027-01-15T16:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
+    "value": "decide, with finance signing off",
+    "source": "reply from Kwame at 2027-01-15T16:00:00: \"I decide, with finance signing off.\"",
     "at": "2027-01-15T16:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null
    }
   ],
-  "invoicing00-tsion": [
+  "survey09-ada": [
    {
-    "id": 321,
+    "id": 352,
     "key": "call_offered",
     "value": [
      "2027-01-18T10:00:00",
@@ -4691,7 +5176,7 @@
     "forgotten_at": null
    },
    {
-    "id": 322,
+    "id": 353,
     "key": "asked:ask-decision",
     "value": "2027-01-15T13:00:00",
     "source": "conversation agent",
@@ -4701,11 +5186,73 @@
     "forgotten_at": null
    },
    {
-    "id": 326,
+    "id": 361,
     "key": "decision_makers",
     "value": "decides; finance signs anything over $1,000",
-    "source": "reply from Tsion at 2027-01-17T11:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
-    "at": "2027-01-17T11:00:00",
+    "source": "reply from Ada at 2027-01-15T17:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
+    "at": "2027-01-15T17:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   }
+  ],
+  "invoicing00-tsion": [
+   {
+    "id": 356,
+    "key": "call_offered",
+    "value": [
+     "2027-01-18T10:00:00",
+     "2027-01-18T14:00:00",
+     "2027-01-18T16:00:00"
+    ],
+    "source": "conversation agent",
+    "at": "2027-01-15T15:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 357,
+    "key": "asked:ask-decision",
+    "value": "2027-01-15T15:00:00",
+    "source": "conversation agent",
+    "at": "2027-01-15T15:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 367,
+    "key": "decision_makers",
+    "value": "decides; finance signs anything over $1,000",
+    "source": "reply from Tsion at 2027-01-17T10:00:00: \"The CTO decides; finance signs anything over $1,000.\"",
+    "at": "2027-01-17T10:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   }
+  ],
+  "survey09-erik": [
+   {
+    "id": 364,
+    "key": "call_offered",
+    "value": [
+     "2027-01-18T10:00:00",
+     "2027-01-18T14:00:00",
+     "2027-01-18T16:00:00"
+    ],
+    "source": "conversation agent",
+    "at": "2027-01-16T21:00:00",
+    "replaced_by": null,
+    "forgotten": 0,
+    "forgotten_at": null
+   },
+   {
+    "id": 365,
+    "key": "asked:ask-decision",
+    "value": "2027-01-16T21:00:00",
+    "source": "conversation agent",
+    "at": "2027-01-16T21:00:00",
     "replaced_by": null,
     "forgotten": 0,
     "forgotten_at": null

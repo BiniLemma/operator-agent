@@ -198,7 +198,7 @@ def results(store: Store, world: LocalWorld, reg: Registry, restarts, design, se
     return {
         "design": design.version, "seed": seed, "days": days,
         "goal": {"measure": reg.owner["goal"]["measure"], "target": reg.owner["goal"]["target"],
-                 "qualified_calls_booked": sum(1 for c in calls if c["qualified"]), "calls_booked": len(calls),
+                 "qualified_calls_booked": len({c["prospect_id"] for c in calls if c["qualified"]}), "calls_booked": len(calls),
                  "paid_pilots_started": len(store.orders())},
         "messages": {"sent": len(world.mail.sent), "by_kind": {f"{k[1]}:{k[0]}": n for k, n in sorted(by_state.items())},
                      "refused_at_send_or_proposal": sum(n for (s, k), n in by_state.items() if s == "refused"),

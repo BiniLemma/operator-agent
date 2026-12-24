@@ -59,6 +59,18 @@ templates:
   approved_at: week 0
   text: 'Hi {first_name}, {referrer} suggested I write to you. I run Spec Clinic: for {unit_price} I turn up to 10 of your tickets into clear
     acceptance criteria within 3 working days, with no access to your code. Would a 20-minute call be useful?'
+- id: sc-followup-1
+  kind: followup
+  approved: true
+  approved_at: week 0
+  text: Hi {first_name}, following up on my note about Spec Clinic for {company}. If unclear tickets keep coming back from review, I can show
+    you one example of a ticket before and after.
+- id: sc-followup-2
+  kind: followup
+  approved: true
+  approved_at: week 0
+  text: Hi {first_name}, one last note from me. If tightening your tickets is not a priority now, no problem, and I will not write again unless
+    you reply.
 answers:
 - id: sc-price
   topics:

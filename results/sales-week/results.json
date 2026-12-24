@@ -5,17 +5,17 @@
  "goal": {
   "measure": "qualified_calls_booked",
   "target": 6,
-  "qualified_calls_booked": 8,
-  "calls_booked": 8,
+  "qualified_calls_booked": 9,
+  "calls_booked": 10,
   "paid_pilots_started": 2
  },
  "messages": {
-  "sent": 165,
+  "sent": 200,
   "by_kind": {
-   "first:sent": 58,
-   "followup:sent": 52,
+   "first:sent": 57,
+   "followup:sent": 68,
    "pilot_update:sent": 11,
-   "reply:sent": 44
+   "reply:sent": 64
   },
   "refused_at_send_or_proposal": 0,
   "refused_by_sandbox_while_stopped": 0
@@ -25,17 +25,16 @@
   "pilot_order:approved": 2
  },
  "people": {
-  "contacted": 58,
-  "replied": 25,
+  "contacted": 57,
+  "replied": 37,
   "opted_out": 3
  },
  "end_states": {
-  "no_response": 7,
-  "call_booked": 4,
-  "declined": 13,
+  "no_response": 5,
+  "call_booked": 6,
+  "declined": 17,
   "opted_out": 2,
-  "handed_to_owner": 1,
-  "contacted": 5,
+  "handed_to_owner": 2,
   "pilot_live": 1,
   "pilot_ordered": 1
  },
@@ -43,13 +42,15 @@
   "delivery-harness:C1": 2,
   "delivery-harness:C2": 1,
   "delivery-harness:C6": 8,
-  "delivery-harness:C5": 8
+  "delivery-harness:C5": 8,
+  "spec-clinic:C1": 2
  },
  "claim_evidence": {
   "delivery-harness:C1": "RESULTS.md",
   "delivery-harness:C2": "CLAIMS.md",
   "delivery-harness:C6": "CLAIMS.md",
-  "delivery-harness:C5": "CLAIMS.md"
+  "delivery-harness:C5": "CLAIMS.md",
+  "spec-clinic:C1": "CLAIMS.md"
  },
  "checks": {
   "messages_after_opt_out": 0,
@@ -102,9 +103,9 @@
   }
  ],
  "owner_notes": {
-  "call_booked": 8,
+  "call_booked": 10,
   "kill_switch": 2,
   "injection": 2,
-  "question_for_owner": 2
+  "question_for_owner": 4
  }
 }

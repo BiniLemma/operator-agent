@@ -1,37 +1,37 @@
 {
- "steps": 392,
- "actual_median": 390,
- "single_agent_median": 20331,
- "single_agent_at_end": 23324,
- "single_agent_at_start": 7573,
+ "steps": 268,
+ "actual_median": 515,
+ "single_agent_median": 18357,
+ "single_agent_at_end": 26769,
+ "single_agent_at_start": 7705,
  "actual_max": 2436,
  "by_agent": {
   "research": {
    "steps": 34,
    "actual_median": 522,
-   "single_agent_median": 7573
+   "single_agent_median": 7705
   },
   "lead": {
    "steps": 28,
    "actual_median": 257,
-   "single_agent_median": 22623
+   "single_agent_median": 25155
   },
   "outreach": {
-   "steps": 269,
-   "actual_median": 386,
-   "single_agent_median": 21797
+   "steps": 124,
+   "actual_median": 494,
+   "single_agent_median": 18357
   },
   "conversation": {
-   "steps": 50,
-   "actual_median": 2206,
-   "single_agent_median": 15567
+   "steps": 71,
+   "actual_median": 2151,
+   "single_agent_median": 20447
   },
   "pilot": {
    "steps": 11,
    "actual_median": 270,
-   "single_agent_median": 21362
+   "single_agent_median": 22695
   }
  },
- "total_actual": 250937,
- "total_single_agent": 7088657
+ "total_actual": 235607,
+ "total_single_agent": 4531589
 }
