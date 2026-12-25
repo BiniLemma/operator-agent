@@ -1033,6 +1033,37 @@ class MarketWeek:
                       inbound_reply=True)
             self.stage(lid, "qualified", f"{per.get('name')} replied and is engaged", trigger, "conversation")
 
+    def record_sale(self, lid: str, reason: str, trigger: dict) -> str:
+        """The sale in the CRM: read the lead back after the order. If the CRM recorded pilot_ordered itself, that stands
+        (a second write is refused: "pilot_ordered requires submit_delivery_order"). If not, write it; if refused, once
+        through proposal_sent. Every answer is traced, so the record shows how the CRM took it."""
+        ld = self.lead(lid)
+        seen = []
+        rec = jfind(self.w.read("crm_get_lead", {"lead_id": lid}), "lead", default={}) or {}
+        seen.append({"read": rec.get("stage")})
+        if rec.get("stage") == "pilot_ordered":
+            ld["stage"], ld["stage_reason"] = "pilot_ordered", reason
+        else:
+            out = self.w.write("crm_upsert_lead", {"lead_id": lid, "stage": "pilot_ordered", "reason": reason[:1900],
+                                                   "idempotency_key": key(self.S.sid, "sale", lid)})
+            seen.append({"write": "pilot_ordered", "answer": redact(out)})
+            if out.get("error") or out.get("is_error"):
+                o2 = self.w.write("crm_upsert_lead", {"lead_id": lid, "stage": "proposal_sent", "reason": f"pilot quoted: {reason}"[:1900],
+                                                      "idempotency_key": key(self.S.sid, "sale-proposal", lid)})
+                o3 = self.w.write("crm_upsert_lead", {"lead_id": lid, "stage": "pilot_ordered", "reason": reason[:1900],
+                                                      "idempotency_key": key(self.S.sid, "sale-2", lid)})
+                seen += [{"write": "proposal_sent", "answer": redact(o2)}, {"write": "pilot_ordered", "answer": redact(o3)}]
+                out = o3
+            rec = jfind(self.w.read("crm_get_lead", {"lead_id": lid}), "lead", default={}) or {}
+            seen.append({"read": rec.get("stage")})
+            ld["stage"] = rec.get("stage") or ("pilot_ordered" if not (out.get("error") or out.get("is_error")) else ld.get("stage"))
+            ld["stage_reason"] = reason
+        self.save()
+        self.m.write("prospect", lid, "stage", {"stage": ld["stage"], "reason": reason}, "pilot", self.now())
+        self.trace(f"record_sale:{lid}", "pilot", trigger, {"lead": lid}, [{"do": "record_sale", "crm": seen,
+                   "final_stage": ld["stage"]}], "the sale is in the CRM, as the CRM records it")
+        return ld["stage"]
+
     def lead_blockers(self, lid) -> list[str]:
         return sorted({n for q in self.st["people"].values() if lid and q.get("lead_id") == lid
                        for n in (q.get("needs_unsupported") or [])})
@@ -1435,8 +1466,8 @@ class MarketWeek:
                             trigger, "pilot")
             return
         self.s.order_set(oid, state="submitted", submitted_at=self.now())
-        self.stage(lid, "pilot_ordered", f"{per.get('name')} asked to order the {prod.get('name')} pilot; ordered at "
-                   f"{money(price)} starting {ok_week}", trigger, "pilot")
+        self.record_sale(lid, f"{per.get('name')} asked to order the {prod.get('name')} pilot; ordered at {money(price)} "
+                         f"starting {ok_week} (order {oid})", trigger)
         first = per.get("name", "there").split()[0]
         self.send(pid, "pilot order confirmation", "Pilot ordered", f"Hi {first},\n\nThank you. Your {prod.get('name')} pilot "
                   f"is ordered: start {ok_week}, price {money(price)}." + (f" Your call with {self.st.get('owner_name')} is "

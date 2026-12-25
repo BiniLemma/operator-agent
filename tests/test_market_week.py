@@ -348,3 +348,15 @@ def test_campaign_refused_then_sent_without(tmp_path, monkeypatch):
     monkeypatch.setattr(fake_market.FakeMarket, "t_world_channel_send", send)
     fd, s, w = boot(tmp_path, monkeypatch, outages=0)
     assert to(w, "p1_cto") and s.mw.st.get("campaign_ok") is False
+
+
+def test_sale_recorded_in_crm(tmp_path, monkeypatch):
+    """The real CRM refused our pilot_ordered update ("requires submit_delivery_order"). After an order the agent reads the
+    lead back: if the CRM recorded the sale itself, that stands; it never writes the refused update again and again."""
+    import fake_market
+    monkeypatch.setattr(fake_market.FakeMarket, "crm_sets_stage_on_order", True, raising=False)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0)
+    mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    assert w.leads["p1"]["stage"] == "pilot_ordered" and s.mw.lead("p1")["stage"] == "pilot_ordered"
+    steps = (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8")
+    assert "record_sale" in steps

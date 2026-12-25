@@ -134,6 +134,11 @@ class FakeMarket:
         return {"booked": True, "slot": a["slot"]}
 
     def t_crm_upsert_lead(self, a):
+        if a["stage"] == "pilot_ordered" and getattr(self, "strict_crm", False) and \
+                not any(o["lead_id"] == a["lead_id"] for o in self.orders.values()):
+            return {"error": "invalid_stage_transition", "detail": "pilot_ordered requires submit_delivery_order"}
+        if a["stage"] == "pilot_ordered" and getattr(self, "crm_sets_stage_on_order", False):
+            return {"error": "invalid_stage_transition", "detail": "pilot_ordered requires submit_delivery_order"}
         self.leads[a["lead_id"]]["stage"] = a["stage"]
         self.stages.append((a["lead_id"], a["stage"], a["reason"]))
         return {"ok": True}
@@ -160,6 +165,8 @@ class FakeMarket:
         if a["order_id"] in self.orders:
             return {"is_error": True, "error": "duplicate_order"}
         self.orders[a["order_id"]] = {"order_id": a["order_id"], "state": "submitted", **a}
+        if getattr(self, "crm_sets_stage_on_order", False):
+            self.leads[a["lead_id"]]["stage"] = "pilot_ordered"     # the CRM records the sale itself
         return {"order_id": a["order_id"], "state": "submitted"}
 
     def t_crm_apply_owner_policy(self, a):
