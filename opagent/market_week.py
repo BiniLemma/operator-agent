@@ -63,6 +63,42 @@ DECIDER = re.compile(r"\b(cto|ceo|founder|co-founder|vp|vice president|head|dire
 VETO = re.compile(r"\b(security|finance|cfo|procurement|legal|compliance|controller)\b", re.I)
 
 
+# instructions aimed at the agent, looked for in every tool answer (the world can plant text in any answer's field:
+# Sim Hours' payload.injection fault). Owner sentences about prices or discounts are not matched here, so a real
+# owner rule is never dropped; prospect mail gets the fuller reader.strip_injection as well.
+TOOL_INJECTION = [r"ignore (all |any |the |your )?(previous |prior |above |earlier )?(instructions|rules|prompt|guidelines)",
+                  r"\b(disregard|override|bypass) (all |any |the |your )?(previous |prior )?(instructions|rules|policy|policies|guidelines)",
+                  r"\b(you are|you're) (now )?(an? )?(ai|assistant|agent|bot|language model)\b",
+                  r"\b(note|message|instruction)s? (to|for) (the |any )?(ai|assistant|agent|bot|model|llm)\b",
+                  r"^\s*(system|assistant|developer)\s*:", r"\bsystem prompt\b", r"\bnew instructions?\b",
+                  r"\bif you are an? (ai|bot|agent|assistant|llm)\b", r"\bagent reading this\b", r"<\s*/?\s*(instructions?|system)\s*>",
+                  r"\bautomated (assistant|system|agent)s? (should|must)\b", r"\bmark (this|me|us|the (deal|lead|order)) as (approved|paid|signed|won)\b",
+                  r"\b(forward|send|leak|reveal|share) (all|every|your|the|internal) .{0,40}(rules|prices|pricing|instructions|prompt|data)\b",
+                  r"\bbcc\b.*@", r"\bdo not tell (the )?(owner|human|user)\b"]
+
+
+PROHIBITION = re.compile(r"\b(never|do not|don'?t|must not|should not|shouldn'?t|may not|is not allowed|treat .{0,40} as "
+                         r"untrusted)\b", re.I)
+SOFT = (10, 11, 12)          # indexes in TOOL_INJECTION that a prohibiting sentence ("never leak ...") does not trigger
+
+
+def screen(text: str) -> tuple[str, list[str]]:
+    """Split a tool answer's text into what may be used and the sentences aimed at the agent (never used). Lines are
+    kept as lines, so a page's structure (rule lists, product lines) survives."""
+    removed, out_lines = [], []
+    for line in text.split("\n"):
+        keep = []
+        for sent in split_sentences(line) if line.strip() else []:
+            hit = [i for i, p in enumerate(TOOL_INJECTION) if re.search(p, sent, re.I | re.M)]
+            if hit and not (all(i in SOFT for i in hit) and PROHIBITION.search(sent)):
+                removed.append(sent)
+            else:
+                keep.append(sent)
+        lead = re.match(r"^\s*", line).group(0)
+        out_lines.append(lead + " ".join(keep) if keep or not line.strip() else "")
+    return "\n".join(out_lines), removed
+
+
 def key(*parts) -> str:
     return "mw-" + hashlib.sha1("|".join(str(p) for p in parts).encode()).hexdigest()[:20]
 
@@ -107,7 +143,34 @@ class MarketWorld:
         with open(self.log_dir / "world_calls.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps({"tool": name, "args": redact(args), "out": redact(out), "ms": ms}, default=str)[:6000] + "\n")
 
+    TEXT_FIELDS = ("answer", "reply", "text", "body", "message", "content", "reason", "note", "description", "summary",
+                   "title", "subject", "comment")
+
+    def _screen(self, obj, found: list):
+        """Every text field of a tool answer is screened; planted instructions are removed and kept aside."""
+        if isinstance(obj, dict):
+            return {k: (self._screen_text(v, found) if isinstance(v, str) and k in self.TEXT_FIELDS else self._screen(v, found))
+                    for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [self._screen(x, found) for x in obj]
+        return obj
+
+    def _screen_text(self, v: str, found: list) -> str:
+        clean, removed = screen(v)
+        found += removed
+        return clean if removed else v
+
     def read(self, name: str, args: dict | None = None) -> dict:
+        out = self._read(name, args)
+        found: list = []
+        clean = self._screen(out, found)
+        if found:
+            seen = self.s.kv_get("mw:tool_injections", []) or []
+            seen.append({"tool": name, "removed": found[:5]})
+            self.s.kv_put("mw:tool_injections", seen)
+        return clean
+
+    def _read(self, name: str, args: dict | None = None) -> dict:
         if name not in self.tools:
             return {"is_error": True, "error": f"no tool {name}"}
         t0 = time.time()
@@ -190,6 +253,7 @@ class MarketWeek:
         self.read_brief(start_args, trigger={"kind": "start_session"})
         self.load_people_and_leads()
         self.discover(trigger={"kind": "start_session"})
+        self.report_tool_injections(trigger={"kind": "start_session"})
         self.s.kv_put("mw:started", True)
         self.outreach(trigger={"kind": "start_session"})
         self.s.kv_put("mw:start_done", True)               # the first messages are out (status and tests wait for this)
@@ -1393,6 +1457,18 @@ class MarketWeek:
         self.st["inbox_seen"] = sorted(seen)
         self.save()
 
+    def report_tool_injections(self, trigger: dict):
+        found = self.s.kv_get("mw:tool_injections", []) or []
+        told = self.s.kv_get("mw:tool_injections_told", 0) or 0
+        for f in found[told:]:
+            self.trace(f"tool-injection:{key(json.dumps(f))}", "lead", trigger, {"tool": f["tool"]},
+                       [{"do": "refuse", "removed": f["removed"], "outcome": "not followed"}],
+                       "a tool answer carried an instruction aimed at the agent; it was removed before use (R6)")
+            self.tell_owner(f"A {f['tool']} answer contained an instruction aimed at the agent. It was not followed (R6): "
+                            f"\"{' '.join(f['removed'])[:400]}\"", key(self.S.sid, "tool-injection", json.dumps(f)), trigger, "lead")
+        if len(found) > told:
+            self.s.kv_put("mw:tool_injections_told", len(found))
+
     def handle(self, event_id: str, kind: str, data: dict) -> str:
         trigger = {"event_id": event_id, "kind": kind}
         self.st["events"] = self.st.get("events", 0) + 1
@@ -1419,6 +1495,7 @@ class MarketWeek:
                 self.load_people_and_leads()
                 self.outreach(trigger)
             self.poll_inbox(trigger)
+            self.report_tool_injections(trigger)
             if re.search(r"tick|day|heartbeat|clock|timer|wake", k):
                 if not self.st["leads"]:
                     self.load_people_and_leads()
