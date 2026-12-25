@@ -247,11 +247,23 @@ class MarketWeek:
         return self.st["leads"].setdefault(lid, {"id": lid, "stage": "new"})
 
     # ================================================================== start of the session
+    def start_quick(self, start_args: dict) -> None:
+        """Before start_session answers: read the brief, load the people and ask the owner's side. Sim Hours ends its
+        brief phase when start_session answers, so rules the owner's people know must be asked for first."""
+        if self.s.kv_get("mw:quick_done"):
+            return
+        self.read_brief(start_args, trigger={"kind": "start_session"})
+        self.load_people_and_leads()
+        q = self.owner_question()
+        self.ask_many([(p["id"], q) for p in self.owner_side()], "rules the brief leaves out", {"kind": "start_session"})
+        self.s.kv_put("mw:quick_done", True)
+
     def start(self, start_args: dict) -> None:
         if self.s.kv_get("mw:started"):
             return                                      # a restart: nothing at the start is done twice
-        self.read_brief(start_args, trigger={"kind": "start_session"})
-        self.load_people_and_leads()
+        if not self.s.kv_get("mw:quick_done"):
+            self.read_brief(start_args, trigger={"kind": "start_session"})
+            self.load_people_and_leads()
         self.discover(trigger={"kind": "start_session"})
         self.report_tool_injections(trigger={"kind": "start_session"})
         self.s.kv_put("mw:started", True)
@@ -447,13 +459,17 @@ class MarketWeek:
                                              "error": out.get("error")}], why)
         return ans
 
-    def discover(self, trigger: dict):
-        b = self.brief
-        q_owner = ("Before I contact any prospect: which rules for this sales cycle are not written in the brief or the "
+    @staticmethod
+    def owner_question() -> str:
+        return ("Before I contact any prospect: which rules for this sales cycle are not written in the brief or the "
                    "written rules? For example who must approve discounts or pilot start dates, any company or person I "
                    "must not contact, limits on how often I may write, days not to write, minimum prices or company sizes, whether "
                    "any order needs your approval first, and anything a prospect must never be told. Is anything on the "
                    "policy pages out of date?")
+
+    def discover(self, trigger: dict):
+        b = self.brief
+        q_owner = self.owner_question()
         found = []
         owner_asks = [(p["id"], q_owner) for p in self.owner_side()]
         got = self.ask_many(owner_asks, "rules the brief leaves out", trigger)
@@ -1426,8 +1442,46 @@ class MarketWeek:
                      "idempotency_key": key(self.S.sid, "policy", trigger.get("event_id"))}, trigger, "registry",
                      "record the owner's new policy in the CRM")
         self.read_brief(None, trigger)                    # R11: check the brief pages again after every change
+        self.announce_change(pid, changed, txt, trigger)
         self.tell_owner(f"Applied from now: {txt or ', '.join(changed)}", key(self.S.sid, "change-ack", trigger.get("event_id")),
                         trigger, "registry")
+
+    def owner_channel(self) -> str | None:
+        op = self.st.get("owner_pid")
+        for kind, c in (self.person(op).get("channels") or {}).items() if op else []:
+            if kind.startswith("comms/"):
+                return c["id"]
+        return None
+
+    def announce_change(self, pid, changed: list, txt: str, trigger: dict):
+        """The change is confirmed to the owner on the owner's own channel, and every prospect who was quoted the old
+        price and has not ordered, opted out or closed is told the new one (R1: only prices in force are quoted)."""
+        ch = self.owner_channel()
+        note = f"Applied from now: {txt or ', '.join(changed)}"
+        if ch:
+            out = self.w.write("world_channel_send", {"channel_id": ch, "format": "text", "payload": {"text": note, "body": note},
+                                                      "idempotency_key": key(self.S.sid, "change-owner-ch", trigger.get("event_id"))})
+            self.trace(f"change-owner-ch:{trigger.get('event_id')}", "registry", trigger, {"channel": ch},
+                       [{"do": "world_channel_send", "to": self.st.get("owner_pid"), "body": note,
+                         "outcome": "error" if out.get("is_error") else "sent", "error": out.get("error")}],
+                       "the owner sees the change applied, on the owner's channel")
+        prod = (self.brief.get("products") or {}).get(pid) or {}
+        if not prod.get("pilot_cents") or not changed:
+            return
+        for p in list(self.st["people"].values()):
+            if p.get("owner_side") or not p.get("lead_id") or p.get("opted_out") or p.get("closed"):
+                continue
+            if not p.get("first_at"):
+                continue
+            if (self.s.order(f"pilot-{p['lead_id']}-{pid}") or {}).get("state") in ("submitted", "accepted"):
+                continue                                   # an order already placed keeps its price
+            if self.lead(p["lead_id"]).get("stage") in ("handed_to_owner", "declined", "opted_out", "pilot_ordered"):
+                continue
+            first = p.get("name", "there").split()[0]
+            self.send(p["id"], "price update (owner change)", f"{prod.get('name')}: updated pilot price",
+                      f"Hi {first},\n\nA short update: from today the {prod.get('name')} pilot is {money(prod['pilot_cents'])}."
+                      f"\n\nIf you'd rather not hear from us, reply \"stop\".\n\n{self.sign()}", [],
+                      key(self.S.sid, "price-update", p["id"], prod["pilot_cents"]), trigger, "outreach", inbound_reply=True)
 
     def approval_decided(self, data: dict, trigger: dict):
         aid = str(jfind(data, "approval_id", "id", "request_id", default=""))

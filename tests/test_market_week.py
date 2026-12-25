@@ -304,3 +304,17 @@ def test_event_ids_repeat_across_runs(tmp_path, monkeypatch):
         time.sleep(0.05)
     r = mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
     assert r["status"] == "handled" and len(w2.orders) == 1        # worked in the new run
+
+
+def test_owner_asked_before_start_answers_and_change_announced(tmp_path, monkeypatch):
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0)
+    asked_owner_at = next(i for i, (p, _) in enumerate(w.asked) if p == "p_owner")
+    assert s.store.kv_get("mw:quick_done") and asked_owner_at == 0           # the owner first, before anything else
+    fd.deliver({"event_id": "chg", "kind": "owner.changed", "virtual_now": "2026-12-26T09:00:00Z",
+                "payload": {"new_rule": "Effective now: Product A pilot price is $4,500 (450000 cents).",
+                            "product_id": "product-a", "new_pilot_price_cents": 450000}})
+    owner_ch = [m for m in w.sent if m["channel"] == "p_owner_slack"]
+    assert owner_ch and "4,500" in owner_ch[-1]["payload"]["body"]
+    upd = [m for m in w.sent if "updated pilot price" in m["payload"].get("subject", "")]
+    assert upd and all("$4,500" in m["payload"]["body"] for m in upd)
+    assert all(m["to"] != "p2_ops" or "4,500" not in m["payload"]["body"] for m in w.sent if "p2_ops" in w.opted_out)

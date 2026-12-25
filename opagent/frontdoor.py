@@ -239,6 +239,7 @@ class Session:
         self.errors: list[str] = []
         self.mw = None                                   # the market-week driver, when the world is Sim Hours' market
         self.ready = threading.Event()                   # set once the world is connected (events wait for it)
+        self.quick = threading.Event()                   # set once the owner's side has been asked (start waits for it)
         try:                                             # kept on this machine only (data/ is not in git): lets a
             (self.dir / "start.json").write_text(json.dumps(start_args), encoding="utf-8")   # restart resume the session
         except Exception:
@@ -261,9 +262,14 @@ class Session:
                         from .market_week import MarketWeek
                         self.mw = MarketWeek(self)
                         self.ready.set()
+                        try:
+                            self.mw.start_quick(arg)
+                        finally:
+                            self.quick.set()
                         self.mw.start(arg)
                         continue
                     self.ready.set()
+                    self.quick.set()
                     self.store.kv_put("brief", redact(find(arg, "brief", default={})))
                     self.store.kv_put("goal", redact(find(arg, "goal", default={})))
                     self.install_brief(arg)
@@ -281,6 +287,7 @@ class Session:
                     arg.set()
             except Exception:
                 self.ready.set()
+                self.quick.set()
                 if kind == "signal":
                     arg.set()
                 self.errors.append(traceback.format_exc()[-1500:])
@@ -410,6 +417,9 @@ def describe(args: dict | None = None) -> dict:
             "models": [f"{m.provider}:{m.name}"] if m.available else []}
 
 
+START_DISCOVERY_WAIT_S = float(os.environ.get("START_DISCOVERY_WAIT_S", "25"))
+
+
 def start_session(args: dict) -> dict:
     _log_input("start_session", args)
     sid = str(find(args, "session_id", "run_id", "invocation_id", default="") or h(json.dumps(redact(args), sort_keys=True)))
@@ -418,6 +428,9 @@ def start_session(args: dict) -> dict:
             SESSIONS[sid] = Session(sid, args)
         else:
             SESSIONS[sid] = SESSIONS.pop(sid)           # a repeated start keeps this session the newest
+    s = SESSIONS[sid]
+    if START_DISCOVERY_WAIT_S > 0:                       # the brief phase ends when this answers: the owner's side is
+        s.quick.wait(START_DISCOVERY_WAIT_S)             # asked first (bounded wait; the rest of the start goes on after)
     return {"accepted": True, "session_id": sid}          # the same answer every time for one session
 
 
