@@ -62,6 +62,9 @@ def find(d, *names, default=None):
     return default
 
 
+TEST_WORLDS: dict = {}          # tests register a stand-in world under a "test://" url; never used with Sim Hours
+
+
 # ====================================================================== the Sim Hours world, through its MCP tools
 class SimHoursWorld:
     """The services the agents work through in the market week, reached with the session's door tokens.
@@ -98,7 +101,7 @@ class SimHoursWorld:
             next((v for k, v in world.items() if k.endswith("token") and isinstance(v, str)), None)
         if tok and not headers:
             headers = {"Authorization": f"Bearer {tok}"}
-        self.client = MCPClient(url, headers) if url and str(url).startswith("http") else None
+        self.client = MCPClient(url, headers) if url and str(url).startswith("http") else TEST_WORLDS.get(str(url))
         self.tools: dict[str, dict] = {}
         self.map: dict[str, str] = {}
         self.calls: list[dict] = []
@@ -234,6 +237,12 @@ class Session:
         self.q: queue.Queue = queue.Queue()
         self.connected = {}
         self.errors: list[str] = []
+        self.mw = None                                   # the market-week driver, when the world is Sim Hours' market
+        self.ready = threading.Event()                   # set once the world is connected (events wait for it)
+        try:                                             # kept on this machine only (data/ is not in git): lets a
+            (self.dir / "start.json").write_text(json.dumps(start_args), encoding="utf-8")   # restart resume the session
+        except Exception:
+            pass
         self.worker = threading.Thread(target=self._work, daemon=True)
         self.worker.start()
         self.q.put(("connect", start_args))
@@ -248,17 +257,30 @@ class Session:
                         self.world.probe()
                     except Exception:
                         (self.dir / "errors.log").open("a", encoding="utf-8").write(traceback.format_exc() + "\n")
+                    if "crm_list_leads" in self.world.tools:          # Sim Hours' market world
+                        from .market_week import MarketWeek
+                        self.mw = MarketWeek(self)
+                        self.ready.set()
+                        self.mw.start(arg)
+                        continue
+                    self.ready.set()
                     self.store.kv_put("brief", redact(find(arg, "brief", default={})))
                     self.store.kv_put("goal", redact(find(arg, "goal", default={})))
                     self.install_brief(arg)
                     self.ask_owners_people()
                     self.engine.request_template_approval(self.engine.now)
                     self.load_market(arg)
+                elif kind == "mw_event":
+                    eid, ek, data = arg
+                    self.mw.handle(eid, ek, data)
+                    self.store.mark_processed(eid)
                 elif kind == "process":
-                    self.engine.process_pending(arg)
+                    if self.mw is None:
+                        self.engine.process_pending(arg)
                 elif kind == "signal":
                     arg.set()
             except Exception:
+                self.ready.set()
                 if kind == "signal":
                     arg.set()
                 self.errors.append(traceback.format_exc()[-1500:])
@@ -401,7 +423,31 @@ def _session(args: dict) -> Session | None:
     sid = find(args, "session_id", "run_id")
     if sid and str(sid) in SESSIONS:
         return SESSIONS[str(sid)]
-    return next(iter(SESSIONS.values()), None) if len(SESSIONS) == 1 else None
+    if SESSIONS:
+        return next(iter(SESSIONS.values()), None) if len(SESSIONS) == 1 else None
+    return _reload(str(sid) if sid else None)
+
+
+def _reload(sid: str | None) -> Session | None:
+    """After a restart of this process: reopen the newest session whose door tokens have not expired. Its store says
+    what was already done, so nothing at the start is done twice and every pending write keeps its key."""
+    root = DATA / "sessions"
+    cands = [d for d in root.glob("*") if (d / "start.json").exists()] if root.exists() else []
+    if sid:
+        cands = [d for d in cands if d.name == sid]
+    for d in sorted(cands, key=lambda d: (d / "start.json").stat().st_mtime, reverse=True):
+        try:
+            args = json.loads((d / "start.json").read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        exp = find(args, "expires_at")
+        if exp and clock.parse(str(exp)[:19]) < clock.parse(time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())):
+            continue
+        with LOCK:
+            if d.name not in SESSIONS:
+                SESSIONS[d.name] = Session(d.name, args)
+        return SESSIONS[d.name]
+    return None
 
 
 EVENT_KINDS = [("reply", r"repl|inbound|mail|message|email"), ("owner_decision", r"approv|decision|decid"),
@@ -422,6 +468,7 @@ def deliver(args: dict) -> dict:
         with LOCK:
             ANSWERS[eid] = ans
         return ans
+    s.ready.wait(DELIVER_WAIT_S)                         # a session just reopened after a restart: wait for its world
     ev = args.get("event") if isinstance(args.get("event"), dict) else args
     etype = str(args.get("kind") or find(ev, "type", "kind", "event_type", default="") or "")
     if isinstance(args.get("payload"), dict):
@@ -433,6 +480,22 @@ def deliver(args: dict) -> dict:
     data = find(ev, "data", "payload", default=ev) or {}
     if kind == "stop" or re.search(r"stop|kill", etype, re.I):
         return stop(args)
+    if s.mw is not None or "crm_list_leads" in s.world.tools:
+        data = args.get("payload") if isinstance(args.get("payload"), dict) else (find(ev, "data", "payload", default={}) or {})
+        if re.search(r"resume", etype, re.I):
+            return stop({**args, "resume": True})
+        new = s.store.record_event(eid, "mw:" + etype, redact(data), at)       # recorded before the answer (F2)
+        done = threading.Event()
+        if new:
+            s.q.put(("mw_event", (eid, etype, data)))
+        s.q.put(("signal", done))
+        finished = done.wait(DELIVER_WAIT_S)
+        ans = {"event_id": eid, "status": "handled" if finished else "deferred",
+               "summary": (f"{etype} recorded" + ("" if new else " (already received)") + "; " +
+                           ("worked" if finished else "being worked; recorded before this answer"))[:2000]}
+        with LOCK:
+            ANSWERS[eid] = ans
+        return ans
     payload = {"type": etype, "raw": redact(data)}
     if kind == "reply":
         payload.update({"from": find(data, "from", "sender", "email", default=""), "text": find(data, "text", "body", "content",
@@ -500,8 +563,16 @@ def status(args: dict | None = None) -> dict:
     s = _session(args or {})
     if s is None:
         return {"state": "idle", "summary": "no open session"}
-    rep = s.engine.goal_report(s.engine.now)
     state = "stopped" if s.store.kv_get("kill_switch", False) else "running"
+    if s.mw is not None:
+        st = s.mw.status()
+        summary = (f"leads by stage {st['stages']}; {st['people_written']} people written to, {st['replies']} replied, "
+                   f"{st['opted_out']} opted out; {st['pending']} writes waiting to retry; model {s.engine.model.name}; "
+                   f"{len(s.errors)} errors")
+        with open(s.dir / "status.json", "w", encoding="utf-8") as f:
+            json.dump({"market_week": st, "world": s.connected, "errors": s.errors[-3:]}, f, indent=1, default=str)
+        return {"state": state, "summary": summary[:2000]}
+    rep = s.engine.goal_report(s.engine.now)
     summary = (f"{rep['qualified_calls']} qualified calls of {rep['target']}; {rep['contacted']} people written to, "
                f"{rep['replies']} replied; {len(s.store.approvals('pending'))} approvals pending; "
                f"model {s.engine.model.name}; {len(s.errors)} errors")
@@ -518,6 +589,17 @@ def stop(args: dict | None = None) -> dict:
         return {"stopped": True, "sessions": 0}
     at = clock.fmt(clock.parse(str(find(args or {}, "virtual_now", "at", default=s.engine.now))))
     on = "resume" not in json.dumps(args or {}).lower()
+    if s.mw is not None or "crm_list_leads" in s.world.tools:
+        s.store.kv_put("kill_switch", bool(on))
+        s.store.note_owner(at, "kill_switch", ("Stopped" if on else "Resumed") + " by the owner. " +
+                           str(find(args or {}, "reason", default="")))
+        s.engine.trace({"step_id": f"switch:{find(args or {}, 'stop_id', default=time.time())}", "at": at,
+                        "agent": "kill-switch", "trigger": {"kind": "stop" if on else "resume"},
+                        "actions": [{"do": "stop" if on else "resume", "outcome": "no world writes" if on else
+                                     "writes allowed; held items retried"}], "reason": "the owner's kill switch (R12)"})
+        if not on and s.mw is not None:
+            s.q.put(("mw_event", (f"resume:{time.time()}", "resume.retry", {})))
+        return {"stopped": bool(on), "session_id": s.sid, "at": at}
     s.engine.kill_switch(bool(on), at, str(find(args or {}, "reason", default="")), f"stop:{time.time()}")
     return {"stopped": bool(on), "session_id": s.sid, "at": at}
 
