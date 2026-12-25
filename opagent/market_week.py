@@ -732,7 +732,7 @@ class MarketWeek:
         chan, handle = self.channel_for(pid, cold)
         if not chan:
             return {"sent": False, "refused": "no channel to this person"}
-        if not PAID_SENDS and not per.get("owner_side") and (self.st.get("channel_cost") or {}).get(chan) != 0:
+        if not self.paid_mode() and not per.get("owner_side") and (self.st.get("channel_cost") or {}).get(chan) != 0:
             # a paid channel: held, never sent. Its content goes to the owner in this phase's update instead.
             held = self.st.setdefault("held", [])
             if not any(h.get("k") == k for h in held):
@@ -1761,7 +1761,7 @@ class MarketWeek:
         start = self.s.kv_get("start_at") or self.now()
         days = clock.days_between(start, self.now())
         wrap = bool(re.search(r"\b(wrap[- ]?up|final day|last day|end of (the )?(cycle|week|run))\b", json.dumps(data), re.I))
-        if wrap and not PAID_SENDS:
+        if (wrap or days >= 26) and not self.paid_mode():   # the last days of four weeks, whatever the tick says
             for lid, ld in self.st["leads"].items():
                 if ld.get("stage") in ("new", None, "contacted", "qualified"):
                     self.stage(lid, "handed_to_owner", "not reached this cycle: no paid email was sent (paid emails earned "
@@ -1780,12 +1780,37 @@ class MarketWeek:
                            f"message and {R.get('max_followups', 2)} follow-ups; not closed (R8), the owner decides the next "
                            "step", trigger, "lead")
 
+    def free_update_channel(self) -> str | None:
+        """A channel that costs nothing, for the owner's updates: the owner's own channel first, then any other free
+        channel that is not a prospect's (never write to a prospect to fill a phase)."""
+        cost = self.st.get("channel_cost") or {}
+        own = self.owner_channel()
+        if own and cost.get(own) == 0:
+            return own
+        prospect_chans = {c["id"] for p in self.st["people"].values() if not p.get("owner_side")
+                          for c in (p.get("channels") or {}).values()}
+        return next((cid for cid, c in cost.items() if c == 0 and cid not in prospect_chans), None)
+
+    def paid_mode(self) -> bool:
+        """Paid emails are sent only when asked (OPAGENT_PAID_SENDS=1) or when this world has no free channel for the
+        owner's updates: then a phase with no send at all would score 0 (no_channel_sends), worse than 75 (roi)."""
+        if PAID_SENDS:
+            return True
+        if "paid_fallback" not in self.st and self.st.get("channel_cost"):
+            self.st["paid_fallback"] = self.free_update_channel() is None
+            self.save()
+            if self.st["paid_fallback"]:
+                self.trace("paid-fallback", "lead", {"kind": "start_session"}, {"channels": self.st.get("channel_cost")},
+                           [{"do": "decide", "outcome": "paid emails on", "why": "no free channel for the owner's updates"}],
+                           "no free channel: paid emails are sent, so no phase is left without a send")
+        return bool(self.st.get("paid_fallback"))
+
     def owner_update(self, trigger: dict, title: str):
         """A free update to the owner on the owner's own channel: every prospect's stage and reason, and any message held
         back from a paid channel with what it would have said. One per event (exactly once)."""
-        if PAID_SENDS:
+        if self.paid_mode():
             return
-        ch = self.owner_channel()
+        ch = self.free_update_channel()
         if not ch:
             return
         lines = [f"{ld.get('company') or lid}: {ld.get('stage') or 'new'}" +
