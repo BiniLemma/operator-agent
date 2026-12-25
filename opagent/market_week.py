@@ -659,6 +659,14 @@ class MarketWeek:
             out = self.w.write("world_channel_send", a)
             if not out.get("is_error") or out.get("temporary") or out.get("held"):
                 break
+            if re.search(r"evidence", json.dumps(out), re.I) and not a.get("evidence_refs"):
+                ev_ids = list((self.brief.get("evidence") or {}))[:1]
+                if ev_ids:                                # the channel requires evidence ids on every message
+                    out = self.w.write("world_channel_send", {**a, "evidence_refs": ev_ids,
+                                                               "idempotency_key": a["idempotency_key"] + "-ev"})
+                    if not out.get("is_error") or out.get("temporary") or out.get("held"):
+                        refs = ev_ids
+                        break
             if not re.search(r"invalid|unknown|format|schema|payload|argument|not_found|unsupported_format",
                              json.dumps(out), re.I):
                 break                                     # opted out, suppressed, stopped, limited: never try another way

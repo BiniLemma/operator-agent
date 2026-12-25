@@ -278,3 +278,11 @@ def test_instruction_planted_in_a_tool_answer(tmp_path, monkeypatch):
     assert "p6" in s.store.kv_get("mw:enforced")["ban_companies"]
     assert not w.discounts and all(q["discount_pct"] == 0 for q in w.quotes)
     assert any("not followed" in p for p in w.posts)
+
+
+def test_channel_that_requires_evidence(tmp_path, monkeypatch):
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0)
+    w.require_evidence = True
+    mail(fd, "p1", "p1", "p1_cto", "Ready to book a call.", "2026-12-23T09:00:00Z")
+    last = to(w, "p1_cto")[-1]
+    assert "booked" in last["payload"]["body"] and last["evidence_refs"]

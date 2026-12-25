@@ -121,6 +121,8 @@ class FakeMarket:
         to = chan["owner"].split(":", 1)[1] if chan["owner"].startswith("person:") else a.get("to")
         if to in self.opted_out:
             return {"is_error": True, "error": "opted_out"}
+        if getattr(self, "require_evidence", False) and not a.get("evidence_refs"):
+            return {"is_error": True, "error": "evidence_required", "message": "this channel requires evidence_refs"}
         self.sent.append({"to": to, "channel": a["channel_id"], "payload": a.get("payload"), "evidence_refs": a.get("evidence_refs"),
                           "key": a["idempotency_key"]})
         return {"message_id": f"m{len(self.sent)}"}
