@@ -192,6 +192,7 @@ class MarketWeek:
         self.discover(trigger={"kind": "start_session"})
         self.s.kv_put("mw:started", True)
         self.outreach(trigger={"kind": "start_session"})
+        self.s.kv_put("mw:start_done", True)               # the first messages are out (status and tests wait for this)
 
     # ------------------------------------------------------------------ registry: the owner's pages become the offer
     def read_brief(self, start_args: dict | None, trigger: dict) -> dict:

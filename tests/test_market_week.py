@@ -27,10 +27,11 @@ def boot(tmp_path, monkeypatch, hard=False, outages=1):
                                  "world": {"mcp_url": "test://market", "operator_token": "x"}})
     assert a == {"accepted": True, "session_id": "run-1"}
     s = frontdoor.SESSIONS["run-1"]
-    for _ in range(200):
-        if s.store.kv_get("mw:started"):
+    for _ in range(600):                               # wait until the start is finished, first messages included
+        if s.store.kv_get("mw:start_done"):
             break
         time.sleep(0.05)
+    assert s.store.kv_get("mw:start_done"), s.errors
     assert s.mw is not None, s.errors
     return frontdoor, s, w
 
