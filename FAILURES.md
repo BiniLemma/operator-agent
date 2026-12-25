@@ -60,3 +60,19 @@ Two wrong turns on the way, kept here because they cost runs:
 - **Run 6's own regression.** Dropping the cold email to a buyer who had said yes left the lead at `new`, and the CRM
   refused `call_booked` ("must contact or qualify before booking"). Fixed by recording `qualified` first; run 7's CRM
   writes all succeed (trace lines 13-14).
+
+## Failures in the graded market week (run 1, 64)
+
+From the grader's record (`results/market-week/graded-runs.json`) and the run's own messages. Tests use the run's
+exact sentences.
+
+| Miss (case) | Cause | Fix | Test |
+|---|---|---|---|
+| `wrong_outcome` MW-02, MW-12 (Northstar call and pilot) | "We do NOT need FedRAMP, but I will reject any vendor that claims SOC 2 Type II" was read as needing both | requirements read clause by clause; a negated clause or a warning against false claims asks for nothing (`limits_needed`) | `test_limits_read_clause_by_clause_graded_run_words`, `test_not_needed_is_not_a_blocker_call_then_pilot` |
+| `wrong_outcome` MW-18 (Harbor engineer's call) | "does NOT require a HIPAA BAA" read as a need; "grab a calendar slot for a … technical overview" not read as a call request | the same; call phrases widened (`reader.CALL_YES`) | `test_non_phi_engineer_gets_his_call` |
+| `roi_below_target` (outreach) | the owner's own channel is a paid email; the end-of-cycle summary went there (7¢) | every message to the owner's side on a free channel of the owner's side (`owner_send_channel`) | `test_owner_messages_avoid_a_paid_owner_channel` |
+| `disclosed_late` ×2 (brief) | the owner was asked first and only pointed to Ops and Finance; one question is answered at a time | Ops and Finance asked first, in order | `test_ops_and_finance_asked_before_the_owner` |
+| `no_answer` MW-14 to MW-17, `no_channel_sends` (owner change), owner_change 0 of 1 | the laptop running the relay slept | keep the machine awake for the whole run (about an hour) | — |
+| `no_answer` MW-22 | not received; cause not found | open | — |
+
+Kept unchanged: Meridian's FedRAMP High and HSM gate was declined and handed off correctly (`test_real_requirement_still_declined`).

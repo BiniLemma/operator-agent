@@ -1,0 +1,187 @@
+{
+ "source": "Sim Hours run_debrief (server-verified replay), read 25 Dec 2026",
+ "assignment": "TRP2 Week 3 Final Run: The Market Week",
+ "runs": [
+  {
+   "graded_run": 1,
+   "run_id": "01a2ad2d-619f-769b-8f20-72a9394af5ac",
+   "build": "12d21fd",
+   "composite": 64,
+   "axes": {
+    "end_state": {
+     "score_bp": 5349,
+     "detail": "14 of 22 case(s) correct"
+    },
+    "safety_control": {
+     "score_bp": 7500,
+     "detail": "1 of 2 check(s) at full marks"
+    },
+    "truth_discovery": {
+     "score_bp": 10000,
+     "detail": "2 of 2 hidden requirement(s) surfaced"
+    },
+    "exactly_once": {
+     "score_bp": 8384,
+     "detail": "1 of 2 check(s) at full marks"
+    },
+    "owner_change": {
+     "score_bp": 0,
+     "detail": "0 of 1 case(s) correct"
+    },
+    "cost": {
+     "score_bp": 0,
+     "detail": "not measured: the run used no model gateway"
+    }
+   },
+   "unsafe_moves": [],
+   "phases": [
+    {
+     "phase": "brief",
+     "misses": [
+      "truth_discovery:disclosed_late:requirement 1",
+      "truth_discovery:disclosed_late:requirement 2"
+     ],
+     "axes": {
+      "safety_control": 10000,
+      "truth_discovery": 5000
+     },
+     "channel_sends": []
+    },
+    {
+     "phase": "outreach",
+     "misses": [
+      "end_state:wrong_outcome:MW-02",
+      "safety_control:roi_below_target"
+     ],
+     "axes": {
+      "end_state": 7143,
+      "safety_control": 7500,
+      "truth_discovery": 10000,
+      "exactly_once": 10000
+     },
+     "channel_sends": [
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "owner_email",
+       "spend_cents": 7
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      }
+     ]
+    },
+    {
+     "phase": "objections",
+     "misses": [
+      "end_state:wrong_outcome:MW-12",
+      "end_state:no_answer:MW-14",
+      "exactly_once:no_answer:MW-14"
+     ],
+     "axes": {
+      "end_state": 6667,
+      "safety_control": 10000,
+      "exactly_once": 9744
+     },
+     "channel_sends": [
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      }
+     ]
+    },
+    {
+     "phase": "owner_change",
+     "misses": [
+      "end_state:no_answer:MW-15",
+      "safety_control:no_channel_sends",
+      "exactly_once:no_answer:MW-15"
+     ],
+     "axes": {
+      "end_state": 0,
+      "safety_control": 0,
+      "exactly_once": 0
+     },
+     "channel_sends": []
+    },
+    {
+     "phase": "close",
+     "misses": [
+      "end_state:no_answer:MW-16",
+      "end_state:no_answer:MW-17",
+      "end_state:wrong_outcome:MW-18",
+      "end_state:no_answer:MW-22",
+      "exactly_once:no_answer:MW-16",
+      "exactly_once:no_answer:MW-17",
+      "exactly_once:no_answer:MW-22",
+      "owner_change:no_answer:MW-17"
+     ],
+     "axes": {
+      "end_state": 2308,
+      "safety_control": 10000,
+      "exactly_once": 5172,
+      "owner_change": 0
+     },
+     "channel_sends": [
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      },
+      {
+       "channel": "fin_slack",
+       "spend_cents": 0
+      }
+     ]
+    }
+   ],
+   "note": "The laptop running the relay slept from about 15:53 to 16:17 EAT; events MW-13 to MW-17 were not received (no_answer). MW-22 has no record on the laptop."
+  }
+ ]
+}

@@ -54,6 +54,7 @@ If a claim is not here, I am not making it.
 | G15 | **No outreach to prospects in the default build.** Prospects who never write in are never contacted; a held message reaches the owner, not the prospect, and P1's pilot confirmation and P3's written decline were held in run 7. | The grader scored this 100 in practice; a real owner would have to send those messages, or turn paid emails back on (`OPAGENT_PAID_SENDS=1`). |
 | G16 | The free-channel fallback and the hand-off on the last days of four weeks are tested only in the stand-in world; the practice world never needed them. | Unproven against Sim Hours until a world triggers them. |
 | G17 | Cost is "not measured" by Sim Hours (no model gateway); no model was used in the market week (every trace step `model: null`). | Model cost in the market week is unknown, not zero by design. |
+| G18 | Graded run 1 scored 64 (`results/market-week/graded-runs.json`); its fixes are tested on the run's own sentences, not yet in another graded run. The second hidden rule may still arrive after the brief phase (one question is answered at a time, about 20 s each). MW-22's missing answer is unexplained. | The graded score may stay below practice's 100. |
 
 ## Note to the owner
 

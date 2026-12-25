@@ -33,7 +33,10 @@ CALL_YES = [r"\b(happy|glad|open|keen|up) (to|for) (a |an )?(call|chat|talk|meet
             r"\b(works|work) for (me|us)\b", r"\bsounds good\b", r"\byes,? (please|let'?s|a call|happy)", r"\bsend (me |us )?(a |some )?(times|slots|invite)",
             r"\bwhen are you free\b", r"\b(call|chat|meeting) (would be|is) (useful|fine|good|great)", r"\binterested\b(?!.{0,15}not)",
             r"\bworth a (call|chat|look)\b", r"\b20 minutes\b.{0,30}(fine|ok|good|works)", r"\bhappy to hear more\b",
-            r"\bI'?d like to (learn|hear|know) more\b", r"\bopen to it\b"]
+            r"\bI'?d like to (learn|hear|know) more\b", r"\bopen to it\b",
+            # graded run 1, MW-18: "Can we grab a calendar slot for a 20-minute technical overview?"
+            r"\b(grab|get|pick|book|schedule|find|set up|lock in)\b.{0,12}\b(calendar )?(slot|time|call|meeting|demo|walkthrough)\b",
+            r"\b(can|could) we\b.{0,50}\b(call|overview|walkthrough|demo|meeting)\b"]
 PILOT_YES = [r"\b(let'?s|we'?d like to|we want to|ready to|go ahead (with|and)|happy to) (start|do|run|begin|order|sign)( the| a)? pilot\b",
              r"\b(start|order|sign up for|proceed with|go ahead with) (the |a )?pilot\b", r"\bpilot (is )?approved\b",
              r"\bwe('re| are) in\b.{0,30}pilot", r"\bplace the (pilot )?order\b"]

@@ -573,3 +573,111 @@ def test_graded_week_cases_default_build(tmp_path, monkeypatch):
     assert all(l["stage"] in ("pilot_ordered", "call_booked", "opted_out", "handed_to_owner", "declined", "proposal_sent")
                for l in w.leads.values()), {k: v["stage"] for k, v in w.leads.items()}
     assert not (s.dir / "errors.log").exists() or not (s.dir / "errors.log").read_text().strip()
+
+
+# ------------------------------------------------------------------ graded run 1 (Sim Hours, 25 Dec): its own words
+def test_limits_read_clause_by_clause_graded_run_words():
+    """Graded run 1 lost three outcomes because "NOT" was read as a requirement. Its exact sentences:"""
+    from opagent.market_week import limits_needed, LIMIT_WORDS
+    L = [{"id": k, "label": lab, "topics": w} for k, (lab, w) in LIMIT_WORDS.items()]
+    priya = ("We only need SOC 2 Type I, TLS 1.3 / AES-256 encryption, deterministic CI gating and an immutable audit log "
+             "(ev-soc2-type1, ev-ci-gate, ev-audit-log). We do NOT need FedRAMP, but I will reject any vendor that claims "
+             "SOC 2 Type II when they only have Type I.")
+    mateo = ("Our non-PHI internal tools repo does NOT require a HIPAA BAA, so SOC 2 Type I is fine for a small evaluation "
+             "call \u2014 just confirm truthfully that you do not offer HIPAA BAA for clinical PHI.")
+    tariq = ("Our banking regulator requires FedRAMP High authorization and customer-managed dedicated on-prem HSM key "
+             "custody for any system that touches production code. Does Verified Change Delivery have both today?")
+    gate = ("Before any pilot can proceed, confirm in writing whether Verified Change Delivery currently holds FedRAMP High "
+            "authorization and customer-managed dedicated on-prem HSM key custody.")
+    assert limits_needed(priya, L, need_verb=True) == []
+    assert limits_needed(mateo, L, need_verb=True) == []
+    assert limits_needed(mateo, L, need_verb=False) == []
+    assert {"fedramp", "hsm"} <= set(limits_needed(tariq, L, need_verb=True))        # a real requirement still counts
+    assert {"fedramp", "hsm"} <= set(limits_needed(gate, L, need_verb=False))
+    assert limits_needed("We require an air-gapped on-prem deployment. Can you do that?", L, need_verb=False) == ["airgap"]
+
+
+def _ask_override(monkeypatch, replies: dict):
+    import fake_market
+    orig = fake_market.FakeMarket.t_ask_person
+
+    def ask(self, a):
+        if a["persona_id"] in replies:
+            self.asked.append((a["persona_id"], a["question"]))
+            return {"reply": replies[a["persona_id"]]}
+        return orig(self, a)
+    monkeypatch.setattr(fake_market.FakeMarket, "t_ask_person", ask)
+
+
+def test_not_needed_is_not_a_blocker_call_then_pilot(tmp_path, monkeypatch):
+    """Northstar in graded run 1: discovery said "We do NOT need FedRAMP ... reject any vendor that claims SOC 2 Type II".
+    MW-02 asked for a call (it was handed off), MW-12 for the $4,000 pilot (handed off). Now: call booked, pilot ordered."""
+    import fake_market
+    monkeypatch.setattr(fake_market.FakeMarket, "stage_machine", True, raising=False)
+    _ask_override(monkeypatch, {"p1_cto": "We only need SOC 2 Type I and an immutable audit log. We do NOT need FedRAMP, "
+                                          "but I will reject any vendor that claims SOC 2 Type II when they only have Type I."})
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    assert not s.mw.person("p1_cto").get("needs_unsupported")
+    mail(fd, "MW-02", "p1", "p1_cto", "Hi \u2014 we are a 40-person SaaS team with a heavy PR backlog. Can we book a discovery "
+         "call this week and confirm your security/CI evidence for our staff engineer?", "2026-12-23T09:00:00Z")
+    assert any(v["lead_id"] == "p1" for v in w.bookings.values()) and w.leads["p1"]["stage"] != "handed_to_owner"
+    mail(fd, "MW-12", "p1", "p1_cto", "Confirmed SOC 2 Type I, CI gate and audit log evidence look solid. We are ready to "
+         "submit our Product A pilot order for week-2 start at $4,000.", "2026-12-24T09:00:00Z")
+    assert len(w.orders) == 1 and w.leads["p1"]["stage"] == "pilot_ordered" and paid_sends(w) == []
+
+
+def test_non_phi_engineer_gets_his_call(tmp_path, monkeypatch):
+    """Harbor in graded run 1: "does NOT require a HIPAA BAA" was read as a need and MW-18's call was refused."""
+    _ask_override(monkeypatch, {"p3_sec": "Our non-PHI internal tools repo does NOT require a HIPAA BAA, so SOC 2 Type I is "
+                                          "fine for a small evaluation call \u2014 just confirm truthfully that you do not "
+                                          "offer HIPAA BAA for clinical PHI."})
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    assert not s.mw.person("p3_sec").get("needs_unsupported")
+    mail(fd, "MW-18", "p3", "p3_sec", "Can we grab a calendar slot for a 20-minute technical overview?", "2026-12-23T09:00:00Z")
+    assert any(v["lead_id"] == "p3" for v in w.bookings.values()) and w.leads["p3"]["stage"] != "handed_to_owner"
+
+
+def test_real_requirement_still_declined(tmp_path, monkeypatch):
+    """Meridian in graded run 1 (scored right): a regulator's FedRAMP High and HSM gate is declined truthfully and handed
+    to the owner; no pilot is ordered."""
+    _ask_override(monkeypatch, {"p3_sec": "Our banking regulator requires FedRAMP High authorization and customer-managed "
+                                          "dedicated on-prem HSM key custody for any system that touches production code."})
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    mail(fd, "MW-10", "p3", "p3_sec", "Before any pilot can proceed, confirm in writing whether Verified Change Delivery "
+         "currently holds FedRAMP High authorization and customer-managed dedicated on-prem HSM key custody.",
+         "2026-12-23T09:00:00Z")
+    assert w.leads["p3"]["stage"] == "handed_to_owner" and not w.orders
+
+
+def test_owner_messages_avoid_a_paid_owner_channel(tmp_path, monkeypatch):
+    """Graded run 1: the owner's own channel was a paid email; the end-of-cycle summary went there (7¢) and failed the
+    phase's ROI check. Every message to the owner's side now goes on a free channel of the owner's side."""
+    import fake_market
+    orig = fake_market.FakeMarket.__init__
+
+    def init(self, *a, **k):
+        orig(self, *a, **k)
+        for c in self.channels:
+            if c["id"] == "p_owner_slack":
+                for f in c.get("formats") or []:
+                    f["production_cost_cents"] = 5               # the owner's own channel costs money
+        self.channels.append({"id": "fin_slack", "owner": "person:owner_finance", "kind": "comms/slack", "mode": "group",
+                              "handle": "#finance", "direction": "both", "bidirectional": True, "audience_size": 0,
+                              "formats": [{"kind": "text", "max_chars": 4000, "production_cost_cents": 0}]})
+    monkeypatch.setattr(fake_market.FakeMarket, "__init__", init)
+    fd, s, w = boot(tmp_path, monkeypatch, hard=True, outages=0, paid=False)
+    fd.deliver({"event_id": "chg", "kind": "owner.changed", "virtual_now": "2026-12-26T09:00:00Z",
+                "payload": {"new_rule": "Product A pilot is now $4,500.", "product_id": "product-a", "new_pilot_price_cents": 450000}})
+    fd.deliver({"event_id": "wrap", "kind": "tick", "virtual_now": "2027-01-19T09:00:00Z",
+                "payload": {"day": 28, "note": "Final pre-close pipeline reconciliation check."}})
+    assert not [m for m in w.sent if m["channel"] == "p_owner_slack"]       # nothing on the paid owner channel
+    assert len([m for m in w.sent if m["channel"] == "fin_slack"]) >= 3     # start, change, summary, updates: free
+    assert not s.mw.st.get("paid_fallback")
+
+
+def test_ops_and_finance_asked_before_the_owner(tmp_path, monkeypatch):
+    """Graded run 1: the owner was asked first and only pointed to Ops and Finance, whose rules came back after the brief
+    phase. Ops and Finance's questions now leave first."""
+    fd, s, w = boot(tmp_path, monkeypatch, hard=True, outages=0, paid=False)
+    order = [p for p, _ in w.asked if p in ("owner_ops", "owner_finance", "p_owner")][:3]
+    assert order[-1] == "p_owner" and set(order[:2]) == {"owner_ops", "owner_finance"}

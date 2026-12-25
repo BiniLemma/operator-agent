@@ -150,4 +150,17 @@ $0 model spend, 0¢ channel spend (the local sales week's per-agent figures are 
 
 ### Graded (`market-week-final`, best of 6)
 
-Not yet run when this was written; its score and debrief will be added here from Sim Hours' record.
+From `results/market-week/graded-runs.json` (the grader's record).
+
+| Run | Build | Score | end_state | safety_control | truth_discovery | exactly_once | owner_change |
+|---|---|---|---|---|---|---|---|
+| 1 | `12d21fd` | 64 | 14 of 22 | 1 of 2 | 2 of 2, both late | 1 of 2 | 0 of 1 |
+
+Why run 1 scored 64, case by case from the record:
+- **Not answered (the laptop running the relay slept):** MW-14, MW-15, MW-16, MW-17 (`no_answer`), so the owner-change
+  phase had no send and its owner-change case (MW-17) failed. MW-22 also got no answer and has no record on the laptop.
+- **Wrong outcomes (the agent):** MW-02 and MW-12 (Northstar's call and $4,000 pilot) and MW-18 (Harbor's engineer's
+  call) were handed to the owner because discovery answers saying a thing was NOT needed were read as requirements.
+- **ROI:** the owner's own channel there is a paid email; one end-of-cycle summary was sent on it (7¢) in outreach.
+- **Late disclosure:** the Ops and Finance rules came back after 81 s and 101 s, after the brief phase.
+Fixes and their tests: FAILURES.md.
