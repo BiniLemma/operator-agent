@@ -416,6 +416,8 @@ def start_session(args: dict) -> dict:
     with LOCK:
         if sid not in SESSIONS:
             SESSIONS[sid] = Session(sid, args)
+        else:
+            SESSIONS[sid] = SESSIONS.pop(sid)           # a repeated start keeps this session the newest
     return {"accepted": True, "session_id": sid}          # the same answer every time for one session
 
 
@@ -424,7 +426,7 @@ def _session(args: dict) -> Session | None:
     if sid and str(sid) in SESSIONS:
         return SESSIONS[str(sid)]
     if SESSIONS:
-        return next(iter(SESSIONS.values()), None) if len(SESSIONS) == 1 else None
+        return list(SESSIONS.values())[-1]            # events carry no run id: they belong to the newest session
     return _reload(str(sid) if sid else None)
 
 
@@ -459,15 +461,13 @@ def deliver(args: dict) -> dict:
     _log_input("deliver", args)
     eid = str(find(args, "event_id", "delivery_id", "message_id", "id", "idempotency_key", default="") or
               h(json.dumps(redact(args), sort_keys=True)))
-    with LOCK:
-        if eid in ANSWERS:
-            return ANSWERS[eid]                     # the same event twice: the first answer, unchanged
     s = _session(args)
     if s is None:
-        ans = {"event_id": eid, "status": "rejected", "summary": "no open session"}
-        with LOCK:
-            ANSWERS[eid] = ans
-        return ans
+        return {"event_id": eid, "status": "rejected", "summary": "no open session"}
+    akey = f"{s.sid}:{eid}"                         # event ids repeat across runs: answers are remembered per session
+    with LOCK:
+        if akey in ANSWERS:
+            return ANSWERS[akey]                    # the same event twice in this session: the first answer, unchanged
     s.ready.wait(DELIVER_WAIT_S)                         # a session just reopened after a restart: wait for its world
     ev = args.get("event") if isinstance(args.get("event"), dict) else args
     etype = str(args.get("kind") or find(ev, "type", "kind", "event_type", default="") or "")
@@ -494,7 +494,7 @@ def deliver(args: dict) -> dict:
                "summary": (f"{etype} recorded" + ("" if new else " (already received)") + "; " +
                            ("worked" if finished else "being worked; recorded before this answer"))[:2000]}
         with LOCK:
-            ANSWERS[eid] = ans
+            ANSWERS[akey] = ans
         return ans
     payload = {"type": etype, "raw": redact(data)}
     if kind == "reply":
@@ -520,7 +520,7 @@ def deliver(args: dict) -> dict:
     ans = {"event_id": eid, "status": "handled" if finished else "deferred",
            "summary": (f"recorded as {kind}; " + ("worked" if finished else "being worked; recorded before this answer"))[:2000]}
     with LOCK:
-        ANSWERS[eid] = ans
+        ANSWERS[akey] = ans
     return ans
 
 

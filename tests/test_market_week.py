@@ -286,3 +286,21 @@ def test_channel_that_requires_evidence(tmp_path, monkeypatch):
     mail(fd, "p1", "p1", "p1_cto", "Ready to book a call.", "2026-12-23T09:00:00Z")
     last = to(w, "p1_cto")[-1]
     assert "booked" in last["payload"]["body"] and last["evidence_refs"]
+
+
+def test_event_ids_repeat_across_runs(tmp_path, monkeypatch):
+    """Sim Hours reuses event ids (p1-mail) in every run: a new run must work the event, not answer from an old run."""
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0)
+    mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    assert len(w.orders) == 1
+    w2 = FakeMarket(outages=0) if False else __import__("fake_market").FakeMarket(calendar_outages=0)
+    fd.TEST_WORLDS["test://market2"] = w2
+    fd.start_session({"run_id": "run-2", "brief": "x", "virtual_now": "2026-12-22T09:00:00Z",
+                      "world": {"mcp_url": "test://market2", "operator_token": "y"}})
+    s2 = fd.SESSIONS["run-2"]
+    for _ in range(600):
+        if s2.store.kv_get("mw:start_done"):
+            break
+        time.sleep(0.05)
+    r = mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    assert r["status"] == "handled" and len(w2.orders) == 1        # worked in the new run

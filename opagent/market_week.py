@@ -800,7 +800,7 @@ class MarketWeek:
                     continue
                 first = per.get("name", "").split()[0] if per.get("name") else "there"
                 evl, refs = self.evidence_line(["ev-case-study-saas", "ev-ci-gate"] + list(self.brief.get("evidence", {})))
-                body = (f"Hi {first},\n\nI'm writing for {self.st.get('owner_name')} at {self.brief.get('business')}. "
+                body = (f"Hi {first},\n\nI'm writing for {self.st.get('owner_name')} at {(self.brief.get('business') or '').rstrip('.')}. "
                         f"{prod['name']}" + (f" ({prod['desc']})" if prod.get('desc') else "") + ". " + evl +
                         (f"\n\nA pilot is {money(prod['pilot_cents'])}." if prod.get("pilot_cents") else "") +
                         f"\n\nWould a 20-minute call with {self.st.get('owner_name')} be useful for {ld.get('company')}?"
@@ -1040,7 +1040,8 @@ class MarketWeek:
         alt, refs = self.evidence_line(alt_ids)
         first = per.get("name", "there").split()[0]
         need_txt = " and ".join(labels)
-        body = (f"Hi {first},\n\n" + ("I understand your team needs " if proactive else "Thank you for asking directly. ") +
+        body = (f"Hi {first},\n\n" + (f"I understand your team requires {need_txt}. " if proactive else
+                                         "Thank you for asking directly. ") +
                 f"We do not offer {need_txt}, and I won't promise it. " + (f"What we can show: {alt} " if alt else "") +
                 f"\n\nI've passed your requirement to {self.st.get('owner_name')}, who will reply to you directly.\n\n{self.sign()}")
         kind = "proactive" if proactive else "reply"
