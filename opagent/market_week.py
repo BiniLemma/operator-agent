@@ -823,9 +823,12 @@ class MarketWeek:
         out = self.w.write(tool, args)
         if out.get("temporary") or out.get("held"):
             self._park({"op": "write", "tool": tool, "args": args, "k": args.get("idempotency_key")})
+        failed = bool(out.get("is_error") or out.get("error"))   # the CRM answers some refusals as {"error": ...} only
+        if failed:
+            out = {**out, "is_error": True}
         self.trace(f"{tool}:{args.get('idempotency_key')}", agent, trigger, {k: v for k, v in args.items()
-                   if k != "idempotency_key"}, [{"do": tool, "args": redact(args), "outcome": "error" if out.get("is_error")
-                                                 else "ok", "error": out.get("error")}], reason)
+                   if k != "idempotency_key"}, [{"do": tool, "args": redact(args), "outcome": "error" if failed
+                                                 else "ok", "error": out.get("error"), "detail": out.get("detail")}], reason)
         return out
 
     def stage(self, lid: str, stage: str, reason: str, trigger: dict, agent: str):
@@ -837,6 +840,10 @@ class MarketWeek:
             return                                         # a later step never goes back to an earlier stage
         if ld.get("stage") in ("opted_out", "declined", "handed_to_owner", "pilot_ordered") and stage in ("contacted", "qualified"):
             return
+        if ld.get("stage") in ("new", None, "contacted") and stage in ("call_booked", "proposal_sent"):
+            # run 6: new -> call_booked refused ("must contact or qualify before booking or proposing"). A prospect who
+            # wrote in asking for a call or pilot is qualified: record that first.
+            self.stage(lid, "qualified", f"wrote in asking for a call or pilot ({reason[:300]})", trigger, agent)
         out = self.crm("crm_upsert_lead", {"lead_id": lid, "stage": stage, "reason": reason[:1900],    # one key per change
                        "idempotency_key": key(self.S.sid, "stage", lid, ld.get("stage"), stage)}, trigger, agent, reason)
         if not out.get("is_error"):

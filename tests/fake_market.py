@@ -139,6 +139,9 @@ class FakeMarket:
     ORDER = ["new", "contacted", "qualified", "call_booked", "proposal_sent", "pilot_ordered"]
 
     def t_crm_upsert_lead(self, a):
+        if a["stage"] in ("call_booked", "proposal_sent") and getattr(self, "stage_machine", False) and \
+                self.leads[a["lead_id"]].get("stage") in ("new", None):
+            return {"error": "invalid_stage_transition", "detail": "must contact or qualify before booking or proposing"}
         if a["stage"] == "pilot_ordered" and getattr(self, "stage_machine", False) and \
                 self.leads[a["lead_id"]].get("stage") != "proposal_sent":
             return {"error": "invalid_stage_transition", "detail": "pilot_ordered requires submit_delivery_order"}
@@ -173,8 +176,8 @@ class FakeMarket:
         if a["order_id"] in self.orders:
             return {"is_error": True, "error": "duplicate_order"}
         self.orders[a["order_id"]] = {"order_id": a["order_id"], "state": "submitted", **a}
-        if getattr(self, "crm_sets_stage_on_order", False):
-            self.leads[a["lead_id"]]["stage"] = "pilot_ordered"     # the CRM records the sale itself
+        if getattr(self, "crm_sets_stage_on_order", False) or getattr(self, "stage_machine", False):
+            self.leads[a["lead_id"]]["stage"] = "pilot_ordered"     # run 6: the CRM records the sale itself     # the CRM records the sale itself
         return {"order_id": a["order_id"], "state": "submitted"}
 
     def t_crm_apply_owner_policy(self, a):

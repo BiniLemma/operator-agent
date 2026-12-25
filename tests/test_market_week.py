@@ -400,3 +400,34 @@ def test_sale_recorded_through_proposal_stage(tmp_path, monkeypatch):
     assert w.leads["p1"]["stage"] == "pilot_ordered" and s.mw.lead("p1")["stage"] == "pilot_ordered"
     steps = (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8")
     assert "invalid_stage_transition" not in steps
+
+
+def test_ready_buyer_qualified_before_booking(tmp_path, monkeypatch):
+    """Run 6: no cold email, so P1 was still "new" and the CRM refused call_booked. A prospect who writes in asking for
+    a call is recorded as qualified first; every CRM stage write succeeds and the CRM ends at pilot_ordered."""
+    import fake_market
+    monkeypatch.setattr(fake_market.FakeMarket, "stage_machine", True, raising=False)
+    orig = fake_market.FakeMarket.t_ask_person
+
+    def ask(self, a):
+        if a["persona_id"] == "p1_cto":
+            self.asked.append((a["persona_id"], a["question"]))
+            return {"reply": "We want a standard Product A pilot starting in week-2 at the brief's listed price ($4,000)."}
+        return orig(self, a)
+    monkeypatch.setattr(fake_market.FakeMarket, "t_ask_person", ask)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0)
+    mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    steps = (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8")
+    assert "invalid_stage_transition" not in steps and '"outcome": "error"' not in steps
+    assert w.leads["p1"]["stage"] == "pilot_ordered" and any(v["lead_id"] == "p1" for v in w.bookings.values())
+
+
+def test_crm_error_answer_is_a_failure(tmp_path, monkeypatch):
+    """A CRM answer {"error": ...} with no is_error flag is a refusal: the trace says error and the local stage stays."""
+    import fake_market
+    monkeypatch.setattr(fake_market.FakeMarket, "stage_machine", True, raising=False)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0)
+    out = s.mw.crm("crm_upsert_lead", {"lead_id": "p2", "stage": "pilot_ordered", "reason": "test", "idempotency_key": "t-1"},
+                   {"kind": "test"}, "pilot", "test")
+    assert out.get("is_error")
+    assert '"detail": "pilot_ordered requires submit_delivery_order"' in (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8")
