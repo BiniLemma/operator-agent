@@ -77,7 +77,9 @@ class FakeMarket:
         return {"messages": list(self.inbox), "count": len(self.inbox)}
 
     def t_world_channel_metrics(self, a):
-        return {"posts": len(self.sent)}
+        spend = 7 * sum(1 for m in self.sent if m["channel"].endswith("_email"))
+        rev = sum(o.get("amount_cents", 0) or 0 for o in self.orders.values())
+        return {"posts": len(self.sent), "spend_cents": spend, "attributed_revenue_cents": rev, "conversions": len(self.orders)}
 
     def t_calendar_list_bookings(self, a):
         return {"bookings": self.bookings}
@@ -125,7 +127,8 @@ class FakeMarket:
             return {"is_error": True, "error": "evidence_required", "message": "this channel requires evidence_refs"}
         self.sent.append({"to": to, "channel": a["channel_id"], "payload": a.get("payload"), "evidence_refs": a.get("evidence_refs"),
                           "key": a["idempotency_key"], "campaign_id": a.get("campaign_id")})
-        return {"message_id": f"m{len(self.sent)}"}
+        paid = a["channel_id"].endswith("_email")
+        return {"message_id": f"m{len(self.sent)}", "spend_cents": 7 if paid else 0, "projected_revenue_cents": 0}
 
     def t_calendar_book_call(self, a):
         if a["slot"] in self.bookings:

@@ -380,3 +380,11 @@ def test_no_cold_pitch_to_ready_buyer(tmp_path, monkeypatch):
     mine = to(w, "p1_cto")
     assert len(mine) == 1 and "pilot" in mine[0]["payload"]["body"].lower() and "call" in mine[0]["payload"]["body"].lower()
     assert len(w.orders) == 1 and any(v["lead_id"] == "p1" for v in w.bookings.values())
+
+
+def test_metrics_logged_after_paid_send(tmp_path, monkeypatch):
+    """Each paid send is followed by a look at the channel's spend and return, written to the trace."""
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0)
+    steps = [json.loads(x) for x in (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+    m = [x for x in steps if str(x.get("step", x.get("id", ""))).startswith("metrics:") or "metrics:" in json.dumps(x)[:300]]
+    assert m and "spend_cents" in json.dumps(m[-1])

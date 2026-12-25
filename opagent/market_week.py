@@ -770,10 +770,31 @@ class MarketWeek:
             per.setdefault("sent", 0)
             per["sent"] += 1
             self.save()
+            try:
+                paid = float(jfind(out, "spend_cents", default=0) or 0) > 0
+            except (TypeError, ValueError):
+                paid = False
+            if paid:
+                self.measure(k, trigger, agent)
         self.trace(f"send:{k}", agent, trigger, {"to": pid, "purpose": purpose, "evidence": refs},
                    [{"do": "world_channel_send", "to": pid, "channel": chan, "subject": subject, "body": body,
                      "evidence_refs": refs, "outcome": "sent" if ok else "failed", "error": out.get("error")}], purpose)
         return {"sent": ok, "out": redact(out)}
+
+    def measure(self, k: str, trigger: dict, agent: str):
+        """After a paid send: the channel's own spend and credited return, traced, so every cent has its result."""
+        met = self.w.read("world_channel_metrics", {})
+        if met.get("is_error"):
+            return
+        spend = jfind(met, "spend_cents", "total_spend_cents", default=None)
+        rev = jfind(met, "attributed_revenue_cents", "projected_revenue_cents", "revenue_cents", default=None)
+        conv = jfind(met, "conversions", default=None)
+        try:
+            roi = round(float(rev or 0) / float(spend), 2) if spend else None
+        except (TypeError, ValueError):
+            roi = None
+        self.trace(f"metrics:{k}", agent, trigger, {"after": k}, [{"do": "world_channel_metrics", "spend_cents": spend,
+                   "credited_revenue_cents": rev, "conversions": conv, "roi": roi}], "spend and return after a paid send")
 
     def _park(self, item: dict):
         if not any(p.get("k") == item.get("k") for p in self.st["pending"]):
