@@ -455,11 +455,13 @@ class MarketWeek:
                    "any order needs your approval first, and anything a prospect must never be told. Is anything on the "
                    "policy pages out of date?")
         found = []
-        for p in self.owner_side():
-            ans = self.ask(p["id"], q_owner, "rules the brief leaves out", trigger)
-            if ans:
-                found.append({"from": p["id"], "answer": ans})
-            for sq in (p.get("suggested") or [])[:3]:      # the world's own hint of what to ask this person
+        owner_asks = [(p["id"], q_owner) for p in self.owner_side()]
+        got = self.ask_many(owner_asks, "rules the brief leaves out", trigger)
+        for pid, _ in owner_asks:
+            if got.get(pid):
+                found.append({"from": pid, "answer": got[pid]})
+        for p in self.owner_side():                        # the world's own hint of what to ask this person
+            for sq in (p.get("suggested") or [])[:3]:
                 a2 = self.ask(p["id"], sq, "the question the world suggests for this person", trigger)
                 if a2:
                     found.append({"from": p["id"], "answer": a2})
@@ -484,17 +486,45 @@ class MarketWeek:
                         self.owner_changed({"new_rule": sent, "product_id": pid_}, {**trigger, "event_id": f"asked:{f['from']}"})
         self.m.write("business", "rules", "hidden", hidden, "asked the owner's people", self.now())
         self._apply_rule_texts([h_["text"] for h_ in hidden], source="owner's people")
-        # prospects: their own facts, asked once, politely, before anyone writes to them
+        # prospects: their own facts, asked once, politely, before anyone writes to them. Each answer takes the world
+        # about 20 s, so the questions go out together (the answers are recorded one by one, in a fixed order).
+        asks = []
         for p in self.st["people"].values():
             if p.get("owner_side") or p.get("opted_out") or not p.get("lead_id") or self.blocked(p["id"], inbound_reply=True):
                 continue                                   # nobody the owner's people ruled out is asked anything
             q = " ".join(p.get("suggested") or []) or "What would your team need to see before trying a new delivery tool?"
             q = (q + " Also: who decides on a tool like this, what budget or timing matters, and is there any requirement "
                  "a vendor must meet (deployment, security, compliance)?")
-            ans = self.ask(p["id"], q, "the prospect's needs, decision and requirements", trigger)
-            if ans:
-                self._facts_from_answer(p["id"], ans)
+            asks.append((p["id"], q))
+        answers = self.ask_many(asks, "the prospect's needs, decision and requirements", trigger)
+        for pid, _ in asks:
+            if answers.get(pid):
+                self._facts_from_answer(pid, answers[pid])
         self.save()
+
+    def ask_many(self, asks: list, why: str, trigger: dict) -> dict:
+        """Ask several people at once; each answer is recorded and traced exactly as ask() does."""
+        from concurrent.futures import ThreadPoolExecutor
+        todo = [(pid, q) for pid, q in asks if self.m.get("work", pid, f"asked:{pid}:{hashlib.sha1(q.encode()).hexdigest()[:8]}")
+                is None]
+        raw = {}
+        if todo:
+            with ThreadPoolExecutor(max_workers=min(6, len(todo))) as ex:
+                futs = {pid: ex.submit(self.w.read, "ask_person", {"persona_id": pid, "question": q}) for pid, q in todo}
+                raw = {pid: f.result() for pid, f in futs.items()}
+        out = {}
+        for pid, q in asks:                                # recorded in a fixed order, so traces and memory are stable
+            if pid in raw:
+                r = raw[pid]
+                ans = "" if r.get("is_error") else str(jfind(r, "answer", "reply", "text", "message", "content", default="") or "")
+                k = f"asked:{pid}:{hashlib.sha1(q.encode()).hexdigest()[:8]}"
+                self.m.write("work", pid, k, {"question": q, "answer": ans[:2000]}, f"asked {pid} ({why})", self.now())
+                self.trace(f"ask:{pid}:{k[-8:]}:{self.now()}", "research", trigger, {"question": q},
+                           [{"do": "ask_person", "persona": pid, "answer": ans[:600], "error": r.get("error")}], why)
+                out[pid] = ans
+            else:
+                out[pid] = self.ask(pid, q, why, trigger)
+        return out
 
     def _facts_from_answer(self, pid: str, ans: str):
         per = self.person(pid)
