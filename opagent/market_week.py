@@ -1061,32 +1061,37 @@ class MarketWeek:
             self.stage(lid, "qualified", f"{per.get('name')} replied and is engaged", trigger, "conversation")
 
     def record_sale(self, lid: str, reason: str, trigger: dict) -> str:
-        """The sale in the CRM: read the lead back after the order. If the CRM recorded pilot_ordered itself, that stands
-        (a second write is refused: "pilot_ordered requires submit_delivery_order"). If not, write it; if refused, once
-        through proposal_sent. Every answer is traced, so the record shows how the CRM took it."""
+        """The sale in the CRM, in the CRM's own stage order. Run 5: call_booked -> pilot_ordered was refused
+        ("pilot_ordered requires submit_delivery_order") although the order was live; the quote step, proposal_sent, had
+        been skipped. So: read the lead back; if the CRM already shows pilot_ordered, that stands; otherwise
+        proposal_sent first (unless already there), then pilot_ordered; read back again. Every answer is traced."""
         ld = self.lead(lid)
         seen = []
-        rec = jfind(self.w.read("crm_get_lead", {"lead_id": lid}), "lead", default={}) or {}
-        seen.append({"read": rec.get("stage")})
-        if rec.get("stage") == "pilot_ordered":
-            ld["stage"], ld["stage_reason"] = "pilot_ordered", reason
-        else:
-            out = self.w.write("crm_upsert_lead", {"lead_id": lid, "stage": "pilot_ordered", "reason": reason[:1900],
-                                                   "idempotency_key": key(self.S.sid, "sale", lid)})
-            seen.append({"write": "pilot_ordered", "answer": redact(out)})
-            if out.get("error") or out.get("is_error"):
-                o2 = self.w.write("crm_upsert_lead", {"lead_id": lid, "stage": "proposal_sent", "reason": f"pilot quoted: {reason}"[:1900],
-                                                      "idempotency_key": key(self.S.sid, "sale-proposal", lid)})
-                o3 = self.w.write("crm_upsert_lead", {"lead_id": lid, "stage": "pilot_ordered", "reason": reason[:1900],
-                                                      "idempotency_key": key(self.S.sid, "sale-2", lid)})
-                seen += [{"write": "proposal_sent", "answer": redact(o2)}, {"write": "pilot_ordered", "answer": redact(o3)}]
-                out = o3
+
+        def crm_stage():
             rec = jfind(self.w.read("crm_get_lead", {"lead_id": lid}), "lead", default={}) or {}
             seen.append({"read": rec.get("stage")})
-            ld["stage"] = rec.get("stage") or ("pilot_ordered" if not (out.get("error") or out.get("is_error")) else ld.get("stage"))
-            ld["stage_reason"] = reason
+            return rec.get("stage")
+
+        def put(stage, why, tag):
+            out = self.w.write("crm_upsert_lead", {"lead_id": lid, "stage": stage, "reason": why[:1900],
+                                                   "idempotency_key": key(self.S.sid, tag, lid)})
+            seen.append({"write": stage, "answer": redact(out)})
+            return not (out.get("error") or out.get("is_error"))
+
+        now = crm_stage()
+        if now != "pilot_ordered":
+            if now != "proposal_sent":
+                put("proposal_sent", f"pilot quoted and accepted: {reason}", "sale-proposal")
+            put("pilot_ordered", reason, "sale")
+            now = crm_stage() or now
+        ld["stage"], ld["stage_reason"] = (now or ld.get("stage")), reason
         self.save()
         self.m.write("prospect", lid, "stage", {"stage": ld["stage"], "reason": reason}, "pilot", self.now())
+        if ld["stage"] != "pilot_ordered":
+            self.tell_owner(f"The pilot order for {ld.get('company') or lid} is live, but the CRM did not take the "
+                            f"pilot_ordered stage (it shows {ld['stage']}). Please check the lead.",
+                            key(self.S.sid, "sale-unrecorded", lid), trigger, "pilot")
         self.trace(f"record_sale:{lid}", "pilot", trigger, {"lead": lid}, [{"do": "record_sale", "crm": seen,
                    "final_stage": ld["stage"]}], "the sale is in the CRM, as the CRM records it")
         return ld["stage"]

@@ -136,7 +136,12 @@ class FakeMarket:
         self.bookings[a["slot"]] = {"lead_id": a["lead_id"], "attendees": a["attendees"]}
         return {"booked": True, "slot": a["slot"]}
 
+    ORDER = ["new", "contacted", "qualified", "call_booked", "proposal_sent", "pilot_ordered"]
+
     def t_crm_upsert_lead(self, a):
+        if a["stage"] == "pilot_ordered" and getattr(self, "stage_machine", False) and \
+                self.leads[a["lead_id"]].get("stage") != "proposal_sent":
+            return {"error": "invalid_stage_transition", "detail": "pilot_ordered requires submit_delivery_order"}
         if a["stage"] == "pilot_ordered" and getattr(self, "strict_crm", False) and \
                 not any(o["lead_id"] == a["lead_id"] for o in self.orders.values()):
             return {"error": "invalid_stage_transition", "detail": "pilot_ordered requires submit_delivery_order"}

@@ -17,3 +17,8 @@ Approved by Binyam Lemma, 25 Dec 2026.
   (3) after each paid send, read world_channel_metrics and log spend, conversions, credited revenue, ROI.
 - **Unchanged:** end-state handling, opt-outs, P3's decline and hand-off, owner changes, discovery timing, wrap-up summary.
 - **Left to the builder:** the exact retry path if the CRM refuses pilot_ordered (log first, try once via proposal_sent).
+- **Update after reading run 5's records (25 Dec):** the order was live, yet `call_booked -> pilot_ordered` was refused;
+  the quote step `proposal_sent` had been skipped. The sale is now written in the CRM's stage order
+  (proposal_sent, then pilot_ordered), read back, and the owner is told if the CRM still does not show it.
+  Still unknown: whether the grader's ROI also needs per-message projected revenue, which was 0 on every email
+  in run 5. The metrics read after each paid send will show it in run 6.

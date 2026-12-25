@@ -388,3 +388,15 @@ def test_metrics_logged_after_paid_send(tmp_path, monkeypatch):
     steps = [json.loads(x) for x in (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     m = [x for x in steps if str(x.get("step", x.get("id", ""))).startswith("metrics:") or "metrics:" in json.dumps(x)[:300]]
     assert m and "spend_cents" in json.dumps(m[-1])
+
+
+def test_sale_recorded_through_proposal_stage(tmp_path, monkeypatch):
+    """Run 5's CRM: pilot_ordered only from proposal_sent. The agent goes call_booked -> proposal_sent -> pilot_ordered,
+    with no refused write on the way."""
+    import fake_market
+    monkeypatch.setattr(fake_market.FakeMarket, "stage_machine", True, raising=False)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0)
+    mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    assert w.leads["p1"]["stage"] == "pilot_ordered" and s.mw.lead("p1")["stage"] == "pilot_ordered"
+    steps = (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8")
+    assert "invalid_stage_transition" not in steps
