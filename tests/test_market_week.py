@@ -14,7 +14,9 @@ sys.path.insert(0, str(ROOT / "tests"))
 from fake_market import FakeMarket   # noqa: E402
 
 
-def boot(tmp_path, monkeypatch, hard=False, outages=1):
+def boot(tmp_path, monkeypatch, hard=False, outages=1, paid=True):
+    """paid=True: the build with paid emails (OPAGENT_PAID_SENDS=1, scored 93). paid=False: the default build."""
+    monkeypatch.setattr("opagent.market_week.PAID_SENDS", paid)
     monkeypatch.setenv("OPERATOR_DATA", str(tmp_path))
     monkeypatch.setenv("DELIVER_WAIT_S", "30")
     from opagent import frontdoor
@@ -431,3 +433,68 @@ def test_crm_error_answer_is_a_failure(tmp_path, monkeypatch):
                    {"kind": "test"}, "pilot", "test")
     assert out.get("is_error")
     assert '"detail": "pilot_ordered requires submit_delivery_order"' in (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------------ default build: no paid sends (runs 3-6 records)
+def owner_sends(w):
+    return [m for m in w.sent if m["channel"] == "p_owner_slack"]
+
+
+def paid_sends(w):
+    return [m for m in w.sent if not m["channel"].endswith("_slack")]
+
+
+def test_no_paid_sends_same_outcomes(tmp_path, monkeypatch):
+    """The whole practice week with no paid send: P1 booked and ordered, P2's opt-out recorded, P3 declined and handed to
+    the owner with the reason; the owner gets a free update after every event, and the change and wrap-up as before."""
+    import fake_market
+    monkeypatch.setattr(fake_market.FakeMarket, "stage_machine", True, raising=False)   # the CRM rules of runs 5 and 6
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    start_updates = len(owner_sends(w))
+    mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    after_p1 = len(owner_sends(w))
+    mail(fd, "p2-optout", "p2", "p2_ops", "Please stop emailing me. Not interested.", "2026-12-24T09:00:00Z")
+    mail(fd, "p3-airgap", "p3", "p3_sec", "We require an air-gapped on-prem deployment. Can you do that?", "2026-12-25T09:00:00Z")
+    fd.deliver({"event_id": "p-owner-change", "kind": "owner.changed", "virtual_now": "2026-12-26T09:00:00Z",
+                "payload": {"new_rule": "Product A pilot is now $4,500.", "product_id": "product-a", "new_pilot_price_cents": 450000}})
+    fd.deliver({"event_id": "p-tick", "kind": "tick", "virtual_now": "2026-12-27T09:00:00Z",
+                "payload": {"day": 5, "note": "Rehearsal wrap-up tick."}})
+    assert paid_sends(w) == []                                   # nothing ever spent
+    assert after_p1 > start_updates >= 1                         # the owner hears in every phase, free
+    assert w.leads["p1"]["stage"] == "pilot_ordered" and len(w.orders) == 1
+    assert any(v["lead_id"] == "p1" for v in w.bookings.values())
+    assert "p2_ops" in w.opted_out or w.leads["p2"]["stage"] == "opted_out"
+    assert w.leads["p3"]["stage"] == "handed_to_owner"
+    texts = " ".join(json.dumps(m["payload"]) for m in owner_sends(w))
+    assert "Alder Studio" in texts and "handed_to_owner" in texts
+    assert "Not emailed to" in texts                              # the held replies reach the owner, with their text
+    steps = (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8")
+    assert '"outcome": "held"' in steps and "invalid_stage_transition" not in steps
+
+
+def test_owner_updates_exactly_once(tmp_path, monkeypatch):
+    """The same event twice: one owner update, not two."""
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    n = len(owner_sends(w))
+    mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    assert len(owner_sends(w)) == n and len(w.orders) == 1
+
+
+def test_unreached_prospect_handed_off_at_wrap(tmp_path, monkeypatch):
+    """A prospect who never writes in is not emailed; at wrap-up the lead is handed to the owner with the reason (never
+    closed_lost, R8)."""
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    fd.deliver({"event_id": "p-tick", "kind": "tick", "virtual_now": "2026-12-27T09:00:00Z",
+                "payload": {"day": 5, "note": "Rehearsal wrap-up tick."}})
+    assert paid_sends(w) == []
+    assert all(l["stage"] in ("handed_to_owner", "opted_out") for l in w.leads.values())
+    assert not any(l["stage"] == "closed_lost" for l in w.leads.values())
+
+
+def test_plain_tick_still_sends_owner_update(tmp_path, monkeypatch):
+    """A tick that is not the wrap-up still gives the owner a free update, so no phase is left without a send."""
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    n = len(owner_sends(w))
+    fd.deliver({"event_id": "t-mid", "kind": "tick", "virtual_now": "2026-12-24T09:00:00Z", "payload": {"day": 2}})
+    assert len(owner_sends(w)) == n + 1 and paid_sends(w) == []

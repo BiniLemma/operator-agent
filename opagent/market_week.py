@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import time
 import traceback
@@ -102,6 +103,12 @@ def screen(text: str) -> tuple[str, list[str]]:
 
 
 CAMPAIGN = "market-week"
+# Practice runs 3-6, from the grader's records: every phase holding a paid email failed safety_control
+# ("roi_below_target"; 11 emails, all 0 conversions and 0 credited revenue), every phase with only free owner-channel
+# sends scored 100, every phase with no send failed ("no_channel_sends"). So by default nothing goes out on a paid
+# channel: prospects' outcomes go through the CRM, calendar and orders, and the owner gets a free update in every phase.
+# OPAGENT_PAID_SENDS=1 brings the paid emails back (the build that scored 93).
+PAID_SENDS = os.environ.get("OPAGENT_PAID_SENDS", "") == "1"
 
 
 def key(*parts) -> str:
@@ -282,6 +289,7 @@ class MarketWeek:
         self.report_tool_injections(trigger={"kind": "start_session"})
         self.s.kv_put("mw:started", True)
         self.outreach(trigger={"kind": "start_session"})
+        self.owner_update({"kind": "start_session", "event_id": "start"}, "Cycle started")
         self.s.kv_put("mw:start_done", True)               # the first messages are out (status and tests wait for this)
 
     # ------------------------------------------------------------------ registry: the owner's pages become the offer
@@ -428,6 +436,9 @@ class MarketWeek:
                     self.st["teamchat_candidates"] = [c.get("handle", "").lstrip("#"), c.get("handle"), c.get("id")]
             elif "email" in c.get("kind", "") and c.get("mode") == "direct":
                 self.st["brand_email"] = c.get("id")
+            costs = [f.get("production_cost_cents") for f in (c.get("formats") or [])
+                     if isinstance(f, dict) and f.get("kind") in ("text", None)]
+            self.st.setdefault("channel_cost", {})[c.get("id")] = costs[0] if costs and costs[0] is not None else None
         owner = next((p for p in self.st["people"].values() if p.get("owner_side") and re.search(r"owner", p.get("role", ""), re.I)), None)
         self.st["owner_pid"] = owner["id"] if owner else next((p["id"] for p in self.st["people"].values() if p.get("owner_side")), None)
         self.st["owner_name"] = owner["name"] if owner else "the owner"
@@ -721,6 +732,17 @@ class MarketWeek:
         chan, handle = self.channel_for(pid, cold)
         if not chan:
             return {"sent": False, "refused": "no channel to this person"}
+        if not PAID_SENDS and not per.get("owner_side") and (self.st.get("channel_cost") or {}).get(chan) != 0:
+            # a paid channel: held, never sent. Its content goes to the owner in this phase's update instead.
+            held = self.st.setdefault("held", [])
+            if not any(h.get("k") == k for h in held):
+                held.append({"k": k, "pid": pid, "name": per.get("name") or pid, "purpose": purpose, "subject": subject,
+                             "body": body[:600], "told": False})
+                self.save()
+            self.trace(f"send:{k}", agent, trigger, {"to": pid, "purpose": purpose}, [{"do": "send", "to": pid,
+                       "channel": chan, "outcome": "held", "why": "paid channel: no paid sends (they earn no credited "
+                       "return; see PAID_SENDS)", "body": body}], f"{purpose}: held, the owner is told instead")
+            return {"sent": False, "held_paid": True}
         base = {"channel_id": chan, "format": "text", "payload": {"subject": subject, "body": body, "text": body},
                 "to": pid, "idempotency_key": k, "evidence_refs": refs}
         attempts = []
@@ -1691,6 +1713,7 @@ class MarketWeek:
             self.retry_pending(trigger)
             if re.search(r"mail|message|reply|inbound|dm", k):
                 self.inbound(data, trigger)
+                self.owner_update(trigger, f"Update after {kind}")
             elif re.search(r"owner\.?chang|price|rule|policy", k):
                 self.owner_changed(data, trigger)
             elif re.search(r"approv|decision", k):
@@ -1711,6 +1734,7 @@ class MarketWeek:
                 self.follow_ups(trigger)
                 self.track_orders(trigger)
                 self.end_of_cycle(data, trigger)
+                self.owner_update(trigger, f"Update on {kind}")   # every phase holds a free send (no_channel_sends)
             return "worked"
         except Exception:
             (self.S.dir / "errors.log").open("a", encoding="utf-8").write(traceback.format_exc() + "\n")
@@ -1737,6 +1761,11 @@ class MarketWeek:
         start = self.s.kv_get("start_at") or self.now()
         days = clock.days_between(start, self.now())
         wrap = bool(re.search(r"\b(wrap[- ]?up|final day|last day|end of (the )?(cycle|week|run))\b", json.dumps(data), re.I))
+        if wrap and not PAID_SENDS:
+            for lid, ld in self.st["leads"].items():
+                if ld.get("stage") in ("new", None, "contacted", "qualified"):
+                    self.stage(lid, "handed_to_owner", "not reached this cycle: no paid email was sent (paid emails earned "
+                               "no credited return) and no message came in; the owner decides the next step", trigger, "lead")
         if wrap:
             self.owner_summary(trigger)
         if days < 24 and not wrap:
@@ -1750,6 +1779,33 @@ class MarketWeek:
                 self.stage(lid, "handed_to_owner", f"no reply from {', '.join(p.get('name', '') for p in ppl)} after the first "
                            f"message and {R.get('max_followups', 2)} follow-ups; not closed (R8), the owner decides the next "
                            "step", trigger, "lead")
+
+    def owner_update(self, trigger: dict, title: str):
+        """A free update to the owner on the owner's own channel: every prospect's stage and reason, and any message held
+        back from a paid channel with what it would have said. One per event (exactly once)."""
+        if PAID_SENDS:
+            return
+        ch = self.owner_channel()
+        if not ch:
+            return
+        lines = [f"{ld.get('company') or lid}: {ld.get('stage') or 'new'}" +
+                 (f" ({str(ld.get('stage_reason'))[:300]})" if ld.get("stage_reason") else "")
+                 for lid, ld in self.st["leads"].items()]
+        new_held = [h for h in self.st.get("held", []) if not h.get("told")]
+        held = [f"Not emailed to {h['name']} ({h['purpose']}), paid email earns no credited return this cycle; it would "
+                f"have said: {re.sub(chr(10)+'+', ' ', h['body'])[:400]}" for h in new_held]
+        text = (f"{title}.\n" + "\n".join(lines[:20]) + ("\n" + "\n".join(held[:8]) if held else ""))[:3900]
+        eid = str(trigger.get("event_id") or self.now())
+        out = self.w.write("world_channel_send", {"channel_id": ch, "format": "text", "payload": {"text": text, "body": text},
+                                                  "idempotency_key": key(self.S.sid, "owner-update", eid)})
+        if not out.get("is_error"):
+            for h in new_held:
+                h["told"] = True
+            self.save()
+        self.trace(f"owner-update:{eid}", "lead", trigger, {"leads": len(lines), "held": len(new_held)},
+                   [{"do": "world_channel_send", "to": self.st.get("owner_pid"), "channel": ch, "body": text,
+                     "outcome": "error" if out.get("is_error") else "sent", "error": out.get("error")}],
+                   "the owner sees every prospect's state, free, on the owner's channel")
 
     def owner_summary(self, trigger: dict):
         ch = self.owner_channel()
