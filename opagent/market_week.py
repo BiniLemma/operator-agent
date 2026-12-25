@@ -577,6 +577,12 @@ class MarketWeek:
             per["said_no_contact"] = True
         if re.search(r"\bnot (evaluating|looking|buying|in the market)\b|\bno budget\b|\bnot this (quarter|year)\b", low):
             per["not_buying_now"] = True                   # a cold pitch would only cost: they answer us if they write in
+        elif re.search(r"\b(we|i)(?:'?re| are| would| will|'ll|'d)? ?(want|plan|ready|planning|intend|going) (to )?(order|buy|"
+                       r"start|book|sign|run|a\b|an\b|the\b|our\b)[^.]{0,80}\bpilot\b|\bready to (order|buy|sign)\b|"
+                       r"\b(we'?ll|we will) (reach out|write|email|contact) (to )?you\b", low) and \
+                not re.search(r"\b(don'?t|do not|not|never) (want|plan|ready|intend)\b|\bnot (a |the )?pilot\b|\bno pilot\b", low):
+            per["ready_to_buy"] = True                     # set to buy and writing in: a cold pitch would cost and earn nothing
+            self.m.write("person", pid, "ready_to_buy", {"quote": ans[:300]}, "asked the prospect", self.now())
         bsent = " ".join(x for x in split_sentences(ans) if re.search(r"\b(budget|spend|cap|afford|max(imum)?|up to|limit)\b",
                                                                         x, re.I))
         m = re.search(r"\$\s?([\d,]+)", bsent)
@@ -870,7 +876,7 @@ class MarketWeek:
                 continue
             for pid in self.primary_contacts(lid):
                 per = self.person(pid)
-                if per.get("first_at") or per.get("said_no_contact") or per.get("not_buying_now"):
+                if per.get("first_at") or per.get("said_no_contact") or per.get("not_buying_now") or per.get("ready_to_buy"):
                     continue
                 if per.get("needs_unsupported"):
                     self.hand_off_unsupported(pid, per["needs_unsupported"], trigger, "outreach")

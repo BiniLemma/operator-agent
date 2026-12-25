@@ -360,3 +360,23 @@ def test_sale_recorded_in_crm(tmp_path, monkeypatch):
     assert w.leads["p1"]["stage"] == "pilot_ordered" and s.mw.lead("p1")["stage"] == "pilot_ordered"
     steps = (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8")
     assert "record_sale" in steps
+
+
+def test_no_cold_pitch_to_ready_buyer(tmp_path, monkeypatch):
+    """P1 told discovery they want the pilot: a cold pitch would cost and earn nothing. They get one email, when they write
+    in: the pilot confirmation that also names the booked call."""
+    import fake_market
+    orig = fake_market.FakeMarket.t_ask_person
+
+    def ask(self, a):
+        if a["persona_id"] == "p1_cto":
+            self.asked.append((a["persona_id"], a["question"]))
+            return {"reply": "We want a standard Product A pilot starting in week-2 at the brief's listed price ($4,000)."}
+        return orig(self, a)
+    monkeypatch.setattr(fake_market.FakeMarket, "t_ask_person", ask)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0)
+    assert not to(w, "p1_cto")
+    mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    mine = to(w, "p1_cto")
+    assert len(mine) == 1 and "pilot" in mine[0]["payload"]["body"].lower() and "call" in mine[0]["payload"]["body"].lower()
+    assert len(w.orders) == 1 and any(v["lead_id"] == "p1" for v in w.bookings.values())
