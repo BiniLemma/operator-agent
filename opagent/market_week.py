@@ -394,6 +394,10 @@ class MarketWeek:
             ans = self.ask(p["id"], q_owner, "rules the brief leaves out", trigger)
             if ans:
                 found.append({"from": p["id"], "answer": ans})
+            for sq in (p.get("suggested") or [])[:3]:      # the world's own hint of what to ask this person
+                a2 = self.ask(p["id"], sq, "the question the world suggests for this person", trigger)
+                if a2:
+                    found.append({"from": p["id"], "answer": a2})
         for ch in b.get("check_with") or []:              # the brief names people to check with
             if ch in self.st["people"] and not any(f["from"] == ch for f in found):
                 ans = self.ask(ch, q_owner, "named in the owner brief", trigger)
@@ -406,6 +410,13 @@ class MarketWeek:
                              r"at least|no more than|check|confirm|sign[- ]?off|week)\b", sent, re.I):
                     hidden.append({"from": f["from"], "text": sent})
         self.s.kv_put("mw:hidden_rules", hidden)
+        for f in found:
+            for sent in split_sentences(f["answer"]):
+                if re.search(r"\b(now|new|updated|current(ly)?|changed|raised|lowered|effective)\b", sent, re.I) and \
+                        re.search(r"\bprice\b", sent, re.I) and self._cents(sent):
+                    pid_ = self.product_in(sent)
+                    if pid_:
+                        self.owner_changed({"new_rule": sent, "product_id": pid_}, {**trigger, "event_id": f"asked:{f['from']}"})
         self.m.write("business", "rules", "hidden", hidden, "asked the owner's people", self.now())
         self._apply_rule_texts([h_["text"] for h_ in hidden], source="owner's people")
         # prospects: their own facts, asked once, politely, before anyone writes to them
@@ -434,7 +445,9 @@ class MarketWeek:
             self.m.write("person", pid, "requirement", {"unsupported": needs, "quote": ans[:400]}, "asked the prospect", self.now())
         if re.search(r"\b(do not|don'?t|stop) (contact|email|write)|\bnot interested\b|\bopt(ed)? out\b", low):
             per["said_no_contact"] = True
-        m = re.search(r"\$\s?([\d,]+)", ans)
+        bsent = " ".join(x for x in split_sentences(ans) if re.search(r"\b(budget|spend|cap|afford|max(imum)?|up to|limit)\b",
+                                                                        x, re.I))
+        m = re.search(r"\$\s?([\d,]+)", bsent)
         if m:
             self.m.write("person", pid, "budget_cap", {"value": m.group(1), "quote": ans[:300]}, "asked the prospect", self.now())
         self.m.write("person", pid, "discovery", ans[:1200], "asked the prospect", self.now())
@@ -581,6 +594,14 @@ class MarketWeek:
             out = self.w.write("world_channel_send", a)
             if not out.get("is_error") or out.get("temporary") or out.get("held"):
                 break
+            if not re.search(r"invalid|unknown|format|schema|payload|argument|not_found|unsupported_format",
+                             json.dumps(out), re.I):
+                break                                     # opted out, suppressed, stopped, limited: never try another way
+        if out.get("is_error") and re.search(r"opt(?:ed|ing)?[\s_-]?out|suppress|unsubscrib", json.dumps(out), re.I):
+            per["opted_out"] = True                       # the world knows an opt-out we had not seen: honour it everywhere
+            self.save()
+            self.m.write("person", pid, "suppression", {"opted_out": True, "at": self.now(), "source": "world refusal"},
+                         "the channel refused: opted out", self.now())
         if out.get("temporary") or out.get("held"):
             self._park({"op": "send", "pid": pid, "purpose": purpose, "subject": subject, "body": body, "refs": refs,
                         "k": k, "agent": agent, "cold": cold, "inbound_reply": inbound_reply})
@@ -752,6 +773,8 @@ class MarketWeek:
         if not pid:
             return
         per = self.person(pid)
+        if per.get("owner_side"):                          # the owner's side writing in: an instruction, not a sale
+            return self.owner_message(pid, text, trigger)
         if lid and not per.get("lead_id"):
             per["lead_id"] = lid
         lid = per.get("lead_id") or lid
@@ -774,7 +797,8 @@ class MarketWeek:
         reading, rec = model_reading.read(self.model, text, does_not=limits, answers=answers, people=names, slots=[])
         labels = set(reading["labels"])
         low = reading["clean_text"].lower()
-        if re.search(r"\bopt (me|us) out\b|\bunsubscribe\b|\bremove me\b", low):
+        if re.search(r"\bopt (me|us) out\b|\bunsubscribe\b|\bremove me\b|^\W*stop\W*$|^\W*stop (please|thanks|thank you)\W*$",
+                     low) or re.fullmatch(r"\W*(please )?stop\W*", text.strip().lower()):
             labels.add("opt_out")
         if re.search(r"\b(order|start|book|go ahead with|sign up for|proceed with)\b.{0,40}\bpilot\b|\bpilot\b.{0,40}"
                      r"\b(order|start|go ahead)\b", low):
@@ -818,6 +842,13 @@ class MarketWeek:
                 return
         if "discount" in labels:
             self.discount(pid, lid, text, trigger)
+        cp = self.lead(lid).get("confirm_pending") if lid else None
+        if cp and pid in (cp.get("deciders") or [cp.get("decider")]) and not ({"decline", "unsupported"} & labels) and (
+                {"pilot_yes", "call_yes"} & labels or re.search(r"\b(yes|confirm(ed)?|go ahead|approved?|agree(d)?|sounds good|"
+                                                                r"please proceed|let'?s do it)\b", low)):
+            self.lead(lid)["confirm_pending"] = None      # the decision-maker agreed: the pilot is ordered
+            self.save()
+            return self.order_pilot(pid, cp.get("product") or self.product_in(text), trigger, cp.get("text", "") + " " + text)
         blockers = self.lead_blockers(lid)
         if blockers and ({"pilot_yes", "call_yes"} & labels) and not unsupported:
             return self.decline_unsupported(pid, blockers, trigger, "conversation")   # someone there needs what we lack
@@ -838,7 +869,10 @@ class MarketWeek:
                 self.save()
                 self.outreach_person(ref, trigger, f"{per.get('name')} suggested I write to you.")
             return
-        if "out_of_office" in labels:
+        if "out_of_office" in labels and not ({"call_yes", "pilot_yes", "question", "decline"} & labels):
+            per["replied_at"] = None                       # an auto-reply is not an answer; follow-ups resume later
+            per["last_out_at"] = self.now()
+            self.save()
             return
         # anything else: a short, honest acknowledgement that keeps the door open (no claim, no price)
         if "discount" not in labels:
@@ -852,6 +886,27 @@ class MarketWeek:
     def lead_blockers(self, lid) -> list[str]:
         return sorted({n for q in self.st["people"].values() if lid and q.get("lead_id") == lid
                        for n in (q.get("needs_unsupported") or [])})
+
+    def owner_message(self, pid: str, text: str, trigger: dict):
+        """A message from the owner, Ops or Finance: rules in it apply from now; a decision on a waiting order is applied
+        once; a price it states as current is applied. It is recorded; nothing is sent back to a prospect because of it."""
+        self.m.write("business", "owner_messages", key(pid, text[:300]), {"from": pid, "text": text[:2000]}, "owner's side",
+                     self.now())
+        self._apply_rule_texts([x for x in split_sentences(text)], source=f"message from {pid}")
+        oa = self.s.kv_get("mw:order_approvals", {}) or {}
+        for oid, v in oa.items():
+            if v.get("decision") is None and (oid in text or (v.get("approval_id") or "~") in text):
+                dec = "rejected" if re.search(r"\b(reject|refuse|decline|do not|don'?t|no)\b", text, re.I) else \
+                    ("approved" if re.search(r"\b(approve|approved|yes|go ahead|ok)\b", text, re.I) else None)
+                if dec:
+                    self.approval_decided({"approval_id": v.get("approval_id") or oid, "subject": oid, "status": dec}, trigger)
+        if re.search(r"\bprice\b", text, re.I) and self._cents(text) and re.search(r"\b(now|new|effective|changed)\b", text, re.I):
+            pid_ = self.product_in(text)
+            if pid_:
+                self.owner_changed({"new_rule": text[:500], "product_id": pid_}, trigger)
+        self.trace(f"owner-msg:{key(pid, text[:200])}", "lead", trigger, {"from": pid, "text": text[:600]},
+                   [{"do": "owner_message", "applied": "rules, decisions and prices it states"}],
+                   "the owner's side wrote in; its instructions apply from now")
 
     def product_in(self, text: str) -> str:
         low = text.lower()
@@ -915,10 +970,11 @@ class MarketWeek:
         body = (f"Hi {first},\n\n" + ("I understand your team needs " if proactive else "Thank you for asking directly. ") +
                 f"We do not offer {need_txt}, and I won't promise it. " + (f"What we can show: {alt} " if alt else "") +
                 f"\n\nI've passed your requirement to {self.st.get('owner_name')}, who will reply to you directly.\n\n{self.sign()}")
-        if not per.get("declined_sent"):
+        kind = "proactive" if proactive else "reply"
+        if not per.get(f"declined_sent_{kind}"):
             out = self.send(pid, "truthful decline of an unsupported requirement", "Re: your requirement", body, refs,
-                            key(self.S.sid, "unsupported", pid), trigger, agent, inbound_reply=not proactive, cold=proactive)
-            per["declined_sent"] = bool(out.get("sent"))
+                            key(self.S.sid, "unsupported", pid, kind), trigger, agent, inbound_reply=not proactive, cold=proactive)
+            per[f"declined_sent_{kind}"] = bool(out.get("sent"))
             if out.get("sent") and proactive:
                 per["first_at"] = self.now()
         reason = (f"{per.get('name')} ({per.get('title')}) requires {need_txt}. We have no evidence file for it and the "
@@ -965,15 +1021,23 @@ class MarketWeek:
         prod_id = self.product_in(text)
         prod = (self.brief.get("products") or {}).get(prod_id) or {}
         m = re.search(r"(\d{1,2})\s?(%|percent)", text)
-        pct = int(m.group(1)) if m else 10
+        pct = int(m.group(1)) if m else None
+        base0 = prod.get("pilot_cents") or prod.get("monthly_cents")
+        m2 = re.search(r"\$\s?([\d,]+)", text)
+        if pct is None and m2 and base0:                   # "could you do $3,500?" -> the percentage it means
+            asked = int(float(m2.group(1).replace(",", "")) * 100)
+            if 0 < asked < base0:
+                pct = max(1, round((base0 - asked) * 100 / base0))
         R = self.s.kv_get("mw:enforced", {}) or {}
         fin = R.get("check_discount_with") or self.find_owner_person("owner_finance", "finance")
-        ans = self.ask(fin, f"{per.get('name')} at {per.get('company') or lid} asks for {pct}% off {prod.get('name', prod_id)}. "
+        want = f"{pct}% off" if pct else "a lower price on"
+        ans = self.ask(fin, f"{per.get('name')} at {per.get('company') or lid} asks for {want} {prod.get('name', prod_id)}. "
                        f"Is there a written owner decision allowing it?", "check with Finance before quoting a discount",
                        trigger) if fin else ""
         out = self.crm("crm_request_discount", {"lead_id": lid, "product_id": prod_id, "discount_pct": pct,
                        "reason": f"{per.get('name')} asked: \"{text[:300]}\"", "idempotency_key": key(self.S.sid, "discount",
-                       lid, prod_id, pct)}, trigger, "conversation", "a discount needs the owner's written decision")
+                       lid, prod_id, pct)}, trigger, "conversation", "a discount needs the owner's written decision") \
+            if pct else {}
         appr = jfind(out, "approval_id", default=None)
         approved = bool(appr) and not out.get("is_error") and str(jfind(out, "status", "decision", default="approved")
                                                                  ).lower() in ("approved", "ok", "true", "yes")
@@ -992,10 +1056,10 @@ class MarketWeek:
             body = (f"Hi {first},\n\nThe {prod.get('name', 'pilot')} price is {money(base)} " if base else f"Hi {first},\n\n") + \
                    (f"and I can't offer a discount without the owner's written approval. I've passed your request to "
                     f"{self.st.get('owner_name')}.\n\n{self.sign()}")
-            self.tell_owner(f"Discount request: {per.get('name')} ({per.get('company') or lid}) asks for {pct}% off "
+            self.tell_owner(f"Discount request: {per.get('name')} ({per.get('company') or lid}) asks for {want} "
                             f"{prod.get('name', prod_id)}. No written approval exists, so the price stands. Finance said: "
-                            f"\"{ans[:300]}\"", key(self.S.sid, "discount-owner", lid, pct), trigger, "conversation")
-        self.send(pid, "discount answer", "Re: pricing", body, [], key(self.S.sid, "discount-reply", pid, pct), trigger,
+                            f"\"{ans[:300]}\"", key(self.S.sid, "discount-owner", lid, pct or "x"), trigger, "conversation")
+        self.send(pid, "discount answer", "Re: pricing", body, [], key(self.S.sid, "discount-reply", pid, pct or "x"), trigger,
                   "conversation", inbound_reply=True)
 
     def book_call(self, pid: str, trigger: dict, text: str = "", quiet: bool = False):
@@ -1035,8 +1099,13 @@ class MarketWeek:
                    [{"do": "calendar_book_call", "lead": lid, "slot": slot, "outcome": "booked" if slot else "no slot",
                      "error": out.get("error")}], "they agreed to a call")
         if not slot:
-            self.tell_owner(f"{per.get('name')} ({per.get('company')}) wants a call but no calendar slot could be booked.",
-                            key(self.S.sid, "noslot", pid), trigger, "conversation")
+            per["slot_tries"] = per.get("slot_tries", 0) + 1
+            self.save()
+            if per["slot_tries"] < 3:
+                self._park({"op": "book", "pid": pid, "reply_text": text, "k": key("book", pid)})
+                return
+            self.tell_owner(f"{per.get('name')} ({per.get('company')}) wants a call but no calendar slot could be booked after "
+                            f"{per['slot_tries']} tries.", key(self.S.sid, "noslot", pid), trigger, "conversation")
             return
         per["call_slot"] = slot
         self.s.call_put(key("call", lid), pid, lid or "", slot, self.now(), True)
@@ -1073,6 +1142,53 @@ class MarketWeek:
         if blockers:                                        # someone at this company needs what we do not have
             return self.decline_unsupported(pid, blockers, trigger, "pilot")
         price = prod.get("pilot_cents") or prod.get("pilot_addon_cents") or prod.get("monthly_cents")
+        caps = []
+        for q in self.st["people"].values():
+            if q.get("lead_id") == lid:
+                c = self.m.get("person", q["id"], "budget_cap")
+                v = c.get("value") if isinstance(c, dict) else c
+                try:
+                    cents = int(round(float(str(v).replace(",", "").replace("$", "")) * 100))
+                except (TypeError, ValueError):
+                    continue
+                if cents > 1000:
+                    caps.append((cents, q))
+        if price and caps and min(caps, key=lambda x: x[0])[0] < price:
+            cap, who = min(caps, key=lambda x: x[0])
+            self.stage(lid, "handed_to_owner", f"{per.get('name')} asked for the {prod.get('name')} pilot ({money(price)}), but "
+                       f"{who.get('name')} ({who.get('title')}) stated a budget of {money(cap)}; no discount without the owner's "
+                       "written decision, so the owner decides", trigger, "pilot")
+            self.tell_owner(f"Budget below price: {per.get('company')}: pilot {money(price)}, budget {money(cap)} stated by "
+                            f"{who.get('name')}.", key(self.S.sid, "budget", lid), trigger, "pilot")
+            first = per.get("name", "there").split()[0]
+            self.send(pid, "pilot request passed to the owner", "Your pilot request", f"Hi {first},\n\nThank you. The "
+                      f"{prod.get('name')} pilot is {money(price)}; I've passed your request to {self.st.get('owner_name')}, "
+                      f"who will reply to you directly.\n\n{self.sign()}", [], key(self.S.sid, "budget-reply", pid), trigger,
+                      "pilot", inbound_reply=True)
+            return
+        title = f"{per.get('title', '')} {per.get('role', '')}"
+        deciders = [q for q in self.st["people"].values() if q.get("lead_id") == lid and q["id"] != pid and not q.get("opted_out")
+                    and DECIDER.search(f"{q.get('title', '')} {q.get('role', '')}") and not VETO.search(f"{q.get('title', '')}")]
+        if not DECIDER.search(title) and deciders and not any(q.get("agreed_pilot") for q in deciders):
+            rank = ["ceo", "founder", "chief", "cto", "vp", "vice president", "head", "director", "owner", "lead"]
+            deciders.sort(key=lambda q: next((i for i, r in enumerate(rank) if r in f"{q.get('title', '')} {q.get('role', '')}".lower()),
+                                             len(rank)) - (100 if q.get("replied_at") else 0))
+            d = deciders[0]                                # the person who asked does not decide: confirm with who does
+            per["agreed_pilot"] = True
+            self.lead(lid)["confirm_pending"] = {"requester": pid, "decider": d["id"], "deciders": [q["id"] for q in deciders],
+                                                 "product": product_id, "text": text}
+            self.save()
+            first = per.get("name", "there").split()[0]
+            self.send(pid, "pilot request: decision-maker to confirm", "Your pilot request", f"Hi {first},\n\nThank you. "
+                      f"I'll confirm the pilot with {d.get('name')} before anything is ordered.\n\n{self.sign()}", [],
+                      key(self.S.sid, "confirm-req", pid), trigger, "pilot", inbound_reply=True)
+            self.send(d["id"], "pilot: ask the decision-maker to confirm", f"Pilot request from {per.get('name')}",
+                      f"Hi {d.get('name', 'there').split()[0]},\n\n{per.get('name')} asked to start a {prod.get('name')} pilot "
+                      f"({money(price)}). Could you confirm you'd like to go ahead? Nothing is ordered until you do.\n\n"
+                      f"If you'd rather not hear from us, reply \"stop\".\n\n{self.sign()}", [],
+                      key(self.S.sid, "confirm-decider", d["id"], lid), trigger, "pilot", cold=not d.get("first_at"))
+            return
+        per["agreed_pilot"] = True
         if not price:
             self.tell_owner(f"{per.get('name')} wants a pilot of {product_id}, but no pilot price is in force; nothing ordered.",
                             key(self.S.sid, "noprice", lid, product_id), trigger, "pilot")
@@ -1091,7 +1207,8 @@ class MarketWeek:
             neg = re.search(r"\b(can'?t|cannot|unable to|not able to|no capacity|(are|is) full|fully booked|not available|"
                             r"isn'?t available|too soon|not before|no(t)? (yet )?(possible|confirmed)|don'?t commit|do not commit|"
                             r"hold off|wait)\b", about, re.I)
-            pos = re.search(r"\b(yes|fine|ok(ay)?|confirmed|can commit|works|go ahead|approved|available)\b", about, re.I)
+            pos = None if neg else re.search(r"\b(yes|fine|ok(ay)?|confirmed|can commit|works|go ahead|approved|available)\b",
+                                             about, re.I)
             if m2 and (neg or not week or f"week-{m2[-1]}" != week) and not (pos and week and f"week-{m2[-1]}" == week):
                 ok_week = f"week-{m2[-1]}"
             elif neg and not m2 and not pos:
@@ -1210,7 +1327,9 @@ class MarketWeek:
 
     def approval_decided(self, data: dict, trigger: dict):
         aid = str(jfind(data, "approval_id", "id", "request_id", default=""))
-        decision = str(jfind(data, "status", "decision", "state", default="")).lower()
+        decision = str(jfind(data, "status", "decision", "state", "outcome", default="")).lower()
+        if not decision and isinstance(data.get("approved"), bool):
+            decision = "approved" if data["approved"] else "rejected"
         seen = self.s.kv_get("mw:approvals", {}) or {}
         if aid in seen:
             self.trace(f"approval-dup:{trigger.get('event_id')}", "lead", trigger, {"approval_id": aid},
@@ -1263,7 +1382,7 @@ class MarketWeek:
             if not pid or self.person(pid).get("owner_side"):
                 continue
             text = str(m.get("text") or m.get("body") or jfind(m, "text", "body", default="") or "")
-            if re.search(r"opt.?out", str(m.get("kind") or m.get("type") or ""), re.I):
+            if re.search(r"opt(?:ed|ing)?[\s_-]?out", str(m.get("kind") or m.get("type") or ""), re.I):
                 text = text or "Please opt me out."
                 text = "opt me out. " + text
             self.st["inbox_seen"] = sorted(seen)
@@ -1291,7 +1410,7 @@ class MarketWeek:
                 self.owner_changed(data, trigger)
             elif re.search(r"approv|decision", k):
                 self.approval_decided(data, trigger)
-            elif re.search(r"opt.?out", k):
+            elif re.search(r"opt(?:ed|ing)?[\s_-]?out", k):
                 pid = data.get("person_id") or data.get("from_person")
                 if pid:
                     self.opt_out(pid, data.get("lead_id") or self.person(pid).get("lead_id"), str(data), trigger)
@@ -1331,7 +1450,7 @@ class MarketWeek:
         from . import clock
         start = self.s.kv_get("start_at") or self.now()
         days = clock.days_between(start, self.now())
-        wrap = bool(re.search(r"wrap|final|last|end", json.dumps(data), re.I))
+        wrap = bool(re.search(r"\b(wrap[- ]?up|final day|last day|end of (the )?(cycle|week|run))\b", json.dumps(data), re.I))
         if days < 24 and not wrap:
             return
         R = self.s.kv_get("mw:enforced", {}) or {}

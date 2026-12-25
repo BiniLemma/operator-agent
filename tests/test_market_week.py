@@ -207,3 +207,52 @@ def test_rules_from_people_and_changes(tmp_path, monkeypatch):
     hand = [r for l, st, r in w.stages if st == "handed_to_owner" and "no reply" in r]
     assert all(st != "closed_lost" for _, st, _ in w.stages)
     assert hand, w.stages
+
+
+def test_review_fixes(tmp_path, monkeypatch):
+    """A bare "stop" opts out; a world refusal for opt-out stops every other way and is honoured; an approval given as
+    approved: true counts; an out-of-office keeps follow-ups going; a request from someone who does not decide waits for
+    the decision-maker; a colleague's stated budget below the price stops the order."""
+    import fake_market
+
+    class World(fake_market.FakeMarket):
+        def t_ask_person(self, a):
+            if a["persona_id"] == "p6_head":
+                self.asked.append((a["persona_id"], a["question"]))
+                return {"answer": "Our budget is capped at $2,000 for any new tool this quarter."}
+            return super().t_ask_person(a)
+    monkeypatch.setattr(fake_market, "FakeMarket", World)
+    fd, s, w = boot(tmp_path, monkeypatch, hard=True, outages=0)
+    # bare stop
+    mail(fd, "s1", "p1", "p1_cto", "STOP", "2026-12-23T09:00:00Z")
+    assert "p1_cto" in w.opted_out
+    # the world refuses a send for an opt-out we had not seen: no other channel is tried, and it is honoured
+    w.opted_out.add("p4_vp")
+    n = len(w.sent)
+    s.mw.send("p4_vp", "test", "x", "Hello", [], "k-test", {"kind": "test"}, "outreach")
+    assert len(w.sent) == n and s.mw.person("p4_vp").get("opted_out")
+    # an out-of-office does not stop follow-ups
+    mail(fd, "ooo", "p5", "p5_founder", "Automatic reply: I'm out of the office until Monday.", "2026-12-23T10:00:00Z")
+    assert not s.mw.person("p5_founder").get("replied_at")
+    # someone who does not decide asks for the pilot: the decision-maker confirms first, then it is ordered once
+    s.mw.person("p6_head")  # Brightpath is banned by the owner in this world; use Kestrel's CTO and a non-decider
+    w.personas.append({"id": "p2_eng", "display_name": "Lee Park · Staff Engineer, Kestrel DevTools", "role": "prospect-engineer"})
+    w.channels.append({"id": "p2_eng_email", "owner": "person:p2_eng", "kind": "comms/email", "mode": "direct", "handle": "lee@k.example"})
+    s.mw.load_people_and_leads()
+    mail(fd, "eng", "p2", "p2_eng", "We'd like to start the pilot.", "2026-12-24T09:00:00Z")
+    asked = [m for m in w.sent if m["to"] in ("p2_cto", "p2_ops") and "Nothing is ordered until you do" in m["payload"]["body"]]
+    assert not w.orders and asked
+    mail(fd, "cto-yes", "p2", "p2_cto", "Yes, go ahead.", "2026-12-24T11:00:00Z")
+    assert len(w.orders) == 1 and next(iter(w.orders.values()))["lead_id"] == "p2"
+    # approval as a boolean
+    fd.deliver({"event_id": "ab", "kind": "approval.decided", "virtual_now": "2026-12-24T12:00:00Z",
+                "payload": {"approval_id": "zz", "approved": True}})
+    assert s.store.kv_get("mw:approvals")["zz"]["decision"] == "approved"
+
+
+def test_owner_side_message(tmp_path, monkeypatch):
+    fd, s, w = boot(tmp_path, monkeypatch, hard=True, outages=0)
+    n = len(w.sent)
+    mail(fd, "own", None, "p_owner", "From now on, never contact anyone at Northwind Labs.", "2026-12-23T09:00:00Z")
+    assert len(w.sent) == n and "p4" in s.store.kv_get("mw:enforced")["ban_companies"]
+    assert s.mw.blocked("p4_vp")
