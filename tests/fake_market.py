@@ -5,6 +5,7 @@ a duplicate approval decision and a prospect who goes quiet and comes back."""
 from __future__ import annotations
 
 import copy
+import os
 import json
 import pathlib
 
@@ -21,6 +22,8 @@ class FakeMarket:
         self.sent, self.keys, self.opted_out, self.stages, self.orders, self.quotes = [], {}, set(), [], {}, []
         self.bookings, self.posts, self.asked, self.discounts, self.inbound_contacts, self.policy = {}, [], [], [], [], []
         self.calendar_outages = calendar_outages
+        if os.environ.get("MW_EVAL_MODE") == "outages":        # evals/market_week_eval.py: more calendar failures
+            self.calendar_outages = max(calendar_outages, 2)
         self.inbox = []
         if hard:
             self.personas += [

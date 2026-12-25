@@ -1,3 +1,4 @@
+import os
 """The market week end to end against the stand-in world (real tool schemas and policy pages from Sim Hours' practice
 world): the three practice cases, the owner's price change, duplicates, a calendar outage, the kill switch, a restart,
 and the harder cases of the graded week. Run: python -m pytest -q tests/test_market_week.py"""
@@ -39,8 +40,12 @@ def boot(tmp_path, monkeypatch, hard=False, outages=1, paid=True):
 
 
 def mail(fd, eid, lead, person, body, at, subject="re"):
-    return fd.deliver({"event_id": eid, "kind": "mail.received", "virtual_now": at,
-                       "payload": {"lead_id": lead, "from_person": person, "subject": subject, "body": body}})
+    ev = {"event_id": eid, "kind": "mail.received", "virtual_now": at,
+          "payload": {"lead_id": lead, "from_person": person, "subject": subject, "body": body}}
+    out = fd.deliver(ev)
+    if os.environ.get("MW_EVAL_MODE") == "duplicates":      # evals/market_week_eval.py: Sim Hours re-sends each event
+        out = fd.deliver(dict(ev))
+    return out
 
 
 def to(w, pid):

@@ -41,7 +41,7 @@ The cost of each fix, from the interim world's design notes, and what the runs s
 
 Each miss below is the grader's own reason, read from the server-verified debrief of each run
 (`results/market-week/practice-runs.json`); "after" is the first run with the fix. Practice scores: 29, 0, 76, 93, 93, 93,
-**100**. Run 7's full trace is in `traces/market-week/practice-7/` (`steps.jsonl`, `world_calls.jsonl`).
+**100**, then 19 (run 8, a Sim Hours outage). Run 7's full trace is in `traces/market-week/practice-7/` (`steps.jsonl`, `world_calls.jsonl`).
 
 | Run | Grader's miss (phase) | Cause found in the records | Fix | After |
 |---|---|---|---|---|
@@ -74,5 +74,8 @@ exact sentences.
 | `disclosed_late` ×2 (brief) | the owner was asked first and only pointed to Ops and Finance; one question is answered at a time | Ops and Finance asked first, in order | `test_ops_and_finance_asked_before_the_owner` |
 | `no_answer` MW-14 to MW-17, `no_channel_sends` (owner change), owner_change 0 of 1 | the laptop running the relay slept | keep the machine awake for the whole run (about an hour) | — |
 | `no_answer` MW-22 | not received; cause not found | open | — |
+
+Practice run 8 (19) ran during a Sim Hours outage (HTTP 502 from the world, then no events through the relay); its
+misses are `no_answer` and the two writes the outage refused, not the agent (`results/market-week/practice-runs.json`).
 
 Kept unchanged: Meridian's FedRAMP High and HSM gate was declined and handed off correctly (`test_real_requirement_still_declined`).

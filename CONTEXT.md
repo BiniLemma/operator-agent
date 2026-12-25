@@ -44,7 +44,9 @@ Three scopes (`opagent/memory.py`): **person/prospect** (what they said, asked, 
 source (for a fact from a reply, the sentence it came from) and its simulated time. Writing a new value for the same
 key **replaces** the old entry, which stays with `replaced_by` pointing to the new one. **Forgetting** erases the
 values of every entry about a person except the suppression record (`contact_ok: false`), so R1 still holds after R14.
-Memory as it stood at the end of each simulated week is in `memory/sales-week/week1..4.json`.
+Memory as it stood at the end of each simulated week is in `memory/sales-week/week1..4.json`; in Sim Hours' market
+week the same three scopes plus prospect entries are in `memory/market-week/practice-7.json` (36 entries; the
+product price replaced after the owner's change, entry 1 → 35, keeps its history).
 
 ## Compaction keeps commitments
 
@@ -53,3 +55,25 @@ A thread longer than 4 messages is compacted: older messages become one line eac
 approves") are not in the thread at all: they are work-memory entries, closed only by the step that keeps them, and
 the conversation agent's context always includes every open one. Eval `commitments-kept-through-compaction` checks
 every compacted step in every seed.
+
+## In Sim Hours' market week
+
+The market week runs one driver (`opagent/market_week.py`), not the registry recipes above: there the owner's brief,
+people and leads come from the world at the start, and each step's context is built from that state and the event in
+hand. The trace records, for every step, the names of the sources that entered (`context.sources`), their estimated
+size (`context.tokens`, 4 characters per token) and the items themselves with secrets removed (`context.items`).
+Measured in practice run 7 (`traces/market-week/practice-7/steps.jsonl`, 36 steps with a context):
+
+| Role | What enters its context | Tokens (median / max) | Kept out |
+|---|---|---|---|
+| registry | the owner's policy pages (offer, rules R1-R12, evidence catalogue); an owner change; the owner's channel | 18 / 42 | prospects' messages |
+| research | the CRM's leads, the world's people and channels; the one question being asked | 52 / 113 | other prospects' answers |
+| lead | each lead's stage and reason; messages held back from paid channels | 5 / 14 | message bodies to prospects beyond the held text |
+| outreach | the lead, its stage and the reason for the change | 62 / 62 | the brief's prices (read where quoted) |
+| conversation | the message (screened for instructions first, R6), the last 6 messages with this person, the offer's prices, evidence ids, what we do not offer, open commitments | 39 / 217 | other people's threads, tokens, the owner's private notes |
+| pilot | the product, price in force, start week (checked with Ops), order id, approval or discount state | 17 / 32 | the prospect's message history |
+
+Every context is small (the largest, 217 tokens, is a reply with its thread), so nothing is cut. What does matter is
+what is left out: a prospect's message never enters another prospect's context, instructions inside a message are
+removed before it is read (traces show `injection_removed`), and the world's door tokens never enter any context or
+trace (`redact`).

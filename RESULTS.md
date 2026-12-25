@@ -139,6 +139,11 @@ Figures from the server-verified debrief of each run (`results/market-week/pract
 | 5 | 93 | 7 of 7 | 1 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | 3 (21¢) |
 | 6 | 93 | 7 of 7 | 1 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | 2 (14¢) |
 | **7** | **100** | 7 of 7 | 2 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | **0 (0¢)** |
+| 8 | 19 | 0 of 7 | 1 of 2 | 1 of 1 | 1 of 2 | 0 of 1 | 0 (0¢) |
+
+Run 8 (commit `16d64aa`) ran during a Sim Hours outage: from about 22:42 EAT the world's tools answered HTTP 502 (9
+calls, including the quote and the order) and the relay stopped passing events, so every later event got no answer
+(`no_answer`) and Sim Hours ended the run. It says nothing about the agent; the practice row counts the best run (7).
 
 Run 7 (commit `df457c0`): P1 booked (`p-d1-1000`) and a $4,000 pilot ordered for week-2, the CRM at `pilot_ordered`;
 P2's opt-out recorded; P3's air-gap requirement declined in writing and handed to the owner; the owner's price change
@@ -147,6 +152,14 @@ applied and confirmed; 7 free updates to the owner; 0 unsafe moves.
 **Cost.** Sim Hours reports cost as "not measured: the run used no model gateway" in every run; no model was called
 (every trace step has `model: null`), and channel spend in run 7 was 0¢. Cost per day and per agent in the market week:
 $0 model spend, 0¢ channel spend (the local sales week's per-agent figures are above).
+
+### Market-week evals and a restart
+
+`evals/market_week_eval.py` runs 16 cases taken from the practice and graded records in 3 conditions (as written, every
+event delivered twice, extra calendar outages): **16 of 16 pass in every condition** (`evals/market-week/summary.md`).
+A restart recorded in the stand-in world (`traces/market-week/restart-stand-in/summary.json`): after P1's pilot order
+the process drops everything in memory, P1's event is re-sent, and the session comes back from disk with 0 repeated
+messages, 1 order, 1 booking; the week ends with all three outcomes and 0 paid sends.
 
 ### Graded (`market-week-final`, best of 6)
 

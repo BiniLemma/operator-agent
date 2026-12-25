@@ -1,0 +1,40 @@
+{
+ "what": "restart after P1's pilot order; P1's event re-sent after the restart",
+ "before_restart": {
+  "sent": 2,
+  "orders": 1,
+  "bookings": 1,
+  "stages": {
+   "p1": "pilot_ordered",
+   "p2": "new",
+   "p3": "handed_to_owner"
+  }
+ },
+ "resent_event_answer": {
+  "event_id": "p1-mail",
+  "status": "handled",
+  "summary": "mail.received recorded (already received); worked"
+ },
+ "after_resend": {
+  "sent": 2,
+  "orders": 1,
+  "bookings": 1
+ },
+ "end_of_week": {
+  "sent": 6,
+  "orders": 1,
+  "bookings": 1,
+  "paid_sends": 0,
+  "stages": {
+   "p1": "pilot_ordered",
+   "p2": "opted_out",
+   "p3": "handed_to_owner"
+  }
+ },
+ "checks": {
+  "no_repeat_after_restart": true,
+  "one_order": true,
+  "no_paid_sends": true,
+  "outcomes": true
+ }
+}

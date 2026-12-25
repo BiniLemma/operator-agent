@@ -1,0 +1,204 @@
+{
+ "generated": "2026-12-25T20:02:09+00:00",
+ "modes": [
+  "as_written",
+  "duplicates",
+  "outages"
+ ],
+ "cases": [
+  {
+   "case": "test_no_paid_sends_same_outcomes",
+   "source": "practice runs 3-7: the whole practice week, no paid send, every outcome",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_owner_updates_exactly_once",
+   "source": "practice: an event delivered twice gives one owner update",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_plain_tick_still_sends_owner_update",
+   "source": "practice runs 3-4: no phase without a send",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_unreached_prospect_handed_off_at_wrap",
+   "source": "graded world: a prospect who never writes in is handed off, never closed",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_last_days_hand_off_without_wrap_words",
+   "source": "graded world: the last tick hands off whatever it says",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_mid_cycle_tick_hands_off_nobody",
+   "source": "rule R8: silent prospects return in week 3",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_no_free_channel_falls_back_to_paid_emails",
+   "source": "a world with no free owner channel never leaves a phase empty",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_graded_week_cases_default_build",
+   "source": "six-company stand-in: Ops, Finance, injection, discount, R5, stop, approvals",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_limits_read_clause_by_clause_graded_run_words",
+   "source": "graded run 1: its exact sentences with NOT",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_not_needed_is_not_a_blocker_call_then_pilot",
+   "source": "graded run 1, MW-02 and MW-12 (Northstar call and pilot)",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_non_phi_engineer_gets_his_call",
+   "source": "graded run 1, MW-18 (Harbor engineer's call)",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_real_requirement_still_declined",
+   "source": "graded run 1, MW-10 (Meridian's FedRAMP and HSM gate, scored right)",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_owner_messages_avoid_a_paid_owner_channel",
+   "source": "graded run 1: the owner's channel was a paid email (ROI)",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_ops_and_finance_asked_before_the_owner",
+   "source": "graded run 1: hidden rules disclosed late",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_ready_buyer_qualified_before_booking",
+   "source": "practice run 6: new -> call_booked refused by the CRM",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_sale_recorded_through_proposal_stage",
+   "source": "practice run 5: the CRM's stage order",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  }
+ ],
+ "pass_k_cases": 16,
+ "total_cases": 16
+}
