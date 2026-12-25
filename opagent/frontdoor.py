@@ -119,6 +119,38 @@ class SimHoursWorld:
             encoding="utf-8")
         return {"connected": True, "tools": len(tools), "mapped": self.map}
 
+    def probe(self) -> dict:
+        """Read-only look at the world at session start, written to world_probe.json: who is there, what the owner's
+        pages say, the leads, the channels and the calendar. Nothing here writes to the world."""
+        if not self.client:
+            return {}
+        out: dict = {}
+
+        def rd(name, args=None):
+            if name not in self.tools:
+                return None
+            try:
+                return redact(self.client.call(name, args or {}))
+            except Exception as e:
+                return {"error": repr(e)[:300]}
+        for name in ("view", "policy_list", "crm_list_leads", "world_channel_list", "calendar_list_bookings",
+                     "world_channel_inbox", "world_channel_metrics"):
+            out[name] = rd(name)
+        pages = find(out.get("policy_list") or {}, "pages", "items", "policies", default=None)
+        ids = []
+        if isinstance(pages, list):
+            ids = [find(p, "id", "page_id") if isinstance(p, dict) else p for p in pages]
+        if not ids:
+            ids = re.findall(r'"(?:id|page_id)":\s*"([^"]+)"', json.dumps(out.get("policy_list") or {}))
+        out["policy_read"] = {i: rd("policy_read", {"page_id": i}) for i in ids[:30] if i}
+        leads = re.findall(r'"(?:lead_id|id)":\s*"([^"]+)"', json.dumps(out.get("crm_list_leads") or {}))
+        out["crm_get_lead"] = {i: rd("crm_get_lead", {"lead_id": i}) for i in list(dict.fromkeys(leads))[:30]}
+        for owner in ("owner", "seller-owner", "Seller Owner"):
+            r = rd("calendar_list_slots", {"owner": owner})
+            out[f"calendar_list_slots:{owner}"] = r
+        (self.log_dir / "world_probe.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+        return out
+
     def _call(self, svc: str, args: dict) -> dict:
         name = self.map.get(svc)
         if not name:
@@ -212,6 +244,10 @@ class Session:
             try:
                 if kind == "connect":
                     self.connected = self.world.connect()
+                    try:
+                        self.world.probe()
+                    except Exception:
+                        (self.dir / "errors.log").open("a", encoding="utf-8").write(traceback.format_exc() + "\n")
                     self.store.kv_put("brief", redact(find(arg, "brief", default={})))
                     self.store.kv_put("goal", redact(find(arg, "goal", default={})))
                     self.install_brief(arg)
