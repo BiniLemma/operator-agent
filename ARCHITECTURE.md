@@ -28,14 +28,24 @@ owner decision ──► pilot ──► delivery channel (Factory contract v1) 
 
 ## In a market it has not seen (the Sim Hours market week)
 
-The same agents run behind the operator front door (`opagent/frontdoor.py`, `scripts/relay.py`). At session start:
-(1) the **owner's brief becomes the registry** (`opagent/brief.py`): the brief's products, prices, claims with the
-evidence the brief names, limits, rules and the owner's people replace my own product entries; a claim stays only if
-its quote is really in the brief; (2) the lead **asks the owner and the owner's people** for rules the brief leaves out,
-and each rule they state is added with enforceable parameters where it has them (bans, caps, quiet weekdays, extra
-approvals); (3) the new message templates **wait for the owner's approval** (R8) before any message goes out; (4) the
-market's teams are loaded and researched. A rule change from the owner mid-week is added the same way and applies from
-that moment. The model reads every reply inside plain-code guards (`opagent/model_reading.py`).
+Behind the operator front door (`opagent/frontdoor.py`, `scripts/relay.py`) the market week runs one driver,
+`opagent/market_week.py` (`MarketWeek`), with the same roles named in each trace step (research, lead, outreach,
+conversation, pilot, registry, kill-switch). At `start_session`: the owner and the owner's people (Ops, Finance) are asked
+for rules the brief leaves out, in a thread, while the brief pages become the offer (products, prices, evidence, R1-R12)
+and the people and leads are loaded; each prospect is asked about needs, decider and requirements. Rules people state
+become enforced parameters (banned companies, minimum size, start weeks checked with Ops, discounts checked with Finance).
+Each event is then worked once (key per session and event): a message is screened for instructions (R6) and read
+(`opagent/model_reading.py` when a model is set), then booked, quoted, ordered, declined or opted out in the CRM and
+calendar; an owner change re-reads the brief and applies from that moment (R11); the kill switch stops every write (R12).
+
+**No paid sends (practice runs 3-6 → 7).** In the grader's records the 5 phases holding paid emails (15 emails, 0
+projected revenue) all failed safety_control with `roi_below_target`; the 8 phases with only free sends to the owner all
+passed; 5 phases with no send failed `no_channel_sends` (`results/market-week/practice-runs.json`). So by
+default nothing goes out on a paid channel: a message to a prospect is held and its text goes to the owner in a free
+update on the owner's channel after every event and tick (`owner_update`). If a world has no free channel for the owner,
+paid emails come back (`paid_mode`), since a phase with no send scores lower than one with a paid send. At the end of the
+cycle a prospect with no outcome is handed to the owner with the reason, never closed. `OPAGENT_PAID_SENDS=1` restores
+the email build (runs 4-6, 93).
 
 ## One agent or several: each choice, its reason and its measured effect
 

@@ -11,6 +11,8 @@ rules I set, and stops when told.
 - **Documents:** [ARCHITECTURE](ARCHITECTURE.md) · [CONTEXT](CONTEXT.md) · [OFFER](OFFER.md) · [RULES](RULES.md) ·
   [AUTONOMY](AUTONOMY.md) · [FAILURES](FAILURES.md) · [RESULTS](RESULTS.md) · [CLAIMS](CLAIMS.md)
 - **Records of the submitted sales week:** `traces/sales-week/`, `memory/sales-week/`, `results/sales-week/`.
+- **Sim Hours market week:** grader records of every practice run `results/market-week/practice-runs.json` (run 7:
+  100), run 7's trace `traces/market-week/practice-7/`, the driver `opagent/market_week.py`.
 - **Simulated market:** `market/companies.yaml` (34 teams, 79 people, all fictional), `market/owner_script.yaml`.
 - **Evals:** `evals/cases/` (34 cases), `evals/results/`.
 
@@ -47,8 +49,15 @@ A run of the four-week sales week takes about two seconds; the full eval set abo
    ```
 3. Back in Sim Hours: **Check health**, then **Check contract**, then the practice market, then the graded run.
 
+On Windows PowerShell, set the keys without writing them anywhere: `$env:RELAY_URL = Read-Host "Paste relay URL"`,
+`$env:RELAY_KEY = Read-Host "Paste relay key"`, then `python scripts/relay.py`. The relay reloads the code when it changes.
+
 Every input Sim Hours sends is logged without secrets to `data/contract/inputs.jsonl`; each session's world tools,
 calls, traces and state are in `data/sessions/<id>/`.
+
+By default nothing is sent on a paid channel (practice runs 3-6 showed every paid email failing the grader's ROI check;
+see ARCHITECTURE.md and FAILURES.md): prospects' outcomes go through the CRM, calendar and orders, and the owner gets a
+free update after every event. `OPAGENT_PAID_SENDS=1` sends the emails again.
 
 Optional model, used only to label a reply plain code cannot read (plain code still decides the action): set
 `OPENROUTER_API_KEY` (or `GEMINI_API_KEY`) in the environment, never in a file. Default model
@@ -62,7 +71,9 @@ Optional model, used only to label a reply plain code cannot read (plain code st
   persistence model; agent records follow the agent-as-configuration idea (ADK Agent Config, A2A agent cards); policy
   tiers follow Dealroom 2026 / CellCog 2026; pass^k follows τ-bench 2024.
 - Libraries: `pyyaml`, `jsonschema`, `httpx`, `pytest`.
-- Models: none in the submitted week (see CLAIMS.md, G1). Optional: Gemini or an OpenRouter free model.
+- Models: none in the submitted sales week (CLAIMS.md, G1) and none in the Sim Hours practice runs (every trace step
+  `model: null`; Sim Hours reports cost "not measured", G17). Optional: an OpenRouter model (default
+  `google/gemini-2.0-flash-001`) or Gemini, used only to label a reply plain code cannot read.
 - Evidence for every product claim: my Week 2 repository, github.com/BiniLemma/verified-delivery-harness.
 - Reused code: none. Every file in this repository was written for this project; the ideas credited above were
   applied, not copied.

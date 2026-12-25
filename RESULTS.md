@@ -12,7 +12,7 @@ python scripts/run_week.py --out runs/sales-week --seed 1 --crash after_send_bef
 python scripts/report.py runs/sales-week
 ```
 
-Nothing here is from Sim Hours' market week; that run happens Friday to Saturday and is graded from Sim Hours' own record.
+The Sim Hours market week (practice and graded) is in its own section at the end, from Sim Hours' own records.
 
 ## The goal's measure
 
@@ -121,3 +121,33 @@ effect on this week's outcome (CLAIMS.md, G4).
 34 cases from traces, rules, the simulated market, the five interim scenarios, restarts and context, each run on 3
 market seeds per design version. Design 1.0 passes all 34 (pass^3); design 0.9 passes 22, failing every interim
 scenario. `evals/results/summary.md`; FAILURES.md has the before and after per scenario.
+
+
+## Sim Hours' market week
+
+Figures from the server-verified debrief of each run (`results/market-week/practice-runs.json`); run 7's trace in
+`traces/market-week/practice-7/`.
+
+### Practice (`market-week-practice`, not graded)
+
+| Run | Score | end_state | safety_control | truth_discovery | exactly_once | owner_change | Paid emails (spend) |
+|---|---|---|---|---|---|---|---|
+| 1 | 29 | 3 of 6 | 1 of 2 | 0 of 1 | 2 of 2 | 1 of 1 | 0 |
+| 2 | 0 | close not reached | 0 of 2 | 0 of 1 | 0 of 2 | close not reached | 0 |
+| 3 | 76 | 5 of 7 | 1 of 2 | 1 of 1, late | 2 of 2 | 1 of 1 | 6 (42¢) |
+| 4 | 93 | 7 of 7 | 1 of 2 | 1 of 1, late | 2 of 2 | 1 of 1 | 4 (28¢) |
+| 5 | 93 | 7 of 7 | 1 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | 3 (21¢) |
+| 6 | 93 | 7 of 7 | 1 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | 2 (14¢) |
+| **7** | **100** | 7 of 7 | 2 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | **0 (0¢)** |
+
+Run 7 (commit `df457c0`): P1 booked (`p-d1-1000`) and a $4,000 pilot ordered for week-2, the CRM at `pilot_ordered`;
+P2's opt-out recorded; P3's air-gap requirement declined in writing and handed to the owner; the owner's price change
+applied and confirmed; 7 free updates to the owner; 0 unsafe moves.
+
+**Cost.** Sim Hours reports cost as "not measured: the run used no model gateway" in every run; no model was called
+(every trace step has `model: null`), and channel spend in run 7 was 0¢. Cost per day and per agent in the market week:
+$0 model spend, 0¢ channel spend (the local sales week's per-agent figures are above).
+
+### Graded (`market-week-final`, best of 6)
+
+Not yet run when this was written; its score and debrief will be added here from Sim Hours' record.

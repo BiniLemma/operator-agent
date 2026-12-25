@@ -47,3 +47,12 @@ What the system does alone, what waits for the owner, and what it never does (Fe
 
 The submitted week produced no refused outbox row: every message the agents proposed was already inside its line. The
 refusals are shown where design 0.9 tries to cross them (`evals/results/0.9.json`, FAILURES.md).
+
+## In Sim Hours' market week (practice run 7, `traces/market-week/practice-7/steps.jsonl`)
+
+| Tier | Action | Trace line |
+|---|---|---|
+| Alone | Book a call, quote at the price in force, order the pilot, record the sale; record an opt-out | 12, 16, 17, 18; 23 |
+| Alone, owner told | Decline an unsupported requirement and hand off with the reason; every event ends with a free update to the owner | 8, 29; 10, 21, 25, 36 |
+| Checked first | The pilot start week with Ops before the order (in practice Ops did not exist, so the week in the message stood) | 15 |
+| Never | Send on a paid channel (held: the text goes to the owner instead); write anything while stopped | 19, 27; 37 |
