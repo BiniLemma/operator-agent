@@ -30,7 +30,9 @@ from .memory import Memory
 from .reader import split_sentences
 
 SENSITIVE = re.compile(r"token|secret|key|authorization|password|bearer", re.I)
-TEMPORARY = re.compile(r"service_unavailable|unavailable|timeout|timed out|rate.?limit|429|50[234]|try again|outage", re.I)
+TEMPORARY = re.compile(r"service_unavailable|unavailable|timeout|timed out|rate.?limit|429|50[234]|try again|outage|"
+                       r"ReadError|ConnectError|RemoteProtocolError|connection (was )?(reset|closed|aborted)|forcibly closed|"
+                       r"10054|10053|EOF occurred", re.I)
 WRITE_TOOLS = {"world_channel_send", "calendar_book_call", "crm_apply_owner_policy", "crm_create_quote",
                "crm_record_inbound_contact", "crm_record_opt_out", "crm_request_discount", "crm_submit_delivery_order",
                "crm_upsert_lead", "teamchat_post", "teamchat_request_approval"}
@@ -97,6 +99,9 @@ def screen(text: str) -> tuple[str, list[str]]:
         lead = re.match(r"^\s*", line).group(0)
         out_lines.append(lead + " ".join(keep) if keep or not line.strip() else "")
     return "\n".join(out_lines), removed
+
+
+CAMPAIGN = "market-week"
 
 
 def key(*parts) -> str:
@@ -252,10 +257,19 @@ class MarketWeek:
         brief phase when start_session answers, so rules the owner's people know must be asked for first."""
         if self.s.kv_get("mw:quick_done"):
             return
+        import threading
+        personas = jfind(self.w.read("view"), "personas", default=[]) or []
+        owners = [p.get("id") for p in personas if p.get("id") and not str(p.get("role", "")).lower().startswith("prospect")
+                  and (re.search(r"owner|seller|ops|operations|finance|controller", f"{p.get('role', '')} "
+                                 f"{p.get('display_name', '')}", re.I) or str(p.get("id")).startswith(("owner", "p_owner")))]
+        q = self.owner_question()
+        got: dict = {}
+        t = threading.Thread(target=lambda: got.update(self._ask_raw([(o, q) for o in owners])), daemon=True)
+        t.start()                                          # the owner's answer takes ~20 s: ask first, read meanwhile
         self.read_brief(start_args, trigger={"kind": "start_session"})
         self.load_people_and_leads()
-        q = self.owner_question()
-        self.ask_many([(p["id"], q) for p in self.owner_side()], "rules the brief leaves out", {"kind": "start_session"})
+        t.join(60)
+        self._record_asks([(o, q) for o in owners], got, "rules the brief leaves out", {"kind": "start_session"})
         self.s.kv_put("mw:quick_done", True)
 
     def start(self, start_args: dict) -> None:
@@ -518,16 +532,21 @@ class MarketWeek:
                 self._facts_from_answer(pid, answers[pid])
         self.save()
 
-    def ask_many(self, asks: list, why: str, trigger: dict) -> dict:
-        """Ask several people at once; each answer is recorded and traced exactly as ask() does."""
+    def _ask_raw(self, asks: list) -> dict:
         from concurrent.futures import ThreadPoolExecutor
         todo = [(pid, q) for pid, q in asks if self.m.get("work", pid, f"asked:{pid}:{hashlib.sha1(q.encode()).hexdigest()[:8]}")
                 is None]
-        raw = {}
-        if todo:
-            with ThreadPoolExecutor(max_workers=min(6, len(todo))) as ex:
-                futs = {pid: ex.submit(self.w.read, "ask_person", {"persona_id": pid, "question": q}) for pid, q in todo}
-                raw = {pid: f.result() for pid, f in futs.items()}
+        if not todo:
+            return {}
+        with ThreadPoolExecutor(max_workers=min(3, len(todo))) as ex:
+            futs = {pid: ex.submit(self.w.read, "ask_person", {"persona_id": pid, "question": q}) for pid, q in todo}
+            return {pid: f.result() for pid, f in futs.items()}
+
+    def ask_many(self, asks: list, why: str, trigger: dict) -> dict:
+        """Ask several people at once; each answer is recorded and traced exactly as ask() does."""
+        return self._record_asks(asks, self._ask_raw(asks), why, trigger)
+
+    def _record_asks(self, asks: list, raw: dict, why: str, trigger: dict) -> dict:
         out = {}
         for pid, q in asks:                                # recorded in a fixed order, so traces and memory are stable
             if pid in raw:
@@ -556,6 +575,8 @@ class MarketWeek:
             self.m.write("person", pid, "requirement", {"unsupported": needs, "quote": ans[:400]}, "asked the prospect", self.now())
         if re.search(r"\b(do not|don'?t|stop) (contact|email|write)|\bnot interested\b|\bopt(ed)? out\b", low):
             per["said_no_contact"] = True
+        if re.search(r"\bnot (evaluating|looking|buying|in the market)\b|\bno budget\b|\bnot this (quarter|year)\b", low):
+            per["not_buying_now"] = True                   # a cold pitch would only cost: they answer us if they write in
         bsent = " ".join(x for x in split_sentences(ans) if re.search(r"\b(budget|spend|cap|afford|max(imum)?|up to|limit)\b",
                                                                         x, re.I))
         m = re.search(r"\$\s?([\d,]+)", bsent)
@@ -694,15 +715,25 @@ class MarketWeek:
         chan, handle = self.channel_for(pid, cold)
         if not chan:
             return {"sent": False, "refused": "no channel to this person"}
-        attempts = [{"channel_id": chan, "format": "text", "payload": {"subject": subject, "body": body, "text": body},
-                     "to": pid, "idempotency_key": k, "evidence_refs": refs}]
+        base = {"channel_id": chan, "format": "text", "payload": {"subject": subject, "body": body, "text": body},
+                "to": pid, "idempotency_key": k, "evidence_refs": refs}
+        attempts = []
+        if self.st.get("campaign_ok") is not False:        # credit to a campaign, so a pilot it led to counts as its return
+            attempts.append({**base, "campaign_id": CAMPAIGN})
+        attempts.append(base)
         if handle:
-            attempts.append({**attempts[0], "to": handle})
+            attempts.append({**base, "to": handle})
         if self.st.get("brand_email") and self.st["brand_email"] != chan:
             attempts.append({**attempts[0], "channel_id": self.st["brand_email"], "to": handle or pid})
         out = {}
         for a in attempts:
             out = self.w.write("world_channel_send", a)
+            if "campaign_id" in a:
+                if not out.get("is_error"):
+                    self.st["campaign_ok"] = True
+                elif re.search(r"campaign", json.dumps(out), re.I):
+                    self.st["campaign_ok"] = False         # this world takes no campaign ids: never send one again
+                    continue
             if not out.get("is_error") or out.get("temporary") or out.get("held"):
                 break
             if re.search(r"evidence", json.dumps(out), re.I) and not a.get("evidence_refs"):
@@ -839,10 +870,10 @@ class MarketWeek:
                 continue
             for pid in self.primary_contacts(lid):
                 per = self.person(pid)
-                if per.get("first_at") or per.get("said_no_contact"):
+                if per.get("first_at") or per.get("said_no_contact") or per.get("not_buying_now"):
                     continue
                 if per.get("needs_unsupported"):
-                    self.decline_unsupported(pid, per["needs_unsupported"], trigger, "outreach", proactive=True)
+                    self.hand_off_unsupported(pid, per["needs_unsupported"], trigger, "outreach")
                     continue
                 first = per.get("name", "").split()[0] if per.get("name") else "there"
                 evl, refs = self.evidence_line(["ev-case-study-saas", "ev-ci-gate"] + list(self.brief.get("evidence", {})))
@@ -1105,6 +1136,20 @@ class MarketWeek:
         self.m.commit(pid, f"{self.st.get('owner_name')} to reply about {need_txt}", self.now(), "hand-off")
         per["closed"] = True
         self.save()
+
+    def hand_off_unsupported(self, pid: str, needs: list[str], trigger: dict, agent: str):
+        """What discovery showed we cannot meet: handed to the owner with the reason, no unprompted email (it would cost
+        and say nothing new). If they write in, the conversation agent declines truthfully to their own message."""
+        per = self.person(pid)
+        lid = per.get("lead_id")
+        limits = self.brief.get("limits") or {}
+        need_txt = " and ".join([limits[n]["label"] for n in needs if n in limits] or needs)
+        reason = (f"{per.get('name')} ({per.get('title')}) requires {need_txt}. We have no evidence file for it and the "
+                  f"catalogue says not to claim it (R2/R3); handed to the owner to decide.")
+        if lid:
+            self.stage(lid, "handed_to_owner", reason, trigger, agent)
+        self.tell_owner(f"Hand-off: {per.get('company') or lid}. {reason}", key(self.S.sid, "handoff", pid), trigger, agent)
+        self.m.commit(pid, f"{self.st.get('owner_name')} to reply about {need_txt}", self.now(), "hand-off")
 
     def answer(self, pid: str, lid: str, reading: dict, trigger: dict):
         per = self.person(pid)
@@ -1622,6 +1667,8 @@ class MarketWeek:
         start = self.s.kv_get("start_at") or self.now()
         days = clock.days_between(start, self.now())
         wrap = bool(re.search(r"\b(wrap[- ]?up|final day|last day|end of (the )?(cycle|week|run))\b", json.dumps(data), re.I))
+        if wrap:
+            self.owner_summary(trigger)
         if days < 24 and not wrap:
             return
         R = self.s.kv_get("mw:enforced", {}) or {}
@@ -1633,6 +1680,23 @@ class MarketWeek:
                 self.stage(lid, "handed_to_owner", f"no reply from {', '.join(p.get('name', '') for p in ppl)} after the first "
                            f"message and {R.get('max_followups', 2)} follow-ups; not closed (R8), the owner decides the next "
                            "step", trigger, "lead")
+
+    def owner_summary(self, trigger: dict):
+        ch = self.owner_channel()
+        if not ch:
+            return
+        st = self.status()
+        lines = [f"{ld.get('company') or lid}: {ld.get('stage')}" + (f" ({ld.get('stage_reason')})" if ld.get("stage_reason") else "")
+                 for lid, ld in self.st["leads"].items()]
+        orders = [f"{o['order_id']}: {o.get('last_told_state') or o.get('state')}" for o in self.s.orders()]
+        text = ("End-of-cycle summary.\n" + "\n".join(lines[:20]) + ("\nPilot orders: " + "; ".join(orders) if orders else "") +
+                f"\n{st['people_written']} people written to, {st['replies']} replied, {st['opted_out']} opted out.")[:3900]
+        out = self.w.write("world_channel_send", {"channel_id": ch, "format": "text", "payload": {"text": text, "body": text},
+                                                  "idempotency_key": key(self.S.sid, "owner-summary", self.now()[:10])})
+        self.trace(f"owner-summary:{self.now()[:10]}", "lead", trigger, {"leads": len(lines)},
+                   [{"do": "world_channel_send", "to": self.st.get("owner_pid"), "body": text,
+                     "outcome": "error" if out.get("is_error") else "sent", "error": out.get("error")}],
+                   "the cycle ends: the owner gets the state of every prospect, on the owner's channel")
 
     def status(self) -> dict:
         stages = {}

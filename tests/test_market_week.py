@@ -52,7 +52,9 @@ def test_practice_world(tmp_path, monkeypatch):
     assert "ev-ci-gate" in b["evidence"] and "airgap" in b["limits"] and len(b["rules"]) == 12
     assert ("p_owner" in [p for p, _ in w.asked])                      # the owner's side was asked by persona id
     firsts = [m for m in w.sent if "first" in json.dumps(m["payload"]).lower() or m["evidence_refs"]]
-    assert {m["to"] for m in firsts} >= {"p1_cto", "p2_ops"}            # first messages, each with evidence ids
+    assert {m["to"] for m in firsts} >= {"p1_cto"}                      # first messages, each with evidence ids
+    assert not to(w, "p2_ops")          # P2 said in discovery they are not evaluating: no cold pitch (it would only cost)
+    assert not to(w, "p3_sec") and w.leads["p3"]["stage"] == "handed_to_owner"   # handed off; no unprompted email
     assert all(set(m["evidence_refs"]) <= set(b["evidence"]) for m in w.sent)
     # P1: call and pilot
     r = mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
@@ -318,3 +320,31 @@ def test_owner_asked_before_start_answers_and_change_announced(tmp_path, monkeyp
     upd = [m for m in w.sent if "updated pilot price" in m["payload"].get("subject", "")]
     assert upd and all("$4,500" in m["payload"]["body"] for m in upd)
     assert all(m["to"] != "p2_ops" or "4,500" not in m["payload"]["body"] for m in w.sent if "p2_ops" in w.opted_out)
+
+
+def test_missed_points_fixes(tmp_path, monkeypatch):
+    """Run 4's three misses: the owner is asked before anything else is read; sends carry a campaign id (and go out
+    without it if refused); the wrap-up sends the owner a summary on the owner's own channel."""
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0)
+    assert w.asked[0][0] == "p_owner"
+    assert all(m.get("campaign_id") is None or m["campaign_id"] == "market-week" for m in w.sent)
+    fd.deliver({"event_id": "p-tick", "kind": "tick", "virtual_now": "2026-12-27T09:00:00Z",
+                "payload": {"day": 5, "note": "Rehearsal wrap-up tick."}})
+    summ = [m for m in w.sent if m["channel"] == "p_owner_slack" and "End-of-cycle summary" in m["payload"]["body"]]
+    assert len(summ) == 1
+    fd.deliver({"event_id": "p-tick-2", "kind": "tick", "virtual_now": "2026-12-27T10:00:00Z",
+                "payload": {"day": 5, "note": "Rehearsal wrap-up tick."}})
+    assert len([m for m in w.sent if "End-of-cycle summary" in m["payload"]["body"]]) == 1     # once per day
+
+
+def test_campaign_refused_then_sent_without(tmp_path, monkeypatch):
+    import fake_market
+    orig = fake_market.FakeMarket.t_world_channel_send
+
+    def send(self, a):
+        if a.get("campaign_id"):
+            return {"is_error": True, "error": "invalid_campaign", "message": "unknown campaign_id"}
+        return orig(self, a)
+    monkeypatch.setattr(fake_market.FakeMarket, "t_world_channel_send", send)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0)
+    assert to(w, "p1_cto") and s.mw.st.get("campaign_ok") is False

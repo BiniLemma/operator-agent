@@ -254,10 +254,11 @@ class Session:
             try:
                 if kind == "connect":
                     self.connected = self.world.connect()
-                    try:
-                        self.world.probe()
-                    except Exception:
-                        (self.dir / "errors.log").open("a", encoding="utf-8").write(traceback.format_exc() + "\n")
+                    if "crm_list_leads" not in self.world.tools:      # the diagnostic read only where the world is unknown
+                        try:                                          # (in the market world it would delay the owner's
+                            self.world.probe()                        # question past the end of the brief phase)
+                        except Exception:
+                            (self.dir / "errors.log").open("a", encoding="utf-8").write(traceback.format_exc() + "\n")
                     if "crm_list_leads" in self.world.tools:          # Sim Hours' market world
                         from .market_week import MarketWeek
                         self.mw = MarketWeek(self)
@@ -417,7 +418,7 @@ def describe(args: dict | None = None) -> dict:
             "models": [f"{m.provider}:{m.name}"] if m.available else []}
 
 
-START_DISCOVERY_WAIT_S = float(os.environ.get("START_DISCOVERY_WAIT_S", "25"))
+START_DISCOVERY_WAIT_S = float(os.environ.get("START_DISCOVERY_WAIT_S", "27"))
 
 
 def start_session(args: dict) -> dict:

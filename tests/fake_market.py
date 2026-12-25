@@ -124,7 +124,7 @@ class FakeMarket:
         if getattr(self, "require_evidence", False) and not a.get("evidence_refs"):
             return {"is_error": True, "error": "evidence_required", "message": "this channel requires evidence_refs"}
         self.sent.append({"to": to, "channel": a["channel_id"], "payload": a.get("payload"), "evidence_refs": a.get("evidence_refs"),
-                          "key": a["idempotency_key"]})
+                          "key": a["idempotency_key"], "campaign_id": a.get("campaign_id")})
         return {"message_id": f"m{len(self.sent)}"}
 
     def t_calendar_book_call(self, a):
