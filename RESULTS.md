@@ -26,6 +26,8 @@ or an influencer at a team a product fits; it is counted once per team.
 | 3 | 8 | 4.5 |
 | 4 | **9** | 6.0 |
 
+**How to read this against the target.** The goal was 6 qualified calls and 1 paid pilot in four weeks; the week ended at 9 calls and 2 pilots ordered, and the straight line to 6 was passed by the end of week 2. This shows the system reaching the target **in my simulated market** (seed 1, the owner's script, three crashes). It is demonstrated progress, not proof that a real market would answer the same way: the market's people are my scripts (CLAIMS G2), and the market it had not seen (Sim Hours) is reported separately below.
+
 10 calls in all (Lumen booked two people, Sara and Kofi). **Paid pilots: 2 ordered**, Lumen Freight (`PO-5954951533e7`,
 ordered day 5, live) and Orchard Labs (`PO-5912bfc60606`, ordered day 24 once the Lumen pilot was live, R9; at
 "testing" when the week ended). The goal was never at risk, so the at-risk note was never sent.

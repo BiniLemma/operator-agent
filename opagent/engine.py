@@ -333,8 +333,11 @@ class Engine:
             out["outcome"] = "commitments closed"
             return out
         if kind == "approval":
-            v = self.policy.check(a["policy_action"])
+            v = self.policy.check(a["policy_action"])         # "wait" is what an approval is for; "never" stops it
             out["policy"] = v.as_dict()
+            if v.tier == "never":
+                out["outcome"] = "refused (never)"
+                return out
             new = self.s.approval_put(a["approval_id"], a["kind"], a["prospect_id"], a.get("person_id"), a["payload"], at)
             if new:
                 self.w.request_approval(a["approval_id"], a["kind"], a["payload"], at)
@@ -344,6 +347,9 @@ class Engine:
         if kind == "tell_owner":
             v = self.policy.check(a["policy_action"])
             out["policy"] = v.as_dict()
+            if v.tier == "never":
+                out["outcome"] = "refused (never)"
+                return out
             self.s.note_owner(at, a["kind"], a["text"], a.get("ref", ""))
             self.w.tell_owner(a["text"], at)
             out["outcome"] = "owner told"

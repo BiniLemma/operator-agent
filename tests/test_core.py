@@ -338,3 +338,20 @@ def test_every_agent_action_reads_its_tier_first(env, tmp_path):
         out = eng.apply("conversation", a, at, f"s{i}", 0)
         assert out["policy"]["tier"] == "never" and out["outcome"].startswith("refused"), (a["do"], out)
     assert Memory(s).get("person", "ann", "k") is None and s.person("bo") is None
+
+
+def test_approval_and_owner_message_stop_on_never(env, tmp_path):
+    """An approval request and a message to the owner read their tier first; `never` stops them before anything is
+    stored or sent (`wait` is what an approval is for, so it does not stop one)."""
+    from opagent.engine import Engine
+    reg, s = env
+    reg = copy.deepcopy(reg)
+    reg.owner["policy"]["offer_discount"] = "never"
+    reg.owner["policy"]["hand_to_owner"] = "never"
+    eng = Engine(reg, s, world=None, run_dir=tmp_path / "tr", run_id="t", start_at="2027-01-04T08:00:00")
+    at = "2027-01-04T09:00:00"
+    out = eng.apply("conversation", {"do": "approval", "policy_action": "offer_discount", "approval_id": "a1", "kind": "discount",
+                                     "prospect_id": "acme", "person_id": "ann", "payload": {}}, at, "s1", 0)
+    assert out["outcome"] == "refused (never)" and not s.approvals("pending")
+    out = eng.apply("conversation", {"do": "tell_owner", "policy_action": "hand_to_owner", "kind": "handoff", "text": "x"}, at, "s2", 0)
+    assert out["outcome"] == "refused (never)"

@@ -28,6 +28,8 @@ The cost of each fix, from the interim world's design notes, and what the runs s
 
 ## Failures found while building, with before and after
 
+How each before-and-after isolates its fix: both sides run the same scenario on the same seeds (1, 2 and 3), and the only difference is the fix itself, the commit before it against the fix commit (`evals/before_after.py`, which checks out both with git), or, for the offer budget whose fix predates the first commit, today's build with that one value set back. The measure is the thing the fix was meant to remove, counted in each run's own trace or database, and the runs also report sends, calls and orders so a fix that changed behaviour would show. Results: `evals/results/history/before-after-repeated.json`.
+
 | What | How it was found | Before | Fix | After |
 |---|---|---|---|---|
 | A reply recorded but the person not marked replied, after a crash between the two | the submitted week run with a crash at the first reply (`--crash after_record_before_ack@reply`) produced 2 chasers and 1 lost reply in design 1.0 | `evals/results/history/1.0-before-reply-mark-fix-50c2b0e.json`: `interim-s2` **2/3 seeds** | mark the person replied again when the recorded reply is dispatched (`engine.dispatch`), commit `9fc7bbd` | `…after-reply-mark-fix-9fc7bbd.json`: **3/3** |
