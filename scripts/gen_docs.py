@@ -49,7 +49,7 @@ def offer(reg: Registry) -> str:
 def rules(reg: Registry) -> str:
     o = reg.owner
     out = [HEAD + "# RULES", "", f"The owner's rules, from `registry/owner.yaml` (version {o['version']}). Each names its owner "
-           "and its scope. The policy check (`opagent/policy.py`) applies them before every action and again when a message "
+           "and its scope. The policy check (`opagent/policy.py`) applies them before every action that changes something outside the agent's notes (sends, calls, approvals, orders, owner messages, state changes, opt-outs, forgetting) and again when a message "
            "leaves the outbox; `evals/cases/rules.yaml` has a case for each rule a run can show.", "",
            f"**Goal.** {o['goal']['text']} Measure: `{o['goal']['measure']}`, target {o['goal']['target']} in "
            f"{o['goal']['weeks']} weeks. At risk when {o['goal']['at_risk_when']}.", "",

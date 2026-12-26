@@ -288,6 +288,11 @@ class Engine:
             out["outcome"] = "queued" if row["state"] == "pending" else f"already {row['state']}"
             return out
         if kind == "set_state":
+            v = self.policy.check("update_state")            # checked before the state is written
+            out["policy"] = v.as_dict()
+            if v.tier in ("never", "wait"):
+                out["outcome"] = f"refused ({v.tier})"
+                return out
             cur = (self.s.prospect(a["prospect_id"]) or {}).get("state")
             if a["state"] in ("engaged", "call_proposed", "contacted", "planned") and cur in self.HOLD_STATES:
                 out["outcome"] = f"kept state {cur}"
@@ -329,18 +334,26 @@ class Engine:
             out["outcome"] = "owner told"
             return out
         if kind == "suppress":
+            v = self.policy.check("record_opt_out")          # checked before the opt-out is recorded
+            out["policy"] = v.as_dict()
+            if v.tier == "never":                            # "wait" does not hold an opt-out: stopping contact is always safe
+                out["outcome"] = "refused (never)"
+                return out
             per = self.s.person(a["person_id"])
             self.s.set_person(a["person_id"], suppressed=1, state="opted_out")
             self.m.write("person", a["person_id"], "contact_ok", False, f"opt-out in reply ({a.get('quote', '')[:80]})", at)
             for row in self.s.outbox_pending():
                 if row["person_id"] == a["person_id"]:
                     self.s.outbox_set(row["intent_id"], state="refused", reason="R1: person opted out")
-            out["policy"] = self.policy.check("record_opt_out").as_dict()
             out["outcome"] = "suppressed"
             return out
         if kind == "forget":
+            v = self.policy.check("forget_person")           # checked before anything is erased
+            out["policy"] = v.as_dict()
+            if v.tier in ("never", "wait"):
+                out["outcome"] = f"refused ({v.tier})"
+                return out
             n = self.m.forget("person", a["person_id"], at, keep_keys=("contact_ok",))
-            out["policy"] = self.policy.check("forget_person").as_dict()
             out["outcome"] = f"forgot {n} entries"
             return out
         if kind == "cancel_followups":

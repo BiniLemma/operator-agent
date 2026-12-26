@@ -23,6 +23,7 @@ policy:
   flag_injection: act_and_tell
   forget_person: act_and_tell
   record_opt_out: act
+  update_state: act
   offer_discount: wait
   custom_price: wait
   new_template: wait

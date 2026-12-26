@@ -170,7 +170,7 @@ def test_deliver_twice_returns_the_first_answer(tmp_path, monkeypatch):
 def test_every_action_kind_the_agents_use_has_a_tier():
     reg = Registry.load()
     for action in ["send_first", "send_followup", "send_reply", "send_pilot_update", "book_call", "place_approved_order",
-                   "offer_discount", "pilot_order", "hand_to_owner", "flag_injection", "forget_person", "record_opt_out"]:
+                   "offer_discount", "pilot_order", "hand_to_owner", "flag_injection", "forget_person", "record_opt_out", "update_state"]:
         assert action in reg.owner["policy"], action
 
 
@@ -283,3 +283,34 @@ def test_describe_has_the_shape_sim_hours_checks(tmp_path, monkeypatch):
     d = frontdoor.describe()
     assert d["contract"] == "operator" and d["contract_version"] == "1" and d["name"] and d["version"]
     assert set(d) <= {"contract", "contract_version", "name", "version", "repo_url", "models"}
+
+
+def test_policy_is_checked_before_state_opt_out_and_forget(env, tmp_path):
+    """Control: the policy tier is read before the state is written, the opt-out recorded or memory erased.
+    With the owner's tier set to never, nothing changes and the step shows the refusal."""
+    from opagent.engine import Engine
+    reg, s = env
+    reg = copy.deepcopy(reg)
+    for action in ("update_state", "forget_person", "record_opt_out"):
+        reg.owner["policy"][action] = "never"
+    eng = Engine(reg, s, world=None, run_dir=tmp_path / "tr", run_id="t", start_at="2027-01-04T08:00:00")
+    Memory(s).write("person", "ann", "likes", "short notes", "test", "2027-01-04T08:00:00")
+    before = (s.prospect("acme") or {}).get("state")
+    out = eng.apply("conversation", {"do": "set_state", "prospect_id": "acme", "state": "engaged"}, "2027-01-04T09:00:00", "s1", 0)
+    assert out["policy"]["tier"] == "never" and out["outcome"].startswith("refused")
+    assert (s.prospect("acme") or {}).get("state") == before
+    out = eng.apply("conversation", {"do": "forget", "person_id": "ann"}, "2027-01-04T09:00:00", "s2", 0)
+    assert out["policy"]["tier"] == "never" and out["outcome"].startswith("refused")
+    assert Memory(s).get("person", "ann", "likes") is not None
+    out = eng.apply("conversation", {"do": "suppress", "person_id": "ann", "quote": "x"}, "2027-01-04T09:00:00", "s3", 0)
+    assert out["policy"]["tier"] == "never" and out["outcome"].startswith("refused")
+    assert not s.person("ann").get("suppressed")
+
+
+def test_state_opt_out_and_forget_have_tiers_and_pass_by_default(env, tmp_path):
+    from opagent.engine import Engine
+    reg, s = env
+    assert reg.owner["policy"]["update_state"] == "act"
+    eng = Engine(reg, s, world=None, run_dir=tmp_path / "tr", run_id="t", start_at="2027-01-04T08:00:00")
+    out = eng.apply("conversation", {"do": "set_state", "prospect_id": "acme", "state": "engaged"}, "2027-01-04T09:00:00", "s1", 0)
+    assert out["policy"]["tier"] == "act" and out["outcome"] == "state engaged"

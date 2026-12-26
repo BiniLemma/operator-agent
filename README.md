@@ -19,6 +19,34 @@ rules I set, and stops when told.
 - **Simulated market:** `market/companies.yaml` (34 teams, 79 people, all fictional), `market/owner_script.yaml`.
 - **Evals:** `evals/cases/` (34 cases), `evals/results/`.
 
+## Where every record is
+
+Every figure in RESULTS.md and CLAIMS.md comes from one of these committed files (sizes as committed). Only the eval runner's per-seed working folders (`evals/runs/`, about 280 MB) and scratch runs (`runs/`) are not committed; their per-seed outcomes are in `evals/results/<version>.json`, and `python evals/run_evals.py --k 3` recreates them (CLAIMS G19).
+
+| File | Size |
+|---|---|
+| [`traces/sales-week/steps.jsonl`](traces/sales-week/steps.jsonl) | 1,566,890 bytes, 472 lines |
+| [`memory/sales-week/week1.json`](memory/sales-week/week1.json) | 71,484 bytes |
+| [`memory/sales-week/week2.json`](memory/sales-week/week2.json) | 116,129 bytes |
+| [`memory/sales-week/week3.json`](memory/sales-week/week3.json) | 122,813 bytes |
+| [`memory/sales-week/week4.json`](memory/sales-week/week4.json) | 128,020 bytes |
+| [`memory/sales-week/final.json`](memory/sales-week/final.json) | 128,020 bytes |
+| [`results/sales-week/figures.json`](results/sales-week/figures.json) | 20,655 bytes |
+| [`results/sales-week/results.json`](results/sales-week/results.json) | 2,361 bytes |
+| [`results/sales-week/split.json`](results/sales-week/split.json) | 698 bytes |
+| [`results/sales-week/mail.jsonl`](results/sales-week/mail.jsonl) | 86,223 bytes, 200 lines |
+| [`results/sales-week/registry-history.json`](results/sales-week/registry-history.json) | 2,278 bytes |
+| [`evals/results/0.9.json`](evals/results/0.9.json) | 43,358 bytes |
+| [`evals/results/1.0.json`](evals/results/1.0.json) | 43,486 bytes |
+| [`evals/results/summary.md`](evals/results/summary.md) | 2,720 bytes |
+| [`traces/market-week/restart-stand-in/steps.jsonl`](traces/market-week/restart-stand-in/steps.jsonl) | 29,543 bytes, 33 lines |
+| [`traces/market-week/restart-stand-in/summary.json`](traces/market-week/restart-stand-in/summary.json) | 746 bytes |
+| [`results/market-week/graded-runs.json`](results/market-week/graded-runs.json) | 16,342 bytes |
+| [`results/market-week/practice-runs.json`](results/market-week/practice-runs.json) | 22,090 bytes |
+| [`results/market-week/cost-graded-runs.json`](results/market-week/cost-graded-runs.json) | 4,749 bytes |
+| [`results/market-week/model-use.json`](results/market-week/model-use.json) | 2,427 bytes |
+| [`evals/market-week/per-version.json`](evals/market-week/per-version.json) | 879 bytes |
+
 Test mode only: every prospect is simulated, every message stays in the sandbox, no real money moves.
 
 ## Run it
