@@ -47,7 +47,7 @@
    "fix": "Agent actions ran without, or before, their policy tier",
    "measure": "actions in the trace with no policy tier",
    "before_commit": "1d7469e",
-   "after_commit": "the commit that adds this file (policy read first for every agent action)",
+   "after_commit": "6c45e04 (policy read first for every agent action)",
    "seeds": [
     1,
     2,
@@ -95,6 +95,48 @@
      "sends": 223,
      "calls": 12,
      "orders": 3
+    }
+   ]
+  },
+  {
+   "fix": "The conversation agent's offer cut by its context budget",
+   "measure": "whether the four-week sales week finishes, and the step where it stops",
+   "before_commit": "HEAD with the offer budget set back to 300 tokens (re-created: the fix predates the first commit)",
+   "after_commit": "HEAD (offer budget 1,900 tokens, set from measurement)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "before": [
+    {
+     "finished": false,
+     "steps": 51,
+     "stopped_with": "KeyError: 'answer block a-close is not in the delivery-harness offer in this context (cut by its budget?)'"
+    },
+    {
+     "finished": false,
+     "steps": 51,
+     "stopped_with": "KeyError: 'answer block a-unsure is not in the delivery-harness offer in this context (cut by its budget?)'"
+    },
+    {
+     "finished": false,
+     "steps": 51,
+     "stopped_with": "KeyError: 'answer block a-unsure is not in the delivery-harness offer in this context (cut by its budget?)'"
+    }
+   ],
+   "after": [
+    {
+     "finished": true,
+     "steps": 472
+    },
+    {
+     "finished": true,
+     "steps": 488
+    },
+    {
+     "finished": true,
+     "steps": 521
     }
    ]
   }

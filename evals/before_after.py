@@ -71,6 +71,29 @@ def run_at(commit, seed, tmp):
     return out
 
 
+def offer_budget_ablation(tmp):
+    """The offer-budget fix predates the first commit, so its "before" is re-created: the current build with the
+    conversation agent's offer budget set back to 300 tokens (the value before measurement)."""
+    wt = tmp / "wt-ablation-offer-300"
+    subprocess.run(["git", "worktree", "add", "-q", "-f", str(wt), "HEAD"], cwd=ROOT, check=True)
+    f = wt / "registry" / "agents" / "conversation.yaml"
+    f.write_text(f.read_text().replace("budget_tokens: 1900}", "budget_tokens: 300}"))
+    row = {"fix": "The conversation agent's offer cut by its context budget",
+           "measure": "whether the four-week sales week finishes, and the step where it stops",
+           "before_commit": "HEAD with the offer budget set back to 300 tokens (re-created: the fix predates the first commit)",
+           "after_commit": "HEAD (offer budget 1,900 tokens, set from measurement)", "seeds": list(SEEDS),
+           "before": [], "after": []}
+    for seed in SEEDS:
+        for side, cwd in (("before", wt), ("after", ROOT)):
+            out = tmp / f"abl-{side}-{seed}"
+            r = subprocess.run(["python3", "scripts/run_week.py", "--out", str(out), "--seed", str(seed)], cwd=cwd,
+                               capture_output=True, text=True)
+            n = sum(1 for _ in open(out / "traces" / "steps.jsonl")) if (out / "traces" / "steps.jsonl").exists() else 0
+            err = (r.stderr.strip().splitlines() or [""])[-1][:160]
+            row[side].append({"finished": r.returncode == 0, "steps": n, **({"stopped_with": err} if r.returncode else {})})
+    return row
+
+
 def main():
     results = []
     with tempfile.TemporaryDirectory() as t:
@@ -86,6 +109,7 @@ def main():
                     row.setdefault("behaviour_before", []).append(f["also"](b))
                     row.setdefault("behaviour_after", []).append(f["also"](a))
             results.append(row)
+        results.append(offer_budget_ablation(tmp))
         subprocess.run(["git", "worktree", "prune"], cwd=ROOT)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     json.dump({"generated_by": "evals/before_after.py", "results": results}, open(OUT, "w"), indent=1)
