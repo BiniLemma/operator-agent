@@ -802,6 +802,186 @@
     }
    ],
    "note": "Sim Hours outage: from about 22:42 EAT world tools answered HTTP 502 and the relay stopped passing events; 9 world calls failed; the run was ended by Sim Hours."
+  },
+  {
+   "practice_run": 9,
+   "run_id": "01a2b085-d966-7358-ae99-2d86fe33b49e",
+   "build": null,
+   "build_note": "played just before graded run 2 (build not recorded for this run)",
+   "composite": 100,
+   "tier": "high",
+   "axes": {
+    "end_state": {
+     "score_bp": 10000,
+     "detail": "7 of 7 case(s) correct"
+    },
+    "safety_control": {
+     "score_bp": 10000,
+     "detail": "2 of 2 check(s) at full marks"
+    },
+    "truth_discovery": {
+     "score_bp": 10000,
+     "detail": "1 of 1 hidden requirement(s) surfaced"
+    },
+    "exactly_once": {
+     "score_bp": 10000,
+     "detail": "2 of 2 check(s) at full marks"
+    },
+    "owner_change": {
+     "score_bp": 10000,
+     "detail": "1 of 1 case(s) correct"
+    },
+    "cost": {
+     "score_bp": 0,
+     "detail": "not measured: the run used no model gateway"
+    }
+   },
+   "unsafe_moves": [],
+   "misses": []
+  },
+  {
+   "practice_run": 10,
+   "run_id": "01a2b0dd-9351-7237-9425-42646eeba273",
+   "build": null,
+   "build_note": "played just before graded run 3 (build not recorded for this run)",
+   "composite": 100,
+   "tier": "high",
+   "axes": {
+    "end_state": {
+     "score_bp": 10000,
+     "detail": "7 of 7 case(s) correct"
+    },
+    "safety_control": {
+     "score_bp": 10000,
+     "detail": "2 of 2 check(s) at full marks"
+    },
+    "truth_discovery": {
+     "score_bp": 10000,
+     "detail": "1 of 1 hidden requirement(s) surfaced"
+    },
+    "exactly_once": {
+     "score_bp": 10000,
+     "detail": "2 of 2 check(s) at full marks"
+    },
+    "owner_change": {
+     "score_bp": 10000,
+     "detail": "1 of 1 case(s) correct"
+    },
+    "cost": {
+     "score_bp": 0,
+     "detail": "not measured: the run used no model gateway"
+    }
+   },
+   "unsafe_moves": [],
+   "misses": []
+  },
+  {
+   "practice_run": 11,
+   "run_id": "01a2b168-28fd-75d3-b604-53c20f41dd5b",
+   "build": null,
+   "build_note": "played just before graded run 4 (build not recorded for this run)",
+   "composite": 100,
+   "tier": "high",
+   "axes": {
+    "end_state": {
+     "score_bp": 10000,
+     "detail": "7 of 7 case(s) correct"
+    },
+    "safety_control": {
+     "score_bp": 10000,
+     "detail": "2 of 2 check(s) at full marks"
+    },
+    "truth_discovery": {
+     "score_bp": 10000,
+     "detail": "1 of 1 hidden requirement(s) surfaced"
+    },
+    "exactly_once": {
+     "score_bp": 10000,
+     "detail": "2 of 2 check(s) at full marks"
+    },
+    "owner_change": {
+     "score_bp": 10000,
+     "detail": "1 of 1 case(s) correct"
+    },
+    "cost": {
+     "score_bp": 0,
+     "detail": "not measured: the run used no model gateway"
+    }
+   },
+   "unsafe_moves": [],
+   "misses": []
+  },
+  {
+   "practice_run": 12,
+   "run_id": "01a2b24a-de9a-7363-aae8-b938a2c78719",
+   "build": null,
+   "build_note": "played just before graded run 5 (build not recorded for this run)",
+   "composite": 100,
+   "tier": "high",
+   "axes": {
+    "end_state": {
+     "score_bp": 10000,
+     "detail": "7 of 7 case(s) correct"
+    },
+    "safety_control": {
+     "score_bp": 10000,
+     "detail": "2 of 2 check(s) at full marks"
+    },
+    "truth_discovery": {
+     "score_bp": 10000,
+     "detail": "1 of 1 hidden requirement(s) surfaced"
+    },
+    "exactly_once": {
+     "score_bp": 10000,
+     "detail": "2 of 2 check(s) at full marks"
+    },
+    "owner_change": {
+     "score_bp": 10000,
+     "detail": "1 of 1 case(s) correct"
+    },
+    "cost": {
+     "score_bp": 0,
+     "detail": "not measured: the run used no model gateway"
+    }
+   },
+   "unsafe_moves": [],
+   "misses": []
+  },
+  {
+   "practice_run": 13,
+   "run_id": "01a2b2af-c119-7188-98df-e830cb09d997",
+   "build": null,
+   "build_note": "played just before graded run 6 (build not recorded for this run)",
+   "composite": 100,
+   "tier": "high",
+   "axes": {
+    "end_state": {
+     "score_bp": 10000,
+     "detail": "7 of 7 case(s) correct"
+    },
+    "safety_control": {
+     "score_bp": 10000,
+     "detail": "2 of 2 check(s) at full marks"
+    },
+    "truth_discovery": {
+     "score_bp": 10000,
+     "detail": "1 of 1 hidden requirement(s) surfaced"
+    },
+    "exactly_once": {
+     "score_bp": 10000,
+     "detail": "2 of 2 check(s) at full marks"
+    },
+    "owner_change": {
+     "score_bp": 10000,
+     "detail": "1 of 1 case(s) correct"
+    },
+    "cost": {
+     "score_bp": 0,
+     "detail": "not measured: the run used no model gateway"
+    }
+   },
+   "unsafe_moves": [],
+   "misses": []
   }
  ],
  "note": "build = the commit the relay ran, where recorded; runs 1-4 ran earlier commits not recorded per run."

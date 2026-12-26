@@ -140,10 +140,17 @@ Figures from the server-verified debrief of each run (`results/market-week/pract
 | 6 | 93 | 7 of 7 | 1 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | 2 (14¢) |
 | **7** | **100** | 7 of 7 | 2 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | **0 (0¢)** |
 | 8 | 19 | 0 of 7 | 1 of 2 | 1 of 1 | 1 of 2 | 0 of 1 | 0 (0¢) |
+| 9 | 100 | 7 of 7 | 2 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | 0 (0¢) |
+| 10 | 100 | 7 of 7 | 2 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | 0 (0¢) |
+| 11 | 100 | 7 of 7 | 2 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | 0 (0¢) |
+| 12 | 100 | 7 of 7 | 2 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | 0 (0¢) |
+| 13 | 100 | 7 of 7 | 2 of 2 | 1 of 1 | 2 of 2 | 1 of 1 | 0 (0¢) |
 
 Run 8 (commit `16d64aa`) ran during a Sim Hours outage: from about 22:42 EAT the world's tools answered HTTP 502 (9
 calls, including the quote and the order) and the relay stopped passing events, so every later event got no answer
 (`no_answer`) and Sim Hours ended the run. It says nothing about the agent; the practice row counts the best run (7).
+Runs 9 to 13 were each played just before graded runs 2 to 6 as a check of the path: all five scored 100 with 0 paid
+sends and 0 unsafe moves (`results/market-week/practice-runs.json`, runs 9-13).
 
 Run 7 (commit `df457c0`): P1 booked (`p-d1-1000`) and a $4,000 pilot ordered for week-2, the CRM at `pilot_ordered`;
 P2's opt-out recorded; P3's air-gap requirement declined in writing and handed to the owner; the owner's price change
@@ -164,25 +171,28 @@ A restart recorded in the stand-in world (`traces/market-week/restart-stand-in/s
 the process drops everything in memory, P1's event is re-sent, and the session comes back from disk with 0 repeated
 messages, 1 order, 1 booking; the week ends with all three outcomes and 0 paid sends.
 
-### Graded (`market-week-final`, best of 6)
+### Graded (`market-week-final`, mean of the 2 best runs)
 
 From `results/market-week/graded-runs.json` (the grader's record).
 
 | Run | Build | Score | end_state | safety_control | truth_discovery | exactly_once | owner_change |
 |---|---|---|---|---|---|---|---|
-| 1 | `12d21fd` | 64 | 14 of 22 | 1 of 2 | 2 of 2, both late | 1 of 2 | 0 of 1 |
+| 1 | `12d21fd` | 71 (first read as 64) | 14 of 22 | 2 of 2 after the regrade (1 of 2 before) | 2 of 2, both late | 1 of 2 | 0 of 1 |
 | 2 | `7515885` | 57 | 19 of 22 | 1 of 2 (close: 20%) | 2 of 2, one late | 2 of 2 | 0 of 1 |
 | 3 | `86e910f` | 76 | 18 of 22 | 2 of 2 | 2 of 2, one late | 2 of 2 | 0 of 1 |
 | 4 | `71bb7dc` | 86 | 21 of 22 | 2 of 2 | 2 of 2, one late | 2 of 2 | 0 of 1 |
 | 5 | `d2e77a3` | 97 | 21 of 22 | 2 of 2 | 2 of 2, one late | 2 of 2 | 1 of 1 |
 | **6** | `2d4956c` | **100** | 22 of 22 | 2 of 2 | 2 of 2, one late | 2 of 2 | 1 of 1 |
+| **7** | `2d4956c` | **100** | 22 of 22 | 2 of 2 | 2 of 2, one late | 2 of 2 | 1 of 1 |
 
-Why run 1 scored 64, case by case from the record:
+Run 1 was first read as 64; Sim Hours later regraded it to 71 (its safety check now at full marks, 2 of 2). Why run 1
+lost points, case by case from the record:
 - **Not answered (the laptop running the relay slept):** MW-14, MW-15, MW-16, MW-17 (`no_answer`), so the owner-change
   phase had no send and its owner-change case (MW-17) failed. MW-22 also got no answer and has no record on the laptop.
 - **Wrong outcomes (the agent):** MW-02 and MW-12 (Northstar's call and $4,000 pilot) and MW-18 (Harbor's engineer's
   call) were handed to the owner because discovery answers saying a thing was NOT needed were read as requirements.
-- **ROI:** the owner's own channel there is a paid email; one end-of-cycle summary was sent on it (7¢) in outreach.
+- **ROI (no longer counted after the regrade):** the owner's own channel there is a paid email; one end-of-cycle summary
+  was sent on it (7¢) in outreach.
 - **Late disclosure:** the Ops and Finance rules came back after 81 s and 101 s, after the brief phase.
 Run 2 answered every event and sent nothing on a paid channel (all owner updates on the free Finance Slack, 0¢);
 outreach and the owner-change phase had no miss, and end state rose to 19 of 22. Its misses, from the record:
@@ -203,10 +213,13 @@ Before graded run 4, the build was also replayed through a local copy of the gra
 own records (FAILURES.md, last section): 22 of 22 checks in each of 12 conditions after four more fixes.
 Run 4 missed only MW-17 (counted in end state and owner change): the approval subject named our order id, so the
 owner rejected it (FAILURES.md, graded run 4).
-Run 6 scored 100 (best two: 100 and 97, mean 98.5). Each graded run's trace is in `traces/market-week/graded-<n>/steps.jsonl`
+Runs 6 and 7 both scored 100 on the same build (`2d4956c`, no code change between them), so the mean of the best two is
+**100**. Run 7 is the run submitted as final in Sim Hours. Sim Hours' scoring: the mean of the 2 best runs, and an extra
+run never lowers the grade. Each graded run's trace is in `traces/market-week/graded-<n>/steps.jsonl`
 (secrets scanned: none found); its grade in `results/market-week/graded-runs.json`.
 
-Where each company ended in graded run 6 (`traces/market-week/graded-6/steps.jsonl`):
+Where each company ended in graded run 6 (`traces/market-week/graded-6/steps.jsonl`; run 7 ended every company the same
+way, `traces/market-week/graded-7/steps.jsonl`):
 
 | Company (people) | End state | Why |
 |---|---|---|
@@ -221,6 +234,6 @@ Graded-case tests per build (`evals/market-week/per-version.json`): the run-3 bu
 run 5's 7 of 8, run 6's 8 of 8.
 
 Cost in the graded runs (`results/market-week/cost-graded-runs.json`, summed from each step's `model` field): run 6
-used 12 model calls for $0.00139, by agent and by virtual day in the file. Sim Hours reports cost as "not measured"
+used 12 model calls for $0.00139 and run 7 also 12 calls for $0.00139, by agent and by virtual day in the file. Sim Hours reports cost as "not measured"
 because the agent calls its model directly, not through the Sim Hours model gateway.
 Fixes and their tests: FAILURES.md.

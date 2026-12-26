@@ -40,7 +40,7 @@ If a claim is not here, I am not making it.
 | # | Gap | Effect |
 |---|---|---|
 | G1 | **No model was used in the submitted sales week.** The model reads every reply only when `OPENROUTER_API_KEY` (or a Gemini key or a Sim Hours gateway) is set; it was not set for the recorded week, and the model path is tested with a stand-in model, not a live provider. | The week's cost is $0 and says nothing about model cost; that week's replies were read by plain code alone. |
-| G2 | **The simulated market is mine.** Its people are scripts in `market/companies.yaml` and `market/sim.py`; they recognise my own wording (for example "spending limit") when deciding what to reveal. | The market tests what I thought of; Sim Hours' market week is the real test. |
+| G2 | **The simulated market is mine.** Its people are scripts in `market/companies.yaml` and `market/sim.py`; they recognise my own wording (for example "spending limit") when deciding what to reveal. | The market tests what I thought of; Sim Hours' market week is the real test. Five things it caught that mine did not, and the design change for each, are in FAILURES.md (last section). |
 | G3 | Reading replies is keyword-based (`opagent/reader.py`). | Phrasings it does not know become "open question" and go to the owner (2 teams in the week). |
 | G4 | The learning loop changed the plan on day 15, after every team had been written to. | The change is recorded but had no measured effect on outcomes. |
 | G5 | ~~The operator contract's input fields were not published to me.~~ **Closed:** the front door passed Sim Hours' Check contract (10 of 10) and ran 7 practice runs (`results/market-week/practice-runs.json`). | — |
@@ -56,18 +56,33 @@ If a claim is not here, I am not making it.
 | G15 | **No outreach to prospects in the default build.** Prospects who never write in are never contacted; a held message reaches the owner, not the prospect, and P1's pilot confirmation and P3's written decline were held in run 7. | The grader scored this 100 in practice; a real owner would have to send those messages, or turn paid emails back on (`OPAGENT_PAID_SENDS=1`). |
 | G16 | The free-channel fallback and the hand-off on the last days of four weeks are tested only in the stand-in world; the practice world never needed them. | Unproven against Sim Hours until a world triggers them. |
 | G17 | Sim Hours reports cost "not measured": the market week's model calls (`google/gemini-2.5-flash-lite`, conversation role only) go straight to OpenRouter, not through its gateway. The cost is ours, from each step's `model` field (`results/market-week/model-use.json`): $0.0002-$0.0014 a run. An earlier version of this file said no model was used; that was wrong and is corrected here. | The grader cannot check our cost figure against its own; check it against the traces. |
-| G18 | Graded runs scored 64, 57, 76, 86, 97 and 100 (`results/market-week/graded-runs.json`, traces in `traces/market-week/graded-<n>/`); the best two (100, 97) give 98.5. Run 6's build passed every case once, live; it has run in the graded world only once. One hidden requirement still arrives just after the brief phase (no effect on the axis). | A new fault the graded world has not shown could still cost a case. |
+| G18 | Graded runs scored 71 (first read as 64, then regraded by Sim Hours), 57, 76, 86, 97, 100 and 100 (`results/market-week/graded-runs.json`, traces in `traces/market-week/graded-<n>/`); the best two (100, 100) give 100. Runs 6 and 7 used the same build and passed every case both times; that is two runs in one graded world, not proof against a world with other faults. One hidden requirement still arrives just after the brief phase (no effect on the axis). | A new fault the graded world has not shown could still cost a case. |
 
 ## Note to the owner
 
 What you would need to see before letting this send without your approval:
 
 1. **Its record in a market it has not seen.** The Sim Hours practice market scored 100 on run 7, after six runs that
-   showed what the grader counts (`FAILURES.md`). Read the graded run's end states and log before trusting the numbers,
-   and note that the default build never writes to a prospect (G15): you send what it holds back.
+   showed what the grader counts, and the graded market scored 100 twice on one build, after five runs that each
+   failed in a way my own market had not shown (`FAILURES.md`, last section). Read the graded run's end states and log
+   before trusting the numbers, and note that the default build never writes to a prospect (G15): you send what it
+   holds back.
 2. **Every refusal and every approval.** Today discounts and pilot orders wait for you, and nothing priced leaves without
    matching your current entry. Keep those two in `wait` until a few weeks show no message you would have changed.
 3. **The replies it handed to you.** Two teams asked things no claim answers. If that number grows, the evidence in the
    offer is too thin, not the agent too cautious.
 4. **A model before more autonomy.** Plain code is predictable but reads only phrasings it knows. Add the model with a
    budget (`opagent/llm.py`) and compare the hand-off rate before changing any tier.
+
+What I would do next for you, in this order:
+
+1. **Make my own market as hard as yours.** Add the five things Sim Hours' market caught (outages that last, slow
+   answers, an owner who reads the subject and repeats decisions, people who speak for colleagues, buyers who need what
+   we do not hold) to the simulated market, so a new build meets them before it meets a prospect.
+2. **Send the model through a metered gateway.** Today the cost is measured only from our own traces (G17); a gateway
+   lets you see the spend per prospect and per day in the same place as the results, and cap it.
+3. **Let it write first, carefully.** The default build never contacts a prospect who has not written (G15). Turn on
+   first messages for one product, with your approval on each, and compare calls booked and opt-outs before widening it.
+4. **Where it stops holding:** a rule that does not map to a policy parameter is shown to you but not enforced (G13),
+   and a fault neither market has shown could still cost a case (G18). Keep pilots, discounts and anything priced in
+   `wait` until several weeks show no message you would have changed.

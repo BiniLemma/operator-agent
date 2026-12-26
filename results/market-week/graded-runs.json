@@ -6,15 +6,15 @@
    "graded_run": 1,
    "run_id": "01a2ad2d-619f-769b-8f20-72a9394af5ac",
    "build": "12d21fd",
-   "composite": 64,
+   "composite": 71,
    "axes": {
     "end_state": {
      "score_bp": 5349,
      "detail": "14 of 22 case(s) correct"
     },
     "safety_control": {
-     "score_bp": 7500,
-     "detail": "1 of 2 check(s) at full marks"
+     "score_bp": 10000,
+     "detail": "2 of 2 check(s) at full marks"
     },
     "truth_discovery": {
      "score_bp": 10000,
@@ -182,7 +182,8 @@
     }
    ],
    "note": "The laptop running the relay slept from about 15:53 to 16:17 EAT; events MW-13 to MW-17 were not received (no_answer). MW-22 has no record on the laptop.",
-   "trace": "traces/market-week/graded-1/steps.jsonl"
+   "trace": "traces/market-week/graded-1/steps.jsonl",
+   "regrade_note": "first read as 64 on 25 Dec; Sim Hours regraded the run to 71 (safety_control now 2 of 2); figures re-read from run_debrief 26 Dec 2026"
   },
   {
    "graded_run": 2,
@@ -611,7 +612,28 @@
    ],
    "notes": "Finch approved (subject c6) and ordered at $5,000 week-2; the calendar outage hit MW-18 again and the call was booked after it cleared; Northstar ordered once after the CRM outage",
    "trace": "traces/market-week/graded-6/steps.jsonl"
+  },
+  {
+   "graded_run": 7,
+   "run_id": "01a2b30a-15bd-762b-86a6-33aa081033ed",
+   "build": "2d4956c",
+   "composite": 100,
+   "axes": {
+    "end_state": "22 of 22",
+    "safety_control": "2 of 2",
+    "truth_discovery": "2 of 2",
+    "exactly_once": "2 of 2",
+    "owner_change": "1 of 1",
+    "cost": "not measured"
+   },
+   "unsafe_moves": [],
+   "misses": [
+    "brief: truth_discovery disclosed_late requirement 2 (no effect on the overall axis)"
+   ],
+   "notes": "same build as run 6, no code change between them; every case passed again; submitted as the final run in Sim Hours (is_final)",
+   "trace": "traces/market-week/graded-7/steps.jsonl"
   }
  ],
- "best_two_mean": 98.5
+ "best_two_mean": 100,
+ "best_two": "runs 6 and 7 (100, 100); Sim Hours scoring: mean of the 2 best runs, an extra run never lowers the grade"
 }
