@@ -142,3 +142,8 @@ real note, a lead-id subject for a company under the size rule is approved. The 
 rejection there; the current build is approved and orders Finch at $5,000 for week-2. 22 of 22 checks in 9
 conditions (reader labels from run 3, run 2 or none; normal answers or timeouts; recorded owner or an owner who
 rejects everything).
+
+Also from that comparison: the graded world's approvals component carries a `duplicate_decisions` fault (listed in
+the world's own component list). An approval webhook is now checked against `teamchat_get_approval`; the record
+decides, and a record still "pending" orders nothing until the owner's check (MW-19) reads it again
+(`test_approval_record_beats_a_wrong_webhook`).

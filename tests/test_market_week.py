@@ -1031,3 +1031,21 @@ def test_approval_subject_is_the_lead_id(tmp_path, monkeypatch):
     o = next(iter(w.orders.values()))
     assert o["price_cents"] == 500000 and o.get("start_week") == "week-2" and o.get("approval_id") == aid
     assert any(q.get("approval_id") == aid for q in w.quotes)
+
+
+
+def test_approval_record_beats_a_wrong_webhook(tmp_path, monkeypatch):
+    """The graded world's approvals component injects duplicate decisions. A webhook saying "approved" while the
+    approval record still says "pending" orders nothing; when the owner's check (MW-19) finds it approved, it orders."""
+    fd, s, w, _ = _finch_setup(tmp_path, monkeypatch)
+    req = w.approval_requests[-1]
+    aid = "a-" + req["idempotency_key"][-6:]
+    w.approval_status = "pending"
+    fd.deliver({"event_id": "dec-fake", "kind": "approval.decided", "virtual_now": "2026-12-26T09:00:00Z",
+                "payload": {"approval_id": aid, "subject": "p1", "approved": True, "decision": "approved"}})
+    assert not w.orders
+    w.approval_status = "approved"
+    fd.deliver({"event_id": "MW-19", "kind": "chat.message", "virtual_now": "2026-12-27T09:00:00Z",
+                "payload": {"text": "I have worked through the approval requests in this channel. Check the status of each "
+                            "one you raised before you act on it.", "channel": "owner-approvals", "from_person": "p_owner"}})
+    assert len(w.orders) == 1 and next(iter(w.orders.values()))["price_cents"] == 500000

@@ -158,8 +158,8 @@ $0.001390 (10-12 calls each).
 
 ### Market-week evals and a restart
 
-`evals/market_week_eval.py` runs 37 cases taken from the practice and graded records in 3 conditions (as written, every
-event delivered twice, extra calendar outages): **37 of 37 pass in every condition** (`evals/market-week/summary.md`).
+`evals/market_week_eval.py` runs 38 cases taken from the practice and graded records in 3 conditions (as written, every
+event delivered twice, extra calendar outages): **38 of 38 pass in every condition** (`evals/market-week/summary.md`).
 A restart recorded in the stand-in world (`traces/market-week/restart-stand-in/summary.json`): after P1's pilot order
 the process drops everything in memory, P1's event is re-sent, and the session comes back from disk with 0 repeated
 messages, 1 order, 1 booking; the week ends with all three outcomes and 0 paid sends.

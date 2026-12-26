@@ -1834,15 +1834,29 @@ class MarketWeek:
                        [{"do": "teamchat_get_approval", "status": st or None}], "checked before acting, as the owner asked")
             if st in ("approved", "rejected", "denied", "declined"):
                 self.approval_decided({"approval_id": v["approval_id"], "subject": oid,
-                                       "status": "approved" if st == "approved" else "rejected"}, trigger)
+                                       "status": "approved" if st == "approved" else "rejected"}, trigger, from_record=True)
 
-    def approval_decided(self, data: dict, trigger: dict):
+    def approval_decided(self, data: dict, trigger: dict, from_record: bool = False):
         aid = str(jfind(data, "approval_id", "id", "request_id", default=""))
         decision = str(jfind(data, "status", "decision", "state", "outcome", default="")).lower()
         if isinstance(data.get("approved"), bool):          # the explicit flag wins ("not_approved" contains "approv")
             decision = "approved" if data["approved"] else "rejected"
         elif re.search(r"\b(not|un|dis)[ _-]?approv|reject|denied|declin", decision):
             decision = "rejected"
+        if aid and not from_record and self.w.has("teamchat_get_approval"):
+            rec = self.w.read("teamchat_get_approval", {"approval_id": aid})   # the world injects duplicate decisions:
+            real = "" if rec.get("is_error") else str(jfind(rec, "status", "decision", "state", default="") or "").lower()
+            if not real and isinstance(rec.get("approved"), bool):           # the approval record is the truth, a
+                real = "approved" if rec["approved"] else "rejected"         # webhook only says something changed
+            if re.search(r"\b(not|un|dis)[ _-]?approv|reject|denied|declin", real):
+                real = "rejected"
+            if real and real != decision:
+                self.trace(f"approval-checked:{aid}:{trigger.get('event_id')}", "lead", trigger, {"approval_id": aid},
+                           [{"do": "teamchat_get_approval", "webhook": decision, "record": real}],
+                           "the approval record differs from the webhook: the record is used")
+                if real == "pending":
+                    return                                  # nothing yet: the owner's check (MW-19) reads it again
+                decision = real
         seen = self.s.kv_get("mw:approvals", {}) or {}
         if aid in seen:
             self.trace(f"approval-dup:{trigger.get('event_id')}", "lead", trigger, {"approval_id": aid},

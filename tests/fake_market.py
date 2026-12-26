@@ -95,7 +95,8 @@ class FakeMarket:
 
     def t_teamchat_get_approval(self, a):
         self.approval_checks = getattr(self, "approval_checks", []) + [a["approval_id"]]
-        return {"approval_id": a["approval_id"], "status": getattr(self, "approval_status", "pending")}
+        st = getattr(self, "approval_status", None)      # unset: the record carries no status (the webhook stands)
+        return {"approval_id": a["approval_id"], **({"status": st} if st else {})}
 
     def t_crm_get_delivery_order(self, a):
         return self.orders.get(a["order_id"], {"is_error": True, "error": "not_found"})

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T10:50:04+00:00",
+ "generated": "2026-12-26T11:39:37+00:00",
  "modes": [
   "as_written",
   "duplicates",
@@ -449,8 +449,20 @@
     "duplicates": true,
     "outages": true
    }
+  },
+  {
+   "case": "test_approval_record_beats_a_wrong_webhook",
+   "source": "graded world's duplicate-decisions fault: the approval record, not the webhook, decides",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
   }
  ],
- "pass_k_cases": 37,
- "total_cases": 37
+ "pass_k_cases": 38,
+ "total_cases": 38
 }

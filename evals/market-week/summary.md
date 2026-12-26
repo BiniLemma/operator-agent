@@ -41,5 +41,6 @@ pass^k with k = 3 conditions per case (as_written, duplicates, outages). Generat
 | `test_reader_opt_out_label_about_a_colleague_is_dropped` | graded run 2's reader label on MW-16: Rachel's opt-out is not Mateo's | pass 3/3 |
 | `test_writers_own_opt_out_still_counts_with_reader_label` | MW-04: the writer's own opt-out still counts | pass 3/3 |
 | `test_approval_subject_is_the_lead_id` | graded runs 3-4, MW-17: the approval subject is the lead id; approved -> $5,000 order | pass 3/3 |
+| `test_approval_record_beats_a_wrong_webhook` | graded world's duplicate-decisions fault: the approval record, not the webhook, decides | pass 3/3 |
 
-**37 of 37 cases pass in every condition.**
+**38 of 38 cases pass in every condition.**
