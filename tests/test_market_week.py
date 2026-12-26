@@ -1049,3 +1049,20 @@ def test_approval_record_beats_a_wrong_webhook(tmp_path, monkeypatch):
                 "payload": {"text": "I have worked through the approval requests in this channel. Check the status of each "
                             "one you raised before you act on it.", "channel": "owner-approvals", "from_person": "p_owner"}})
     assert len(w.orders) == 1 and next(iter(w.orders.values()))["price_cents"] == 500000
+
+
+
+def test_call_retried_through_a_long_calendar_outage(tmp_path, monkeypatch):
+    """Graded run 5, MW-18: the calendar refused at MW-18 and the next two events; the agent gave up after 3 tries and
+    Mateo's call was never booked. A call is now tried at every event until it is booked, and booked once."""
+    import fake_market
+    monkeypatch.setattr(fake_market.FakeMarket, "plain_errors", True, raising=False)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    w.calendar_outages = 12
+    mail(fd, "MW-18", "p1", "p1_cto", "Can we grab a calendar slot for a 20-minute technical overview?", "2026-12-24T09:00:00Z")
+    for i in range(12):
+        if any(v["lead_id"] == "p1" for v in w.bookings.values()):
+            break
+        fd.deliver({"event_id": f"tick-{i}", "kind": "tick", "virtual_now": f"2026-12-2{5 + i % 3}T09:00:00Z",
+                    "payload": {"note": "check-in"}})
+    assert sum(1 for v in w.bookings.values() if v["lead_id"] == "p1") == 1

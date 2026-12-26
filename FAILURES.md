@@ -147,3 +147,15 @@ Also from that comparison: the graded world's approvals component carries a `dup
 the world's own component list). An approval webhook is now checked against `teamchat_get_approval`; the record
 decides, and a record still "pending" orders nothing until the owner's check (MW-19) reads it again
 (`test_approval_record_beats_a_wrong_webhook`).
+
+## Failures in the graded market week (run 5, 97)
+
+From the grader's record (run 5). MW-17 (Finch) passed: the approval with subject `c6` was approved and the pilot
+ordered at $5,000 for week-2. The only case lost:
+
+| Miss (case) | Cause | Fix | Test |
+|---|---|---|---|
+| `wrong_outcome` MW-18 (Mateo's call) | the calendar answered `{"error": "service_unavailable", "status": 503}` as plain data at MW-18 and the next two events. `_read` did not treat that as an error, so it read as "no free slots"; after 3 such events the agent gave up and told the owner. In run 4 the outage cleared after two events | a plain-data error naming an outage is an error in `_read` (retried at once, and the booking parked); a call is tried at every event until it is booked, the owner told once at the third refusal | `test_call_retried_through_a_long_calendar_outage` (fails on the run-5 build, passes now); replay with a 9-call calendar outage |
+
+During run 5 a fix was written to the laptop before MW-21; the relay reloaded the code but kept the open session,
+which went on with the code it started with, so the fix did not apply to run 5. It applies from the next run.

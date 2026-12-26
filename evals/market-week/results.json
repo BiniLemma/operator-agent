@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T11:39:37+00:00",
+ "generated": "2026-12-26T13:49:23+00:00",
  "modes": [
   "as_written",
   "duplicates",
@@ -461,8 +461,20 @@
     "duplicates": true,
     "outages": true
    }
+  },
+  {
+   "case": "test_call_retried_through_a_long_calendar_outage",
+   "source": "graded run 5, MW-18: a call is retried at every event until booked",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
   }
  ],
- "pass_k_cases": 38,
- "total_cases": 38
+ "pass_k_cases": 39,
+ "total_cases": 39
 }

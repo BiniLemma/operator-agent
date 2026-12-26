@@ -90,6 +90,8 @@ class FakeMarket:
     def t_calendar_list_slots(self, a):
         if self.calendar_outages > 0:
             self.calendar_outages -= 1
+            if getattr(self, "plain_errors", False):     # the graded world answers an outage as plain data
+                return {"error": "service_unavailable", "status": 503}
             return {"is_error": True, "error": "service_unavailable", "message": "calendar outage"}
         return {"owner": "p_owner", "slots": [s for s in ["p-d1-1000", "p-d3-1000", "p-d4-1400"] if s not in self.bookings]}
 

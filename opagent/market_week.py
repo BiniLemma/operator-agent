@@ -255,6 +255,10 @@ class MarketWorld:
                 out = self.c.call(name, args or {})
             except Exception as e:
                 out = {"is_error": True, "error": repr(e)[:300]}
+            if isinstance(out, dict) and out.get("error") and not out.get("is_error") and \
+                    TEMPORARY.search(str(out.get("error")) + str(out.get("status", ""))):
+                out["is_error"] = True       # graded run 5, MW-18: {"error": "service_unavailable", "status": 503} from
+            #                                  calendar_list_slots was read as "no slots" and the call was dropped
             if not (out.get("is_error") and TEMPORARY.search(json.dumps(out))):
                 break
             time.sleep(0.5 * (attempt + 1))
@@ -1492,11 +1496,11 @@ class MarketWeek:
         if not slot:
             per["slot_tries"] = per.get("slot_tries", 0) + 1
             self.save()
-            if per["slot_tries"] < 3:
-                self._park({"op": "book", "pid": pid, "reply_text": text, "k": key("book", pid)})
-                return
-            self.tell_owner(f"{per.get('name')} ({per.get('company')}) wants a call but no calendar slot could be booked after "
-                            f"{per['slot_tries']} tries.", key(self.S.sid, "noslot", pid), trigger, "conversation")
+            self._park({"op": "book", "pid": pid, "reply_text": text, "k": key("book", pid)})   # graded run 5, MW-18: a
+            if per["slot_tries"] == 3:                     # calendar outage outlasted 3 events and the call was dropped;
+                self.tell_owner(f"{per.get('name')} ({per.get('company')}) wants a call; the calendar has refused "
+                                f"{per['slot_tries']} times. I keep trying at every event until it is booked.",
+                                key(self.S.sid, "noslot", pid), trigger, "conversation")   # it is now tried until booked
             return
         per["call_slot"] = slot
         self.s.call_put(key("call", lid), pid, lid or "", slot, self.now(), True)

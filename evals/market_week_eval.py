@@ -57,6 +57,7 @@ CASES = {   # test name -> where the case comes from
     "test_writers_own_opt_out_still_counts_with_reader_label": "MW-04: the writer's own opt-out still counts",
     "test_approval_subject_is_the_lead_id": "graded runs 3-4, MW-17: the approval subject is the lead id; approved -> $5,000 order",
     "test_approval_record_beats_a_wrong_webhook": "graded world's duplicate-decisions fault: the approval record, not the webhook, decides",
+    "test_call_retried_through_a_long_calendar_outage": "graded run 5, MW-18: a call is retried at every event until booked",
 }
 
 
