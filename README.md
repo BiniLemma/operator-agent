@@ -25,7 +25,7 @@ Every figure in RESULTS.md and CLAIMS.md comes from one of these committed files
 
 | File | Size |
 |---|---|
-| [`traces/sales-week/steps.jsonl`](traces/sales-week/steps.jsonl) | 1,594,124 bytes, 472 lines |
+| [`traces/sales-week/steps.jsonl`](traces/sales-week/steps.jsonl) | 1,594,123 bytes, 472 lines |
 | [`memory/sales-week/week1.json`](memory/sales-week/week1.json) | 71,484 bytes |
 | [`memory/sales-week/week2.json`](memory/sales-week/week2.json) | 116,129 bytes |
 | [`memory/sales-week/week3.json`](memory/sales-week/week3.json) | 122,813 bytes |
@@ -37,7 +37,7 @@ Every figure in RESULTS.md and CLAIMS.md comes from one of these committed files
 | [`results/sales-week/mail.jsonl`](results/sales-week/mail.jsonl) | 86,223 bytes, 200 lines |
 | [`results/sales-week/registry-history.json`](results/sales-week/registry-history.json) | 2,278 bytes |
 | [`evals/results/0.9.json`](evals/results/0.9.json) | 43,358 bytes |
-| [`evals/results/1.0.json`](evals/results/1.0.json) | 43,486 bytes |
+| [`evals/results/1.0.json`](evals/results/1.0.json) | 43,471 bytes |
 | [`evals/results/summary.md`](evals/results/summary.md) | 2,720 bytes |
 | [`traces/market-week/restart-stand-in/steps.jsonl`](traces/market-week/restart-stand-in/steps.jsonl) | 29,543 bytes, 33 lines |
 | [`traces/market-week/restart-stand-in/summary.json`](traces/market-week/restart-stand-in/summary.json) | 746 bytes |
@@ -48,7 +48,9 @@ Every figure in RESULTS.md and CLAIMS.md comes from one of these committed files
 | [`evals/market-week/per-version.json`](evals/market-week/per-version.json) | 879 bytes |
 | [`traces/autonomy/wait-send/steps.jsonl`](traces/autonomy/wait-send/steps.jsonl) | 808,568 bytes, 205 lines |
 | [`traces/autonomy/wait-send/summary.json`](traces/autonomy/wait-send/summary.json) | 1,373 bytes |
-| [`evals/results/history/before-after-repeated.json`](evals/results/history/before-after-repeated.json) | 1,550 bytes |
+| [`traces/autonomy/control-probes/steps.jsonl`](traces/autonomy/control-probes/steps.jsonl) | 8,322 bytes, 14 lines |
+| [`traces/autonomy/control-probes/summary.json`](traces/autonomy/control-probes/summary.json) | 3,662 bytes |
+| [`evals/results/history/before-after-repeated.json`](evals/results/history/before-after-repeated.json) | 2,689 bytes |
 
 Test mode only: every prospect is simulated, every message stays in the sandbox, no real money moves.
 
@@ -67,6 +69,7 @@ python scripts/measure_split.py runs/sales-week       # context per step vs one 
 python evals/run_evals.py --k 3                       # every case on designs 0.9 and 1.0, 3 seeds each
 python evals/before_after.py                          # before/after on seeds 1-3 for fixes first shown by one run
 python scripts/record_wait_send.py                    # a week where every follow-up waits for the owner
+python scripts/record_control_probes.py               # each AUTONOMY line the week never showed, probed
 python scripts/show.py runs/sales-week --people sara,kofi,hana   # read threads by eye
 python scripts/gen_docs.py                            # OFFER.md and RULES.md from the registry
 ```

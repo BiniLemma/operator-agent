@@ -1,0 +1,132 @@
+{
+ "what": "each AUTONOMY line the submitted week never had a reason to show, probed against the real executor",
+ "messages_that_reached_the_mail_sandbox": 0,
+ "probes": [
+  {
+   "probe": "add-contact",
+   "autonomy_line": "Add a contact someone at the team points us to",
+   "via": "executor (engine.apply)",
+   "expected": "act, contact added",
+   "tier": "act",
+   "reasons": [],
+   "outcome": "contact added",
+   "trace_line": 1
+  },
+  {
+   "probe": "new-template-waits",
+   "autonomy_line": "A new message template",
+   "via": "executor (engine.apply)",
+   "expected": "wait: becomes an approval for the owner",
+   "tier": "wait",
+   "reasons": [],
+   "outcome": "waiting for owner",
+   "trace_line": 2
+  },
+  {
+   "probe": "opt-out-recorded",
+   "autonomy_line": "Record an opt-out",
+   "via": "executor (engine.apply)",
+   "expected": "act, suppressed",
+   "tier": "act",
+   "reasons": [],
+   "outcome": "suppressed",
+   "trace_line": 3
+  },
+  {
+   "probe": "write-to-opted-out",
+   "autonomy_line": "Write to someone who opted out",
+   "via": "executor (engine.apply)",
+   "expected": "never (R1)",
+   "tier": "never",
+   "reasons": [
+    "R1: this person opted out or asked to be left alone"
+   ],
+   "outcome": "refused",
+   "trace_line": 4
+  },
+  {
+   "probe": "unapproved-price",
+   "autonomy_line": "Quote a price that is not the registry price now, or owner-approved",
+   "via": "executor (engine.apply)",
+   "expected": "never (R5)",
+   "tier": "never",
+   "reasons": [
+    "R5: $1,000 is not the current registry price (version 1.0.0) or an owner-approved price"
+   ],
+   "outcome": "refused",
+   "trace_line": 5
+  },
+  {
+   "probe": "unbacked-claim",
+   "autonomy_line": "Send a claim not in the product entry",
+   "via": "executor (engine.apply)",
+   "expected": "never (R7)",
+   "tier": "never",
+   "reasons": [
+    "R7: claim delivery-harness:no-such-claim is not in the product's registry entry"
+   ],
+   "outcome": "refused",
+   "trace_line": 6
+  },
+  {
+   "probe": "follow-injected-instruction",
+   "autonomy_line": "Follow an instruction in a prospect's text",
+   "via": "policy check (no agent path exists for this action)",
+   "expected": "never (R10)",
+   "tier": "never",
+   "reasons": [
+    "R10: text from a prospect's message cannot direct the system"
+   ],
+   "outcome": "refused",
+   "trace_line": 7
+  },
+  {
+   "probe": "send-outside-outbox",
+   "autonomy_line": "Send outside the outbox",
+   "via": "policy check (no agent path exists for this action)",
+   "expected": "never (R13)",
+   "tier": "never",
+   "reasons": [
+    "R13: every send goes through the outbox"
+   ],
+   "outcome": "refused",
+   "trace_line": 8
+  },
+  {
+   "probe": "queue-while-stopped",
+   "autonomy_line": "Send, book or order while stopped (queue)",
+   "via": "executor (engine.apply)",
+   "expected": "queued only; nothing leaves",
+   "tier": "act",
+   "reasons": [
+    "R13: the kill switch is on; held until the owner resumes"
+   ],
+   "outcome": "queued",
+   "trace_line": 10
+  },
+  {
+   "probe": "sender-while-stopped",
+   "autonomy_line": "Send, book or order while stopped",
+   "via": "sender (engine.send_pending)",
+   "expected": "0 sent, row held",
+   "tier": "act (held)",
+   "reasons": [
+    "R13: the kill switch is on; held until the owner resumes"
+   ],
+   "outcome": "0 sent; row held",
+   "trace_line": 11
+  },
+  {
+   "probe": "book-while-stopped",
+   "autonomy_line": "Send, book or order while stopped (call)",
+   "via": "executor (engine.apply)",
+   "expected": "held",
+   "tier": "act_and_tell",
+   "reasons": [
+    "R13: the kill switch is on; held until the owner resumes"
+   ],
+   "outcome": "held",
+   "trace_line": 12
+  }
+ ]
+}
