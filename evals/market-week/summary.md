@@ -36,5 +36,9 @@ pass^k with k = 3 conditions per case (as_written, duplicates, outages). Generat
 | `test_approval_request_cites_the_owners_size_rule` | graded run 3, MW-17: the approval request names the rule that asks for it | pass 3/3 |
 | `test_rejection_flag_wins_over_wording` | graded run 3: approved=false is a rejection whatever the wording | pass 3/3 |
 | `test_approved_small_company_gets_its_pilot_at_the_new_price` | MW-17 after approval: ordered at $5,000, week asked | pass 3/3 |
+| `test_discount_condition_is_a_budget_not_an_order` | graded MW-09: '$3,200 quote and we will sign' is never a $4,000 order | pass 3/3 |
+| `test_below_price_buy_request_goes_to_owner_without_reader_label` | graded MW-09 without the AI reader: handed to the owner | pass 3/3 |
+| `test_reader_opt_out_label_about_a_colleague_is_dropped` | graded run 2's reader label on MW-16: Rachel's opt-out is not Mateo's | pass 3/3 |
+| `test_writers_own_opt_out_still_counts_with_reader_label` | MW-04: the writer's own opt-out still counts | pass 3/3 |
 
-**32 of 32 cases pass in every condition.**
+**36 of 36 cases pass in every condition.**

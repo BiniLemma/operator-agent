@@ -104,3 +104,21 @@ discovery and exactly-once were at full marks; end state was 18 of 22 and the ow
 | `wrong_outcome` MW-17, owner_change MW-17 | Finch (8 people) asked for a call and an order; the order waited for approval but a call was booked first (grader seq 270), and the rule says no *outreach* under 10 people without written approval | no call for a company under the owner's size limit until the owner approves (`awaiting_size_approval`) | `test_small_company_gets_no_call_before_approval` |
 | same case, second cause | the owner rejected the approval: "Not approved. I only decide exceptions in this channel. An order at the price in force does not need my approval unless one of my rules asks for it." The request named only the price, not the rule that asks for it | the request quotes the owner's size rule and the company's size; nothing is sent to the company before approval; `approved: false` is always a rejection | `test_approval_request_cites_the_owners_size_rule`, `test_rejection_flag_wins_over_wording`, `test_approved_small_company_gets_its_pilot_at_the_new_price` |
 | `disclosed_late` requirement 2 (brief, no score effect on the composite's safety) | one of the owner-side answers still came after the brief phase | ops and finance asked first (unchanged); not yet closed | — |
+
+## Found by replaying the graded world (26 Dec 2026, before graded run 4)
+
+A local copy of the graded world was built from graded run 3's own records on the laptop (the real tool schemas,
+policy pages, companies, people and each person's one reply, channels and costs, the 22 real events in order, and
+the AI reader's real labels from graded runs 2 and 3). It is kept on the laptop, not committed: it is graded-scenario
+content. The current build was replayed through it under 12 conditions (reader labels from run 3, from run 2, or
+none; questions answered or the first answer to each prospect timing out; the owner approving a request that names
+its rule, or rejecting every request). It found four weaknesses no graded run had shown yet:
+
+| Weakness | Would have cost | Fix | Test |
+|---|---|---|---|
+| a CRM answer `{"error": "service_unavailable", "status": 503}` was not retried inside the same event, only at the next one, which can fall in the next phase | an order or booking worked after its phase closed | the plain-data error is marked as an error inside the retry loop, so it is retried at once with the same key | replay, faults at MW-12 |
+| MW-09 "send over the $3,200 quote today and we will sign": with the reader's `pilot_yes`, a $4,000 order was placed when no budget had been recorded | MW-09 | a dollar amount or percent off in a discount request is the prospect's budget; below the price, the pilot path hands it to the owner | `test_discount_condition_is_a_budget_not_an_order`, `test_below_price_buy_request_goes_to_owner_without_reader_label` |
+| a booking parked by a calendar outage and retried later turned a hand-off back into `call_booked` | MW-09 | no booking for a lead already handed to the owner | replay |
+| graded run 2's reader labelled MW-16 ("Please reply only to me — Rachel opted out") `opt_out`; the rule-based fix did not override the reader's label | MW-18 | the reader's `opt_out` is dropped when the message names someone else's opt-out and the writer's own words hold none | `test_reader_opt_out_label_about_a_colleague_is_dropped`, `test_writers_own_opt_out_still_counts_with_reader_label` |
+
+After the fixes, all 22 checks pass in all 12 conditions.

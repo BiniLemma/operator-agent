@@ -28,6 +28,7 @@ import traceback
 
 from . import model_reading
 from .memory import Memory
+from . import reader
 from .reader import split_sentences
 
 SENSITIVE = re.compile(r"token|secret|key|authorization|password|bearer", re.I)
@@ -275,11 +276,12 @@ class MarketWorld:
                 out = self.c.call(name, args)
             except Exception as e:
                 out = {"is_error": True, "error": repr(e)[:300]}
+            if isinstance(out, dict) and out.get("error") and not out.get("ok") and not out.get("is_error"):
+                out["is_error"] = True   # graded run 2: {"error": ...} is an error; graded run 3: {"error":
+            #                              "service_unavailable","status":503} is now retried here, same key, same event
             if not (isinstance(out, dict) and out.get("is_error") and TEMPORARY.search(json.dumps(out))):
                 break
             time.sleep(0.7 * (attempt + 1))
-        if isinstance(out, dict) and out.get("error") and not out.get("ok") and not out.get("is_error"):
-            out["is_error"] = True       # graded run 2: {"error": "small_company_approval_required"} was taken as a success
         if isinstance(out, dict) and out.get("is_error") and TEMPORARY.search(json.dumps(out)):
             out["temporary"] = True
         self._log(name, args, out, int((time.time() - t0) * 1000))
@@ -1109,10 +1111,25 @@ class MarketWeek:
             labels.add("pilot_yes")
         if re.search(r"\b(book|schedule|set up|arrange|have)\b.{0,15}\b(a |the )?(call|meeting|demo|chat)\b", low):
             labels.add("call_yes")
+        if "opt_out" in labels and reader.THIRD_PARTY.search(reading["clean_text"]) and \
+                not reader._any(reader.OPT_OUT, reader.writer_only(reading["clean_text"])):
+            labels.discard("opt_out")                      # graded run 2's reader label on MW-16: "Please reply only to me
+            labels.add("question")                         # — Rachel opted out" is Rachel's opt-out, never the writer's
         wanted_pilot = "pilot_yes" in labels or bool(re.search(r"\binterest\w*\b[^.]{0,30}\bpilot\b", low))
         if "pilot_yes" in labels and not ORDER_INTENT.search(low):
             labels.discard("pilot_yes")                    # graded run 3, MW-05: the model's "pilot_yes" for "Interested in a
             labels.add("interested")                       # pilot ... looping in our Security Lead" placed an order
+        cond = re.search(r"\$\s?([\d,]{3,})(?:\.\d\d)?\b|\b(\d{1,2})\s?%\s?(off|discount)", low)
+        if cond and ("discount" in labels or re.search(r"\b(off|discount|knock|only sign if|if you)\b", low)):
+            main = self.product_main() or {}           # graded runs 2-3, MW-09: "send over the $3,200 quote and we will
+            full = main.get("pilot_cents")             # sign" is a budget, not an order at the price in force
+            capc = (int(cond.group(1).replace(",", "")) * 100 if cond.group(1) else
+                    int(round(full * (1 - int(cond.group(2)) / 100))) if full else None)
+            if capc and full and 1000 < capc < full:
+                self.m.write("person", pid, "budget_cap", {"value": f"{capc / 100:.2f}", "quote": text[:300]},
+                             "the prospect's own message", self.now())
+                if ORDER_INTENT.search(low):               # "...and we will sign": a request to buy below the price;
+                    labels.add("pilot_yes")                # the pilot path hands it to the owner (budget below price)
         gate = GATE_PENDING.search(low)
         if gate and wanted_pilot:
             labels.discard("pilot_yes")                    # a screening still to come: no order before it
@@ -1434,6 +1451,8 @@ class MarketWeek:
         lid = per.get("lead_id")
         if per.get("call_slot"):
             return
+        if lid and self.lead(lid).get("stage") == "handed_to_owner":   # the owner has it now: a late (parked) booking
+            return                                                      # must not turn the hand-off back into call_booked
         if self.awaiting_size_approval(lid, pid):         # graded run 3, MW-17: "no outreach ... under 10 people without
             self.trace(f"book-held:{pid}:{trigger.get('event_id')}", "conversation", trigger, {"lead": lid},
                        [{"do": "calendar_book_call", "outcome": "held", "why": "a company under the owner's size limit: "

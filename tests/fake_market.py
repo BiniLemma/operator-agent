@@ -52,7 +52,7 @@ class FakeMarket:
         if k and (name, k) in self.keys:
             return self.keys[(name, k)]
         out = getattr(self, "t_" + name)(args)
-        if k and not out.get("is_error"):
+        if k and not out.get("is_error") and not out.get("error"):
             self.keys[(name, k)] = out
         return out
 

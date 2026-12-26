@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T07:28:07+00:00",
+ "generated": "2026-12-26T07:57:51+00:00",
  "modes": [
   "as_written",
   "duplicates",
@@ -389,8 +389,56 @@
     "duplicates": true,
     "outages": true
    }
+  },
+  {
+   "case": "test_discount_condition_is_a_budget_not_an_order",
+   "source": "graded MW-09: '$3,200 quote and we will sign' is never a $4,000 order",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_below_price_buy_request_goes_to_owner_without_reader_label",
+   "source": "graded MW-09 without the AI reader: handed to the owner",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_reader_opt_out_label_about_a_colleague_is_dropped",
+   "source": "graded run 2's reader label on MW-16: Rachel's opt-out is not Mateo's",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_writers_own_opt_out_still_counts_with_reader_label",
+   "source": "MW-04: the writer's own opt-out still counts",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
   }
  ],
- "pass_k_cases": 32,
- "total_cases": 32
+ "pass_k_cases": 36,
+ "total_cases": 36
 }
