@@ -12,7 +12,8 @@ rules I set, and stops when told.
   [AUTONOMY](AUTONOMY.md) · [FAILURES](FAILURES.md) · [RESULTS](RESULTS.md) · [CLAIMS](CLAIMS.md)
 - **Records of the submitted sales week:** `traces/sales-week/`, `memory/sales-week/`, `results/sales-week/`.
 - **Sim Hours market week:** grader records of every practice run `results/market-week/practice-runs.json` (run 7:
-  100), graded runs `results/market-week/graded-runs.json`, run 7's trace `traces/market-week/practice-7/` and memory
+  100), graded runs `results/market-week/graded-runs.json` (runs 1-6; run 6 scored 100) with each graded run's trace in
+  `traces/market-week/graded-<n>/steps.jsonl` and their cost in `results/market-week/cost-graded-runs.json`, run 7's trace `traces/market-week/practice-7/` and memory
   `memory/market-week/practice-7.json`, a recorded restart `traces/market-week/restart-stand-in/`, the market-week
   evals `evals/market-week/summary.md` (`python evals/market_week_eval.py`), the driver `opagent/market_week.py`.
 - **Simulated market:** `market/companies.yaml` (34 teams, 79 people, all fictional), `market/owner_script.yaml`.

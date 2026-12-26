@@ -159,3 +159,9 @@ ordered at $5,000 for week-2. The only case lost:
 
 During run 5 a fix was written to the laptop before MW-21; the relay reloaded the code but kept the open session,
 which went on with the code it started with, so the fix did not apply to run 5. It applies from the next run.
+
+## Graded run 6 (100)
+
+No case missed (`traces/market-week/graded-6/steps.jsonl`). The calendar outage hit Mateo's booking again (MW-18 and the
+next events); the booking was retried at every event and booked once the calendar answered. Finch's approval
+(subject `c6`) was approved and the pilot ordered at $5,000 for week-2.

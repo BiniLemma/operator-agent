@@ -1,0 +1,20 @@
+{
+ "cases": [
+  "test_start_questions_have_a_time_budget (run 3, MW-02/MW-04)",
+  "test_interested_in_a_pilot_is_not_an_order (run 3, MW-10)",
+  "test_small_company_gets_no_call_before_approval (run 3, MW-17)",
+  "test_discount_condition_is_a_budget_not_an_order (replay, MW-09)",
+  "test_reader_opt_out_label_about_a_colleague_is_dropped (run 2 labels, MW-18)",
+  "test_approval_subject_is_the_lead_id (runs 3-4, MW-17)",
+  "test_approval_record_beats_a_wrong_webhook (duplicate decisions)",
+  "test_call_retried_through_a_long_calendar_outage (run 5, MW-18)"
+ ],
+ "how": "the current tests/ run against each build's opagent/ (git worktree); pytest -k on the 8 cases",
+ "results": {
+  "86e910f (graded run 3, 76)": "0 of 8",
+  "71bb7dc (graded run 4, 86)": "5 of 8",
+  "74d7635": "6 of 8",
+  "d2e77a3 (graded run 5, 97)": "7 of 8",
+  "2d4956c (graded run 6, 100)": "8 of 8"
+ }
+}

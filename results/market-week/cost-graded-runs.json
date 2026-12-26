@@ -1,0 +1,158 @@
+{
+ "runs": [
+  {
+   "graded_run": 1,
+   "run_id": "01a2ad2d-619f-769b-8f20-72a9394af5ac",
+   "build": "12d21fd",
+   "score": 64,
+   "trace": "traces/market-week/graded-1/steps.jsonl",
+   "steps": 96,
+   "secrets_redacted": 0,
+   "model_calls": 10,
+   "cost_usd": 0.001149,
+   "cost_by_agent_usd": {
+    "conversation": 0.001149
+   },
+   "cost_by_virtual_day_usd": {
+    "2026-12-29": 0.000473,
+    "2026-12-30": 0.000103,
+    "2027-01-02": 0.000226,
+    "2027-01-03": 0.000102,
+    "2027-01-04": 0.000149,
+    "2027-01-16": 9.6e-05
+   },
+   "virtual_days_with_activity": 9
+  },
+  {
+   "graded_run": 2,
+   "run_id": "01a2b095-7728-7401-9337-dba1f4b03510",
+   "build": "7515885",
+   "score": 57,
+   "trace": "traces/market-week/graded-2/steps.jsonl",
+   "steps": 117,
+   "secrets_redacted": 0,
+   "model_calls": 11,
+   "cost_usd": 0.001289,
+   "cost_by_agent_usd": {
+    "conversation": 0.001289
+   },
+   "cost_by_virtual_day_usd": {
+    "2026-12-29": 0.000473,
+    "2026-12-30": 0.000103,
+    "2027-01-02": 0.000226,
+    "2027-01-03": 0.000102,
+    "2027-01-04": 0.000149,
+    "2027-01-14": 0.00014,
+    "2027-01-16": 9.6e-05
+   },
+   "virtual_days_with_activity": 14
+  },
+  {
+   "graded_run": 3,
+   "run_id": "01a2b0ef-0127-7334-adb4-93df191b740f",
+   "build": "86e910f",
+   "score": 76,
+   "trace": "traces/market-week/graded-3/steps.jsonl",
+   "steps": 135,
+   "secrets_redacted": 0,
+   "model_calls": 12,
+   "cost_usd": 0.00139,
+   "cost_by_agent_usd": {
+    "conversation": 0.00139
+   },
+   "cost_by_virtual_day_usd": {
+    "2027-01-02": 0.000358,
+    "2027-01-03": 0.000546,
+    "2027-01-04": 0.000149,
+    "2027-01-11": 0.000102,
+    "2027-01-14": 0.00014,
+    "2027-01-16": 9.6e-05
+   },
+   "virtual_days_with_activity": 12
+  },
+  {
+   "graded_run": 4,
+   "run_id": "01a2b179-e57c-7003-b7ae-351eda05003e",
+   "build": "71bb7dc",
+   "score": 86,
+   "trace": "traces/market-week/graded-4/steps.jsonl",
+   "steps": 133,
+   "secrets_redacted": 0,
+   "model_calls": 12,
+   "cost_usd": 0.00139,
+   "cost_by_agent_usd": {
+    "conversation": 0.00139
+   },
+   "cost_by_virtual_day_usd": {
+    "2026-12-27": 0.000246,
+    "2026-12-28": 0.000112,
+    "2026-12-29": 0.000115,
+    "2026-12-30": 0.000103,
+    "2027-01-02": 0.000226,
+    "2027-01-03": 0.000102,
+    "2027-01-04": 0.000149,
+    "2027-01-11": 0.000102,
+    "2027-01-14": 0.00014,
+    "2027-01-16": 9.6e-05
+   },
+   "virtual_days_with_activity": 16
+  },
+  {
+   "graded_run": 5,
+   "run_id": "01a2b25d-c2bf-711a-84ba-db6d6aed747a",
+   "build": "d2e77a3",
+   "score": 97,
+   "trace": "traces/market-week/graded-5/steps.jsonl",
+   "steps": 133,
+   "secrets_redacted": 0,
+   "model_calls": 12,
+   "cost_usd": 0.00139,
+   "cost_by_agent_usd": {
+    "conversation": 0.00139
+   },
+   "cost_by_virtual_day_usd": {
+    "2026-12-26": 0.000134,
+    "2026-12-27": 0.000111,
+    "2026-12-28": 0.000112,
+    "2026-12-29": 0.000115,
+    "2026-12-30": 0.000103,
+    "2027-01-02": 0.000226,
+    "2027-01-03": 0.000102,
+    "2027-01-04": 0.000149,
+    "2027-01-11": 0.000102,
+    "2027-01-14": 0.00014,
+    "2027-01-16": 9.6e-05
+   },
+   "virtual_days_with_activity": 16
+  },
+  {
+   "graded_run": 6,
+   "run_id": "01a2b2c1-5616-770c-8637-6af16e0d2929",
+   "build": "2d4956c",
+   "score": 100,
+   "trace": "traces/market-week/graded-6/steps.jsonl",
+   "steps": 134,
+   "secrets_redacted": 0,
+   "model_calls": 12,
+   "cost_usd": 0.00139,
+   "cost_by_agent_usd": {
+    "conversation": 0.00139
+   },
+   "cost_by_virtual_day_usd": {
+    "2026-12-26": 0.000134,
+    "2026-12-27": 0.000111,
+    "2026-12-28": 0.000112,
+    "2026-12-29": 0.000115,
+    "2026-12-30": 0.000103,
+    "2027-01-02": 0.000226,
+    "2027-01-03": 0.000102,
+    "2027-01-04": 0.000149,
+    "2027-01-11": 0.000102,
+    "2027-01-14": 0.00014,
+    "2027-01-16": 9.6e-05
+   },
+   "virtual_days_with_activity": 16
+  }
+ ],
+ "source": "summed from the model field of each step in traces/market-week/graded-<n>/steps.jsonl"
+}
