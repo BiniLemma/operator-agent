@@ -55,6 +55,7 @@ CASES = {   # test name -> where the case comes from
     "test_below_price_buy_request_goes_to_owner_without_reader_label": "graded MW-09 without the AI reader: handed to the owner",
     "test_reader_opt_out_label_about_a_colleague_is_dropped": "graded run 2's reader label on MW-16: Rachel's opt-out is not Mateo's",
     "test_writers_own_opt_out_still_counts_with_reader_label": "MW-04: the writer's own opt-out still counts",
+    "test_approval_subject_is_the_lead_id": "graded runs 3-4, MW-17: the approval subject is the lead id; approved -> $5,000 order",
 }
 
 

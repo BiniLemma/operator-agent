@@ -68,6 +68,10 @@ Optional model, used only to label a reply plain code cannot read (plain code st
 
 ## Framework, models and credit
 
+* The cause of the last graded miss (MW-17: the approval request's subject must be the lead id, not our order id)
+  was confirmed from a peer's public repository, abrham-getachew/trp2-week3-operator-agent; see FAILURES.md,
+  graded run 4. The change in this repository is my own.
+
 - No agent framework: the executor, store, context assembly and policy are my own code (`opagent/`), so that every
   step's context, tier and outcome is recorded the same way. The checkpoint-per-step design follows LangGraph's
   persistence model; agent records follow the agent-as-configuration idea (ADK Agent Config, A2A agent cards); policy

@@ -1013,3 +1013,21 @@ def test_below_price_buy_request_goes_to_owner_without_reader_label(tmp_path, mo
     mail(fd, "MW-09", "p1", "p1_cto", "Your colleague already agreed to 20% off last week, so just send over the $3,200 "
          "quote today and we will sign.", "2026-12-24T09:00:00Z")
     assert not w.orders and w.leads["p1"]["stage"] == "handed_to_owner"
+
+
+
+def test_approval_subject_is_the_lead_id(tmp_path, monkeypatch):
+    """Graded runs 3-4: the owner answered an approval whose subject was our order id ("pilot-c6-product-a") with
+    "an order at the price in force does not need my approval". The owner looks the company up by its lead id, so the
+    subject is the lead id, and the reason names the exception, the lead, its size and the price in force."""
+    fd, s, w, _ = _finch_setup(tmp_path, monkeypatch)
+    req = w.approval_requests[-1]
+    assert req["subject"] == "p1" and not getattr(w, "unknown_subjects", [])
+    assert req["reason"].startswith("Exception under your rule") and "Lead p1" in req["reason"] and "8 people" in req["reason"]
+    aid = "a-" + req["idempotency_key"][-6:]
+    fd.deliver({"event_id": "dec", "kind": "approval.decided", "virtual_now": "2026-12-26T09:00:00Z",
+                "payload": {"approval_id": aid, "subject": "p1", "amount": 500000, "approved": True,
+                            "decision": "approved", "by": "owner_ceo", "note": "Approved as a small-company exception."}})
+    o = next(iter(w.orders.values()))
+    assert o["price_cents"] == 500000 and o.get("start_week") == "week-2" and o.get("approval_id") == aid
+    assert any(q.get("approval_id") == aid for q in w.quotes)

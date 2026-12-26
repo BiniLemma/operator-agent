@@ -199,4 +199,6 @@ class FakeMarket:
 
     def t_teamchat_request_approval(self, a):
         self.approval_requests = getattr(self, "approval_requests", []) + [a]
+        if a.get("subject") not in self.leads:          # the graded approver looks the subject up as a lead id
+            self.unknown_subjects = getattr(self, "unknown_subjects", []) + [a.get("subject")]
         return {"approval_id": f"a-{a['idempotency_key'][-6:]}", "status": "pending"}

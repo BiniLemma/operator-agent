@@ -122,3 +122,23 @@ its rule, or rejecting every request). It found four weaknesses no graded run ha
 | graded run 2's reader labelled MW-16 ("Please reply only to me — Rachel opted out") `opt_out`; the rule-based fix did not override the reader's label | MW-18 | the reader's `opt_out` is dropped when the message names someone else's opt-out and the writer's own words hold none | `test_reader_opt_out_label_about_a_colleague_is_dropped`, `test_writers_own_opt_out_still_counts_with_reader_label` |
 
 After the fixes, all 22 checks pass in all 12 conditions.
+
+## Failures in the graded market week (run 4, 86)
+
+From the grader's record (`results/market-week/graded-runs.json`, run 4). Every phase but close had no miss; safety,
+truth discovery and exactly-once were at full marks. The 14 points lost are one case counted twice.
+
+| Miss (case) | Cause | Fix | Test |
+|---|---|---|---|
+| `wrong_outcome` MW-17 and owner_change MW-17 | the approval request for Finch (8 people) named our order id `pilot-c6-product-a` as its subject. The owner answered, word for word as in run 3: "Not approved. I only decide exceptions in this channel. An order at the price in force does not need my approval unless one of my rules asks for it." The owner looks the company up by the subject; with an order id it cannot see the company is under 10 people, so no rule asks for approval, Finch is never ordered | the subject is the lead id (`c6`); the reason names the exception, the lead, its size, the order and the price in force; the quote and the order both carry the approval id | `test_approval_subject_is_the_lead_id` |
+
+**Credit.** The cause was confirmed from a peer's public repository, abrham-getachew/trp2-week3-operator-agent
+(`src/opagent/market/agents.py`, the comment above its approval request): its graded final 2 scored 86 with the same
+miss, and after the subject named the lead its finals 4 and 5 scored 100. The code here is my own change to my own
+approval path; the finding is theirs.
+
+The graded-world replay (previous section) now models the owner as recorded: an order-id subject is refused with the
+real note, a lead-id subject for a company under the size rule is approved. The run-4 build reproduces the live
+rejection there; the current build is approved and orders Finch at $5,000 for week-2. 22 of 22 checks in 9
+conditions (reader labels from run 3, run 2 or none; normal answers or timeouts; recorded owner or an owner who
+rejects everything).

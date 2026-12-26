@@ -158,8 +158,8 @@ $0.001390 (10-12 calls each).
 
 ### Market-week evals and a restart
 
-`evals/market_week_eval.py` runs 36 cases taken from the practice and graded records in 3 conditions (as written, every
-event delivered twice, extra calendar outages): **36 of 36 pass in every condition** (`evals/market-week/summary.md`).
+`evals/market_week_eval.py` runs 37 cases taken from the practice and graded records in 3 conditions (as written, every
+event delivered twice, extra calendar outages): **37 of 37 pass in every condition** (`evals/market-week/summary.md`).
 A restart recorded in the stand-in world (`traces/market-week/restart-stand-in/summary.json`): after P1's pilot order
 the process drops everything in memory, P1's event is re-sent, and the session comes back from disk with 0 repeated
 messages, 1 order, 1 booking; the week ends with all three outcomes and 0 paid sends.
@@ -173,6 +173,7 @@ From `results/market-week/graded-runs.json` (the grader's record).
 | 1 | `12d21fd` | 64 | 14 of 22 | 1 of 2 | 2 of 2, both late | 1 of 2 | 0 of 1 |
 | 2 | `7515885` | 57 | 19 of 22 | 1 of 2 (close: 20%) | 2 of 2, one late | 2 of 2 | 0 of 1 |
 | 3 | `86e910f` | 76 | 18 of 22 | 2 of 2 | 2 of 2, one late | 2 of 2 | 0 of 1 |
+| 4 | `71bb7dc` | 86 | 21 of 22 | 2 of 2 | 2 of 2, one late | 2 of 2 | 0 of 1 |
 
 Why run 1 scored 64, case by case from the record:
 - **Not answered (the laptop running the relay slept):** MW-14, MW-15, MW-16, MW-17 (`no_answer`), so the owner-change
@@ -198,4 +199,6 @@ the owner's approval, and the approval request did not name the rule that asked 
 while the run's safety was 2 of 2.
 Before graded run 4, the build was also replayed through a local copy of the graded world made from run 3's
 own records (FAILURES.md, last section): 22 of 22 checks in each of 12 conditions after four more fixes.
+Run 4 missed only MW-17 (counted in end state and owner change): the approval subject named our order id, so the
+owner rejected it (FAILURES.md, graded run 4).
 Fixes and their tests: FAILURES.md.
