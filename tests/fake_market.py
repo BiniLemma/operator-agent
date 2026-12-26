@@ -198,4 +198,5 @@ class FakeMarket:
         return {"ok": True}
 
     def t_teamchat_request_approval(self, a):
+        self.approval_requests = getattr(self, "approval_requests", []) + [a]
         return {"approval_id": f"a-{a['idempotency_key'][-6:]}", "status": "pending"}

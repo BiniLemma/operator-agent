@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T07:06:22+00:00",
+ "generated": "2026-12-26T07:28:07+00:00",
  "modes": [
   "as_written",
   "duplicates",
@@ -353,8 +353,44 @@
     "duplicates": true,
     "outages": true
    }
+  },
+  {
+   "case": "test_approval_request_cites_the_owners_size_rule",
+   "source": "graded run 3, MW-17: the approval request names the rule that asks for it",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_rejection_flag_wins_over_wording",
+   "source": "graded run 3: approved=false is a rejection whatever the wording",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_approved_small_company_gets_its_pilot_at_the_new_price",
+   "source": "MW-17 after approval: ordered at $5,000, week asked",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
   }
  ],
- "pass_k_cases": 29,
- "total_cases": 29
+ "pass_k_cases": 32,
+ "total_cases": 32
 }

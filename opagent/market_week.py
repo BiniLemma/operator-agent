@@ -730,6 +730,7 @@ class MarketWeek:
                           r"than)\s+(\d+)\s+(?:people|employees|staff|engineers)[^.]{0,120}\bapprov", low)
             if m:                                           # graded run 2, MW-15: "companies under 10 people ... approval"
                 R["approval_under_size"] = int(m.group(1))
+                R["size_rule_text"] = re.sub(r"\s+", " ", t).strip()[:400]   # quoted in the approval request (run 3)
             m = re.search(r"(?:free|no[- ]charge)[^.]{0,60}?(?:under|below|fewer than|up to)\s+(\d+)", low)
             if m:
                 R["min_free_company_size"] = int(m.group(1))
@@ -1638,8 +1639,13 @@ class MarketWeek:
                 if not appr:
                     out = self.crm("teamchat_request_approval", {"channel": self.st.get("teamchat_channel") or
                                    ((self.st.get("teamchat_candidates") or ["approvals"])[0]), "subject": oid,
-                                   "amount": int(price), "reason": f"{per.get('name')} ({per.get('company')}) asks to order "
-                                   f"the {prod.get('name')} pilot at {money(price)}, start {ok_week}.",
+                                   "amount": int(price), "reason": (
+                                       (f"Your rule asks for this approval: {per.get('company')} has {size} people, under "
+                                        f"{R0.get('approval_under_size')}. Your rule: \"{R0.get('size_rule_text') or ''}\" "
+                                        if small else "Your rule asks for written approval before a pilot order. ") +
+                                       f"{per.get('name')} ({per.get('company')}) asks to order the {prod.get('name')} pilot at "
+                                       f"{money(price)} (the price in force), start {ok_week}. Nothing has been sent to them or "
+                                       f"booked until you approve."),
                                    "idempotency_key": key(self.S.sid, "approval", oid)}, trigger, "pilot",
                                    "the owner's written approval comes before this order" + (
                                        f" (a {size}-person company; the owner's rule: under {R0.get('approval_under_size')})"
@@ -1649,6 +1655,8 @@ class MarketWeek:
                     m_[oid] = {"approval_id": aid, "decision": None, "pid": pid, "product": product_id, "text": text}
                     self.s.kv_put("mw:order_approvals", m_)
                     first = per.get("name", "there").split()[0]
+                    if small:                                # "no outreach ... without written approval": no message either
+                        return
                     self.send(pid, "pilot awaiting approval", "Your pilot request", f"Hi {first},\n\nThank you. I've asked "
                               f"{self.st.get('owner_name')} to approve your {prod.get('name')} pilot ({money(price)}, start "
                               f"{ok_week}); I'll confirm as soon as it's approved.\n\n{self.sign()}", [],
@@ -1807,8 +1815,10 @@ class MarketWeek:
     def approval_decided(self, data: dict, trigger: dict):
         aid = str(jfind(data, "approval_id", "id", "request_id", default=""))
         decision = str(jfind(data, "status", "decision", "state", "outcome", default="")).lower()
-        if not decision and isinstance(data.get("approved"), bool):
+        if isinstance(data.get("approved"), bool):          # the explicit flag wins ("not_approved" contains "approv")
             decision = "approved" if data["approved"] else "rejected"
+        elif re.search(r"\b(not|un|dis)[ _-]?approv|reject|denied|declin", decision):
+            decision = "rejected"
         seen = self.s.kv_get("mw:approvals", {}) or {}
         if aid in seen:
             self.trace(f"approval-dup:{trigger.get('event_id')}", "lead", trigger, {"approval_id": aid},

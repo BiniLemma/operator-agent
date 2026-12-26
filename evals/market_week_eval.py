@@ -48,6 +48,9 @@ CASES = {   # test name -> where the case comes from
     "test_timed_out_start_question_asked_again_before_acting": "graded run 3: timed-out start questions asked again",
     "test_small_company_gets_no_call_before_approval": "graded run 3, MW-17: no call for a small company before approval",
     "test_start_questions_have_a_time_budget": "graded run 3, MW-02/MW-04: start questions never hold events past a phase",
+    "test_approval_request_cites_the_owners_size_rule": "graded run 3, MW-17: the approval request names the rule that asks for it",
+    "test_rejection_flag_wins_over_wording": "graded run 3: approved=false is a rejection whatever the wording",
+    "test_approved_small_company_gets_its_pilot_at_the_new_price": "MW-17 after approval: ordered at $5,000, week asked",
 }
 
 

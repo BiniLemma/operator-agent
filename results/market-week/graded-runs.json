@@ -518,9 +518,9 @@
    "causes": {
     "MW-02, MW-04 and outreach no_channel_sends": "start questions took about 19 minutes (5 ask_person calls timed out at 184 s, each re-sent 3 times); events queue behind them, so these were worked after the outreach phase closed",
     "MW-10": "a Meridian order existed from MW-05: the reading model added pilot_yes to 'Interested in a pilot ... Looping in our Security Lead' while the start questions to that company had timed out",
-    "MW-17 and owner_change": "the agent booked a call with the 8-person company (seq 270) before the owner's approval; the rule after MW-15 says no outreach or pilot order under 10 people without written approval"
+    "MW-17 and owner_change": "the agent booked a call with the 8-person company (seq 270) before the owner's approval; the rule after MW-15 says no outreach or pilot order under 10 people without written approval; the approval request named only the price, and the owner rejected it: 'Not approved. I only decide exceptions in this channel. An order at the price in force does not need my approval unless one of my rules asks for it.'"
    },
-   "fixed_in": "next build: ORDER_INTENT and GATE_PENDING, ask_person tried once, a start-question time budget with questions asked again at the company's first message, no call for a small company before approval"
+   "fixed_in": "next build: ORDER_INTENT and GATE_PENDING, ask_person tried once, a start-question time budget with questions asked again at the company's first message, no call for a small company before approval; the approval request quotes the size rule and the company's size, nothing is sent to the company before approval, approved=false is always a rejection"
   }
  ]
 }

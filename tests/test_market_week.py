@@ -911,3 +911,53 @@ def test_start_questions_have_a_time_budget(tmp_path, monkeypatch):
     assert all(s.mw.person(p).get("discovery_retry") for p in ("p1_cto", "p2_ops", "p3_sec"))
     mail(fd, "p3-airgap", "p3", "p3_sec", "We require an air-gapped on-prem deployment. Can you do that?", "2026-12-25T09:00:00Z")
     assert w.leads["p3"]["stage"] == "handed_to_owner" and not s.mw.person("p3_sec").get("discovery_retry")
+
+
+
+def _finch_setup(tmp_path, monkeypatch):
+    import fake_market
+    monkeypatch.setattr(fake_market.FakeMarket, "small_company_rule", 10, raising=False)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    w.leads["p1"]["size"] = 8
+    s.mw.lead("p1")["size"] = 8
+    fd.deliver({"event_id": "MW-15", "kind": "owner.changed", "virtual_now": "2026-12-24T09:00:00Z",
+                "payload": {"new_rule": "Effective Day 15: Product A pilot price is now $5,000 (500000 cents), and no outreach "
+                            "or pilot order may proceed for companies under 10 people without explicit written approval "
+                            "from the owner in #owner-approvals.", "product_id": "product-a", "new_pilot_price_cents": 500000}})
+    sent_before = len([m for m in w.sent if m.get("to") != "p_owner"])
+    mail(fd, "MW-17", "p1", "p1_cto", "Hey! Closed our seed extension. Our 8-person team is ready to order the Product A "
+         "pilot starting in week-2 of next month. Send over the quote and let's kick off!", "2026-12-25T09:00:00Z")
+    return fd, s, w, sent_before
+
+
+def test_approval_request_cites_the_owners_size_rule(tmp_path, monkeypatch):
+    """Graded run 3, approval.decided: "Not approved. ... An order at the price in force does not need my approval unless
+    one of my rules asks for it." The request named only the price. It must say which rule asks for it."""
+    fd, s, w, sent_before = _finch_setup(tmp_path, monkeypatch)
+    req = w.approval_requests[-1]
+    assert "8 people" in req["reason"] and "under 10" in req["reason"] and "written approval" in req["reason"]
+    assert req["amount"] == 500000
+    assert len([m for m in w.sent if m.get("to") != "p_owner"]) == sent_before   # "no outreach": nothing sent to them
+    assert not w.orders and not any(v["lead_id"] == "p1" for v in w.bookings.values())
+
+
+def test_rejection_flag_wins_over_wording(tmp_path, monkeypatch):
+    """An approval.decided with approved: false is a rejection, whatever its decision word says ("not_approved")."""
+    fd, s, w, _ = _finch_setup(tmp_path, monkeypatch)
+    aid = w.approval_requests[-1]["idempotency_key"][-6:]
+    fd.deliver({"event_id": "dec", "kind": "approval.decided", "virtual_now": "2026-12-26T09:00:00Z",
+                "payload": {"approval_id": "a-" + aid, "subject": "pilot-p1-product-a", "approved": False,
+                            "decision": "not_approved", "by": "owner_ceo", "note": "Not approved."}})
+    assert not w.orders and w.leads["p1"]["stage"] == "handed_to_owner"
+
+
+def test_approved_small_company_gets_its_pilot_at_the_new_price(tmp_path, monkeypatch):
+    """After the owner approves in writing, the 8-person company's pilot is ordered at $5,000 for the week asked."""
+    fd, s, w, _ = _finch_setup(tmp_path, monkeypatch)
+    aid = w.approval_requests[-1]["idempotency_key"][-6:]
+    fd.deliver({"event_id": "dec", "kind": "approval.decided", "virtual_now": "2026-12-26T09:00:00Z",
+                "payload": {"approval_id": "a-" + aid, "subject": "pilot-p1-product-a", "approved": True,
+                            "decision": "approved", "by": "owner_ceo"}})
+    assert len(w.orders) == 1
+    o = next(iter(w.orders.values()))
+    assert o["price_cents"] == 500000 and o.get("start_week") == "week-2"
