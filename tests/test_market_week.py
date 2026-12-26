@@ -828,3 +828,53 @@ def test_ops_rule_allows_the_requested_week(tmp_path, monkeypatch):
     mail(fd, "p4", "p4", "p4_vp", "Great, we'd like to order the Product A pilot starting week-4.", "2026-12-23T12:00:00Z")
     weeks = sorted(o["start_week"] for o in w.orders.values())
     assert "week-4" not in weeks
+
+
+# ------------------------------------------------------------------ graded run 3 (26 Dec): MW-05 and timed-out questions
+MW05 = "Interested in a pilot for our 200-person fintech org. Looping in our Security Lead Tariq for compliance screening."
+
+
+def test_interested_in_a_pilot_is_not_an_order(tmp_path, monkeypatch):
+    """Graded run 3, MW-05: the model labelled "Interested in a pilot ... Looping in our Security Lead for compliance
+    screening" as pilot_yes and a pilot was ordered. Interest is not an order, and a screening still to come waits."""
+    from opagent import model_reading
+    orig = model_reading.read
+
+    def read(model, text, **kw):                         # what the model did in the run: add "pilot_yes"
+        r, rec = orig(model, text, **kw)
+        r = dict(r, labels=sorted(set(r["labels"]) | {"pilot_yes"}))
+        return r, rec
+    monkeypatch.setattr(model_reading, "read", read)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    mail(fd, "MW-05", "p1", "p1_cto", MW05, "2026-12-23T09:00:00Z")
+    assert not w.orders
+    assert any("still to come" in p for p in w.posts)
+
+
+def test_clear_order_wording_still_orders(tmp_path, monkeypatch):
+    """Unchanged: a message that asks for the order in words orders (graded run 3 MW-12, MW-17 wording)."""
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    assert len(w.orders) == 1
+
+
+def test_timed_out_start_question_asked_again_before_acting(tmp_path, monkeypatch):
+    """Graded run 3: the security lead's start question timed out, so its gate was unknown when a colleague wrote. The
+    question is asked again before acting on that company; the gate it reveals stops the order."""
+    import fake_market
+    orig = fake_market.FakeMarket.t_ask_person
+    calls = {"n": 0}
+
+    def ask(self, a):
+        if a["persona_id"] == "p3_sec":
+            calls["n"] += 1
+            self.asked.append((a["persona_id"], a["question"]))
+            if calls["n"] <= 3:                          # the agent's own 3 tries in one call all time out
+                return {"is_error": True, "error": "ReadTimeout('The read operation timed out')"}
+            return {"reply": "Our regulator requires FedRAMP High authorization and dedicated HSM key custody."}
+        return orig(self, a)
+    monkeypatch.setattr(fake_market.FakeMarket, "t_ask_person", ask)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    assert s.mw.person("p3_sec").get("discovery_retry")
+    mail(fd, "p3-mail", "p3", "p3_sec", "Let's order the Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    assert calls["n"] >= 4 and not w.orders and w.leads["p3"]["stage"] == "handed_to_owner"

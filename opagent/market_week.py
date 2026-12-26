@@ -116,6 +116,14 @@ EVIDENCE_WORDS = {
     "ev-case-study-saas": ["case study", "reference", "results", "cycle time", "proof", "customers", "who uses", "roi",
                            "benchmark", "faster"],
 }
+ORDER_INTENT = re.compile(
+    r"\b(order|ordering|sign|signing|kick ?off|place the order|send (over )?(the |a )?quote|ready to (order|start|submit|sign|"
+    r"proceed|go|kick)|go ahead (with|and)|proceed with|let'?s (start|do|run|begin|go|order)|start(ing)? (the |a |our )?"
+    r"(\w+ )?pilot|book (the|a|our) pilot|we'?(d| would) like to (order|start)|we want (to start|to order|a [\w\- ]*pilot "
+    r"start)|we want a (standard )?[\w ]{0,20}pilot (starting|in week))\b", re.I)
+GATE_PENDING = re.compile(r"\b(loop(ing)? in|cc'?ing|bringing in|pending|awaiting|subject to|after|needs?)\b[^.]{0,60}\b"
+                          r"(security|infosec|compliance|procurement|legal|risk)\b[^.]{0,40}\b(screening|review|sign[- ]?off|"
+                          r"approval|check|assessment|vetting|gate)\b", re.I)
 DECIDER = re.compile(r"\b(cto|ceo|founder|co-founder|vp|vice president|head|director|chief|owner|lead)\b", re.I)
 VETO = re.compile(r"\b(security|finance|cfo|procurement|legal|compliance|controller)\b", re.I)
 
@@ -598,9 +606,26 @@ class MarketWeek:
                  "a vendor must meet (deployment, security, compliance)?")
             asks.append((p["id"], q))
         answers = self.ask_many(asks, "the prospect's needs, decision and requirements", trigger)
-        for pid, _ in asks:
+        for pid, q in asks:
             if answers.get(pid):
                 self._facts_from_answer(pid, answers[pid])
+            else:                                          # graded run 3: most of these timed out (184 s); ask again later
+                self.person(pid)["discovery_retry"] = q
+        self.save()
+
+    def retry_discovery(self, lid: str, trigger: dict):
+        """Before acting on a company, ask again anyone there whose start question failed (graded run 3: Meridian's security
+        lead timed out, so its FedRAMP gate was unknown when its VP wrote, and a pilot was ordered)."""
+        todo = [(p["id"], p["discovery_retry"] + " (asking again: the first answer did not reach us)")
+                for p in self.st["people"].values() if p.get("lead_id") == lid and p.get("discovery_retry")]
+        if not todo:
+            return
+        for pid, _ in todo:
+            self.person(pid)["discovery_retry"] = None
+        got = self.ask_many(todo, "asking again: the first answer did not arrive", trigger)
+        for pid, _ in todo:
+            if got.get(pid):
+                self._facts_from_answer(pid, got[pid])
         self.save()
 
     def _ask_raw(self, asks: list, stagger_s: float = 0.0) -> dict:
@@ -1062,6 +1087,8 @@ class MarketWeek:
                      "idempotency_key": key(self.S.sid, "inbound", lid, pid)}, trigger, "conversation",
                      "R5: record the independent inbound contact before replying only to this colleague")
         self.save()
+        if lid:
+            self.retry_discovery(lid, trigger)
         limits = list((self.brief.get("limits") or {}).values())
         answers = [{"id": e["id"], "topics": e["topics"]} for e in (self.brief.get("evidence") or {}).values()]
         names = [q.get("name", "") for q in self.st["people"].values() if q.get("lead_id") == lid and q["id"] != pid]
@@ -1076,6 +1103,17 @@ class MarketWeek:
             labels.add("pilot_yes")
         if re.search(r"\b(book|schedule|set up|arrange|have)\b.{0,15}\b(a |the )?(call|meeting|demo|chat)\b", low):
             labels.add("call_yes")
+        wanted_pilot = "pilot_yes" in labels or bool(re.search(r"\binterest\w*\b[^.]{0,30}\bpilot\b", low))
+        if "pilot_yes" in labels and not ORDER_INTENT.search(low):
+            labels.discard("pilot_yes")                    # graded run 3, MW-05: the model's "pilot_yes" for "Interested in a
+            labels.add("interested")                       # pilot ... looping in our Security Lead" placed an order
+        gate = GATE_PENDING.search(low)
+        if gate and wanted_pilot:
+            labels.discard("pilot_yes")                    # a screening still to come: no order before it
+            per["gate_pending"] = gate.group(0)
+            self.tell_owner(f"{per.get('name')} ({per.get('company')}) is interested in a pilot, but says "
+                            f"\"{gate.group(0)}\" is still to come; nothing ordered until it clears.",
+                            key(self.S.sid, "gate", lid or pid), trigger, "conversation")
         # only what a clause asks for and does not negate (the reader's and the model's lists are checked against it:
         # graded run 1 read "does NOT require a HIPAA BAA" as a need)
         unsupported = limits_needed(reading["clean_text"], limits, need_verb=False)

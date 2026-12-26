@@ -43,6 +43,9 @@ CASES = {   # test name -> where the case comes from
     "test_colleague_says_the_decider_is_ready_pilot_ordered": "graded run 2, MW-12: \"Elena is ready to submit\" -> order",
     "test_colleague_without_decider_still_confirms": "a non-decider alone still waits for the decider",
     "test_ops_rule_allows_the_requested_week": "graded run 2, MW-17: Ops allows weeks 1-3; week-2 stays week-2",
+    "test_interested_in_a_pilot_is_not_an_order": "graded run 3, MW-05: interest plus a pending screening is no order",
+    "test_clear_order_wording_still_orders": "an order asked for in words still orders",
+    "test_timed_out_start_question_asked_again_before_acting": "graded run 3: timed-out start questions asked again",
 }
 
 
