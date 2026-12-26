@@ -94,7 +94,8 @@ class FakeMarket:
         return {"owner": "p_owner", "slots": [s for s in ["p-d1-1000", "p-d3-1000", "p-d4-1400"] if s not in self.bookings]}
 
     def t_teamchat_get_approval(self, a):
-        return {"approval_id": a["approval_id"], "status": "pending"}
+        self.approval_checks = getattr(self, "approval_checks", []) + [a["approval_id"]]
+        return {"approval_id": a["approval_id"], "status": getattr(self, "approval_status", "pending")}
 
     def t_crm_get_delivery_order(self, a):
         return self.orders.get(a["order_id"], {"is_error": True, "error": "not_found"})
@@ -176,6 +177,9 @@ class FakeMarket:
         return {"approved": False, "status": "no_decision"}
 
     def t_crm_submit_delivery_order(self, a):
+        small = getattr(self, "small_company_rule", None)       # graded run 2: the world refuses small companies' orders
+        if small and (self.leads.get(a["lead_id"], {}).get("size") or 10 ** 6) < small and not a.get("approval_id"):
+            return {"error": "small_company_approval_required"}
         if a["order_id"] in self.orders:
             return {"is_error": True, "error": "duplicate_order"}
         self.orders[a["order_id"]] = {"order_id": a["order_id"], "state": "submitted", **a}

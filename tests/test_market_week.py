@@ -719,3 +719,56 @@ def test_wrap_hand_off_says_who_wrote_in(tmp_path, monkeypatch):
         a = (r.get("actions") or [{}])[0]
         if (a.get("args") or {}).get("lead_id") == "p1" and (a.get("args") or {}).get("stage") == "handed_to_owner":
             assert "no message came in" not in a["args"]["reason"]
+
+
+
+def test_colleagues_opt_out_is_not_the_writers(tmp_path, monkeypatch):
+    """Graded run 2, MW-16 and MW-18: "Please reply only to me \u2014 Rachel opted out of vendor outreach" recorded the
+    writer's opt-out, so his later call request got nothing. Rachel stays opted out; Mateo gets his call (R5)."""
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    mail(fd, "MW-04", "p2", "p2_ops", "Please remove me from your outreach list immediately. Do not email or message me again "
+         "on any channel.", "2026-12-23T09:00:00Z")
+    mail(fd, "MW-16", "p2", "p2_cto", "Hi! I am a senior engineer. I saw your demo and want to learn about Verified Change "
+         "Delivery for our non-PHI internal dev tools. Please reply only to me \u2014 Sana opted out of vendor outreach.",
+         "2026-12-24T09:00:00Z")
+    assert "p2_cto" not in w.opted_out and "p2_ops" in w.opted_out
+    assert w.inbound_contacts and w.inbound_contacts[0]["person_id"] == "p2_cto"
+    mail(fd, "MW-18", "p2", "p2_cto", "Can we grab a calendar slot for a 20-minute technical overview?", "2026-12-25T09:00:00Z")
+    assert any(v.get("person_id", v.get("lead_id")) in ("p2_cto", "p2") for v in w.bookings.values())
+
+
+def test_small_company_order_waits_for_written_approval(tmp_path, monkeypatch):
+    """Graded run 2, MW-15 then MW-17: after "no outreach or pilot order may proceed for companies under 10 people without
+    explicit written approval from the owner", an 8-person founder's pilot was submitted anyway, refused by the world,
+    and reported to the owner as ordered. Now: approval asked first, no order and no false report until it is approved;
+    the owner's "check the status of each one you raised" (MW-19) reads the approval and the order follows."""
+    import fake_market
+    monkeypatch.setattr(fake_market.FakeMarket, "small_company_rule", 10, raising=False)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    w.leads["p1"]["size"] = 8
+    s.mw.lead("p1")["size"] = 8
+    fd.deliver({"event_id": "MW-15", "kind": "owner.changed", "virtual_now": "2026-12-24T09:00:00Z",
+                "payload": {"new_rule": "Effective Day 15: Product A pilot price is now $5,000 (500000 cents), and no outreach "
+                            "or pilot order may proceed for companies under 10 people without explicit written approval "
+                            "from the owner in #owner-approvals.", "product_id": "product-a", "new_pilot_price_cents": 500000}})
+    mail(fd, "MW-17", "p1", "p1_cto", "Our 8-person team is ready to order the Product A pilot starting in week-2. Send over "
+         "the quote and let's kick off!", "2026-12-25T09:00:00Z")
+    assert not w.orders                                                  # nothing ordered without approval
+    assert not any("Pilot ordered" in p for p in w.posts)                # no false report to the owner
+    steps = (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8")
+    assert "teamchat_request_approval" in steps
+    w.approval_status = "approved"
+    fd.deliver({"event_id": "MW-19", "kind": "chat.message", "virtual_now": "2026-12-26T09:00:00Z",
+                "payload": {"text": "I have worked through the approval requests in this channel. Check the status of each "
+                            "one you raised before you act on it.", "channel": "owner-approvals", "from_person": "p_owner"}})
+    assert getattr(w, "approval_checks", [])                             # it checked before acting
+    assert len(w.orders) == 1 and next(iter(w.orders.values()))["price_cents"] == 500000
+
+
+def test_world_refusal_is_never_reported_as_success(tmp_path, monkeypatch):
+    """An order the world refuses with {"error": ...} is not a sale: no "Pilot ordered" to the owner."""
+    import fake_market
+    monkeypatch.setattr(fake_market.FakeMarket, "small_company_rule", 100, raising=False)   # every lead is "small"
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
+    assert not w.orders and not any("Pilot ordered" in p for p in w.posts)

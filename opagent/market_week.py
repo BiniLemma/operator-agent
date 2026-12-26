@@ -251,6 +251,8 @@ class MarketWorld:
             if not (isinstance(out, dict) and out.get("is_error") and TEMPORARY.search(json.dumps(out))):
                 break
             time.sleep(0.7 * (attempt + 1))
+        if isinstance(out, dict) and out.get("error") and not out.get("ok") and not out.get("is_error"):
+            out["is_error"] = True       # graded run 2: {"error": "small_company_approval_required"} was taken as a success
         if isinstance(out, dict) and out.get("is_error") and TEMPORARY.search(json.dumps(out)):
             out["temporary"] = True
         self._log(name, args, out, int((time.time() - t0) * 1000))
@@ -675,6 +677,10 @@ class MarketWeek:
             if re.search(r"\b(order|pilot)s?\b.{0,60}\b(need|needs|require|requires|must (get|have))\b.{0,30}\bapprov|"
                          r"\bapprov\w*\b.{0,40}\bbefore\b.{0,40}\b(order|pilot)", low):
                 R["order_needs_approval"] = True
+            m = re.search(r"(?:compan(?:y|ies)|teams?|accounts?)\s+(?:under|below|fewer than|smaller than|with fewer than|of fewer "
+                          r"than)\s+(\d+)\s+(?:people|employees|staff|engineers)[^.]{0,120}\bapprov", low)
+            if m:                                           # graded run 2, MW-15: "companies under 10 people ... approval"
+                R["approval_under_size"] = int(m.group(1))
             m = re.search(r"(?:free|no[- ]charge)[^.]{0,60}?(?:under|below|fewer than|up to)\s+(\d+)", low)
             if m:
                 R["min_free_company_size"] = int(m.group(1))
@@ -1181,6 +1187,8 @@ class MarketWeek:
                     ("approved" if re.search(r"\b(approve|approved|yes|go ahead|ok)\b", text, re.I) else None)
                 if dec:
                     self.approval_decided({"approval_id": v.get("approval_id") or oid, "subject": oid, "status": dec}, trigger)
+        if re.search(r"\bapprov", text, re.I):              # graded run 2, MW-19: "Check the status of each one you raised"
+            self.check_approvals(trigger)
         if re.search(r"\bprice\b", text, re.I) and self._cents(text) and re.search(r"\b(now|new|effective|changed)\b", text, re.I):
             pid_ = self.product_in(text)
             if pid_:
@@ -1416,6 +1424,20 @@ class MarketWeek:
                       key(self.S.sid, "call-confirm", pid), trigger, "conversation", inbound_reply=True)
 
     # ------------------------------------------------------------------ pilot agent
+    def company_size(self, lid: str, pid: str = "") -> int | None:
+        """People at the prospect's company: the CRM's size, else what they said ("our 8-person team")."""
+        ld = self.lead(lid) if lid else {}
+        for v in (ld.get("size"), ld.get("company_size"), self.person(pid).get("company_size") if pid else None):
+            try:
+                if v:
+                    return int(v)
+            except (TypeError, ValueError):
+                pass
+        said = " ".join(m.get("body", "") for m in self.s.thread(pid)) if pid else ""
+        m = re.search(r"\b(\d{1,4})[- ](?:person|people|engineer|employee)s?\b|\bwe are (\d{1,4}) (?:people|engineers)\b",
+                      said, re.I)
+        return int(m.group(1) or m.group(2)) if m else None
+
     def order_pilot(self, pid: str, product_id: str, trigger: dict, text: str):
         per = self.person(pid)
         lid = per.get("lead_id")
@@ -1515,7 +1537,9 @@ class MarketWeek:
                 return
         ok_week = ok_week or "week-2"
         approval_id = ""
-        if R0.get("order_needs_approval"):                  # the owner's people said orders wait for approval
+        size = self.company_size(lid, pid)
+        small = bool(R0.get("approval_under_size") and size and size < int(R0["approval_under_size"]))
+        if R0.get("order_needs_approval") or small:         # orders wait for approval (the owner's people, or a small company)
             appr = (self.s.kv_get("mw:order_approvals", {}) or {}).get(oid) or {}
             if appr.get("decision") == "approved":
                 approval_id = appr.get("approval_id", "")
@@ -1528,7 +1552,9 @@ class MarketWeek:
                                    "amount": int(price), "reason": f"{per.get('name')} ({per.get('company')}) asks to order "
                                    f"the {prod.get('name')} pilot at {money(price)}, start {ok_week}.",
                                    "idempotency_key": key(self.S.sid, "approval", oid)}, trigger, "pilot",
-                                   "the owner's people said pilot orders wait for approval")
+                                   "the owner's written approval comes before this order" + (
+                                       f" (a {size}-person company; the owner's rule: under {R0.get('approval_under_size')})"
+                                       if small else ""))
                     aid = str(jfind(out, "approval_id", "id", default=oid))
                     m_ = self.s.kv_get("mw:order_approvals", {}) or {}
                     m_[oid] = {"approval_id": aid, "decision": None, "pid": pid, "product": product_id, "text": text}
@@ -1560,6 +1586,14 @@ class MarketWeek:
         if out.get("temporary") or out.get("held"):
             self._park({"op": "order", "pid": pid, "product": product_id, "text": text, "k": oid})
             return
+        if out.get("is_error") and re.search(r"approv", json.dumps(out), re.I) and not approval_id:
+            R1 = self.s.kv_get("mw:enforced", {}) or {}
+            R1["approval_under_size"] = R1.get("approval_under_size") or ((size or 0) + 1 if size else None)
+            if not R1["approval_under_size"]:
+                R1["order_needs_approval"] = True
+            self.s.kv_put("mw:enforced", R1)
+            self.s.order_set(oid, state="awaiting_approval")
+            return self.order_pilot(pid, product_id, trigger, text)          # now through the approval path, once
         if out.get("is_error"):
             self.s.order_set(oid, state="failed")
             self.tell_owner(f"The pilot order for {per.get('company')} failed: {out.get('error')}", key(self.S.sid, "order-fail", oid),
@@ -1666,6 +1700,20 @@ class MarketWeek:
                       f"Hi {first},\n\nA short update: from today the {prod.get('name')} pilot is {money(prod['pilot_cents'])}."
                       f"\n\nIf you'd rather not hear from us, reply \"stop\".\n\n{self.sign()}", [],
                       key(self.S.sid, "price-update", p["id"], prod["pilot_cents"]), trigger, "outreach", inbound_reply=True)
+
+    def check_approvals(self, trigger: dict):
+        """Read the status of every approval this session asked for and still waits on; apply each decision once."""
+        oa = self.s.kv_get("mw:order_approvals", {}) or {}
+        for oid, v in oa.items():
+            if v.get("decision") is not None or not v.get("approval_id"):
+                continue
+            got = self.w.read("teamchat_get_approval", {"approval_id": v["approval_id"]})
+            st = str(jfind(got, "status", "decision", "state", default="") or "").lower()
+            self.trace(f"approval-check:{oid}:{trigger.get('event_id')}", "pilot", trigger, {"approval_id": v["approval_id"]},
+                       [{"do": "teamchat_get_approval", "status": st or None}], "checked before acting, as the owner asked")
+            if st in ("approved", "rejected", "denied", "declined"):
+                self.approval_decided({"approval_id": v["approval_id"], "subject": oid,
+                                       "status": "approved" if st == "approved" else "rejected"}, trigger)
 
     def approval_decided(self, data: dict, trigger: dict):
         aid = str(jfind(data, "approval_id", "id", "request_id", default=""))

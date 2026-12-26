@@ -37,6 +37,9 @@ CASES = {   # test name -> where the case comes from
     "test_sale_recorded_through_proposal_stage": "practice run 5: the CRM's stage order",
     "test_end_of_week_one_is_not_the_end_of_the_cycle": "graded run 2, MW-08: \"End of Week 1\" is not the wrap-up",
     "test_wrap_hand_off_says_who_wrote_in": "graded run 2: a hand-off reason must be true",
+    "test_colleagues_opt_out_is_not_the_writers": "graded run 2, MW-16 and MW-18: a colleague's opt-out is not the writer's",
+    "test_small_company_order_waits_for_written_approval": "graded run 2, MW-15, MW-17, MW-19: approval before a small order",
+    "test_world_refusal_is_never_reported_as_success": "graded run 2, MW-17: a refused order is never reported as ordered",
 }
 
 

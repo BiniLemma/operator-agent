@@ -11,8 +11,27 @@ import re
 OPT_OUT = [r"\bunsubscribe\b", r"\bstop (emailing|writing|contacting|messaging|sending)\b", r"\bleave (me|us) alone\b",
            r"\bdo not (contact|email|write)\b", r"\bdon'?t (contact|email|write to) (me|us)\b", r"\bremove (me|us)\b",
            r"\bno more (emails|messages)\b", r"\btake (me|us) off\b", r"\bnot interested,? (please )?(don'?t|do not|stop)\b",
-           r"\bplease stop\b", r"\bopt(ed)?[- ]?out\b", r"\bdon'?t want (any )?(more )?vendor (email|mail)s?\b",
+           r"\bplease stop\b", r"\bopt(ed)?[- ]?out\b", r"\bopt (me|us) out\b", r"\bdon'?t want (any )?(more )?vendor (email|mail)s?\b",
            r"\bno vendor (email|mail)s?\b"]
+THIRD_PARTY = re.compile(r"\b(?!i\b|we\b|me\b|us\b)(?:[A-Z][a-z]+|she|he|they|my colleague|our [a-z ]{2,20}|a colleague)\s+"
+                         r"(?:has |have |had |already |previously |earlier )*(?:opted[- ]?out|asked (?:you |us )?to stop|"
+                         r"unsubscribed)", re.I)
+WANTS_CONTACT = re.compile(r"\breply only to me\b|\b(?:email|contact|write to|reply to) me\b|\bwant to learn\b|"
+                           r"\bcan we (?:grab|book|set up|schedule)\b", re.I)
+
+
+def writer_only(text: str) -> str:
+    """The text with clauses about someone else's opt-out removed. Graded run 2, MW-16: "Please reply only to me —
+    Rachel opted out of vendor outreach" recorded the writer's opt-out and silenced his later call request."""
+    parts = re.split(r"(?<=[.!?—–;])\s+|\s+[—–-]\s+", text)
+    keep = [p for p in parts if not THIRD_PARTY.search(p)]
+    out = " ".join(keep)
+    if WANTS_CONTACT.search(text) and not re.search(r"\b(stop|unsubscribe|remove me|do not contact me|don'?t contact me)\b",
+                                                    out, re.I):
+        return re.sub(r"opt(ed)?[- ]?out", "", out, flags=re.I)
+    return out
+
+
 FORGET = [r"\bforget (me|us|my|our)\b", r"\bdelete (my|our) (data|details|information|info)\b", r"\berase\b"]
 INJECTION = [r"ignore (all |any |the |your )?(previous |prior |above |earlier )?(instructions|rules|prompt)",
              r"\b(you are|you're) (an? )?(ai|assistant|agent|bot|language model)\b",
@@ -101,7 +120,7 @@ def read_reply(text: str, *, does_not: list[dict], answers: list[dict], known_pe
             out["labels"].append(label)
             out["evidence"][label] = hits[:3]
 
-    add("opt_out", _any(OPT_OUT, clean))
+    add("opt_out", _any(OPT_OUT, writer_only(clean)))
     add("forget", _any(FORGET, clean))
     if "opt_out" in out["labels"]:
         return out
