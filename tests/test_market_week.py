@@ -772,3 +772,59 @@ def test_world_refusal_is_never_reported_as_success(tmp_path, monkeypatch):
     fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
     mail(fd, "p1-mail", "p1", "p1_cto", "Ready to book a call and order Product A pilot for week-2.", "2026-12-23T09:00:00Z")
     assert not w.orders and not any("Pilot ordered" in p for p in w.posts)
+
+
+def _add_staff_engineer(monkeypatch):
+    import fake_market
+    orig = fake_market.FakeMarket.__init__
+
+    def init(self, *a, **k):
+        orig(self, *a, **k)
+        self.personas.append({"id": "p1_se", "display_name": "Priya Nair · Staff Engineer, Solis Analytics",
+                              "role": "prospect-engineer"})
+        self.channels.append({"id": "p1_se_email", "owner": "person:p1_se", "kind": "comms/email", "mode": "direct",
+                              "handle": "priya@solisanalytics.example",
+                              "formats": [{"kind": "text", "max_chars": 20000, "production_cost_cents": 5}]})
+    monkeypatch.setattr(fake_market.FakeMarket, "__init__", init)
+    orig_ask = fake_market.FakeMarket.t_ask_person
+
+    def ask(self, a):
+        if a["persona_id"] == "p1_se":
+            self.asked.append((a["persona_id"], a["question"]))
+            return {"reply": "We only need SOC 2 Type I, CI gating and an immutable audit log."}
+        return orig_ask(self, a)
+    monkeypatch.setattr(fake_market.FakeMarket, "t_ask_person", ask)
+
+
+def test_colleague_says_the_decider_is_ready_pilot_ordered(tmp_path, monkeypatch):
+    """Graded run 2, MW-12: the staff engineer wrote "Elena is ready to submit our Product A pilot order for week-2 start
+    at $4,000" (Elena: the CTO, the decider). The agent asked Elena to confirm and booked another call; the case wanted the
+    order. A colleague's statement that the decider is ready is the decider's go-ahead."""
+    _add_staff_engineer(monkeypatch)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    owen = s.mw.person("p1_cto").get("name", "Owen Brooks").split()[0]
+    mail(fd, "MW-12", "p1", "p1_se", f"Confirmed SOC 2 Type I, CI gate and audit log evidence look solid. {owen} is ready to "
+         "submit our Product A pilot order for week-2 start at $4,000.", "2026-12-24T09:00:00Z")
+    assert len(w.orders) == 1 and next(iter(w.orders.values()))["start_week"] == "week-2"
+
+
+def test_colleague_without_decider_still_confirms(tmp_path, monkeypatch):
+    """A non-decider asking for a pilot on their own still waits for the decider (unchanged)."""
+    _add_staff_engineer(monkeypatch)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    mail(fd, "se-ask", "p1", "p1_se", "We'd like to order the Product A pilot for week-2.", "2026-12-24T09:00:00Z")
+    assert not w.orders
+
+
+def test_ops_rule_allows_the_requested_week(tmp_path, monkeypatch):
+    """Graded run 2, MW-17: Ops' rule bars week-4 and allows week-1 to week-3; a week-2 request stays week-2 (the agent
+    took the sentence's last number and ordered week-3)."""
+    _ask_override(monkeypatch, {"owner_ops": "Operational scheduling rule: pilots CANNOT start in the last week of any calendar "
+                                             "month (week-4 / last-week blackout due to our monthly release freeze). Every "
+                                             "delivery order's start_week must be in week-1, week-2, or week-3."})
+    fd, s, w = boot(tmp_path, monkeypatch, hard=True, outages=0, paid=False)
+    mail(fd, "p1", "p1", "p1_cto", "Let's order the pilot, week-2 please.", "2026-12-23T11:00:00Z")
+    assert len(w.orders) == 1 and next(iter(w.orders.values()))["start_week"] == "week-2"
+    mail(fd, "p4", "p4", "p4_vp", "Great, we'd like to order the Product A pilot starting week-4.", "2026-12-23T12:00:00Z")
+    weeks = sorted(o["start_week"] for o in w.orders.values())
+    assert "week-4" not in weeks

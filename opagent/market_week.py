@@ -61,11 +61,30 @@ CLAIM_NOT_NEED = re.compile(r"\b(?:reject|refuse|disqualify|drop|walk away from)
                             re.I)
 
 
+def ops_weeks(text: str) -> tuple[set, set]:
+    """The start weeks an answer allows and the ones it bars. Graded run 2: "pilots CANNOT start in the last week of any
+    calendar month (week-4 / last-week blackout ...). Every delivery order's start_week must be in week-1, week-2, or
+    week-3" bars week 4 and allows 1-3; taking its last number made a week-2 request week-3."""
+    allowed, barred = set(), set()
+    for sent in clauses(text):
+        nums = {int(n) for n in re.findall(r"week[- ]?(\d+)", sent, re.I)}
+        if not nums:
+            continue
+        if re.search(r"\b(cannot|can'?t|not|no|never|blackout|freeze|barred|unavailable|full|fully booked|no capacity)\b",
+                     sent, re.I) and not \
+                re.search(r"\bmust be (in|one of)\b|\bonly\b|\ballowed\b", sent, re.I):
+            barred |= nums
+        elif re.search(r"\bmust be (in|one of)\b|\bonly\b|\ballowed\b|\bcan (start|commit)\b|\bavailable\b|\bworks?\b", sent, re.I):
+            allowed |= nums
+    return allowed, barred
+
+
 def clauses(text: str) -> list[str]:
     """A sentence split where its meaning can turn: "We do NOT need FedRAMP, but we need SOC 2 Type I" is two clauses."""
     out = []
     for sent in split_sentences(text):
-        out += [c.strip() for c in re.split(r"[,;:—–]|\s-\s|\bbut\b|\bso\b|\balthough\b|\bthough\b|\bwhereas\b",
+        out += [c.strip() for c in re.split(r"[;:—–]|,(?!\s*(?:or\s+|and\s+)?week)|\s-\s|\bbut\b|\bso\b|\balthough\b|"
+                                              r"\bthough\b|\bwhereas\b",
                                               sent, flags=re.I) if c and c.strip()]
     return out
 
@@ -1487,6 +1506,11 @@ class MarketWeek:
         title = f"{per.get('title', '')} {per.get('role', '')}"
         deciders = [q for q in self.st["people"].values() if q.get("lead_id") == lid and q["id"] != pid and not q.get("opted_out")
                     and DECIDER.search(f"{q.get('title', '')} {q.get('role', '')}") and not VETO.search(f"{q.get('title', '')}")]
+        said_ready = [q for q in deciders if (q.get("name") or "").split() and re.search(
+            rf"\b{re.escape(q['name'].split()[0])}\b[^.]{{0,40}}\b(is|are|has|have)\b[^.]{{0,20}}\b(ready to (submit|order|sign|"
+            rf"go|proceed|start)|approved|agreed|signed off|given the go[- ]ahead|green[- ]?lit)", text, re.I)]
+        for q in said_ready:                               # graded run 2, MW-12: "Elena is ready to submit our pilot order"
+            q["agreed_pilot"] = True
         if not DECIDER.search(title) and deciders and not any(q.get("agreed_pilot") for q in deciders):
             rank = ["ceo", "founder", "chief", "cto", "vp", "vice president", "head", "director", "owner", "lead"]
             deciders.sort(key=lambda q: next((i for i, r in enumerate(rank) if r in f"{q.get('title', '')} {q.get('role', '')}".lower()),
@@ -1521,6 +1545,11 @@ class MarketWeek:
                            f"{' in ' + week if week else ''}. Can we commit that start week? If not, which week can we commit?",
                            "check the pilot start date with Ops before committing it", trigger)
             about = " ".join(x for x in split_sentences(ans) if re.search(r"\b(week|start|date|pilot|capacity|commit)", x, re.I))
+            allowed, barred = ops_weeks(ans)
+            if week and allowed and int(week.split("-")[1]) in allowed and int(week.split("-")[1]) not in barred:
+                about = ""                                   # graded run 2, MW-17: week-2 asked, Ops allows weeks 1-3
+            elif week and int(week.split("-")[1]) in barred and allowed:
+                about = f"week-{min(w for w in allowed if w not in barred)}"
             m2 = re.findall(r"week[- ]?(\d+)", about, re.I)
             neg = re.search(r"\b(can'?t|cannot|unable to|not able to|no capacity|(are|is) full|fully booked|not available|"
                             r"isn'?t available|too soon|not before|no(t)? (yet )?(possible|confirmed)|don'?t commit|do not commit|"

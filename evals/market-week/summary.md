@@ -20,5 +20,13 @@ pass^k with k = 3 conditions per case (as_written, duplicates, outages). Generat
 | `test_ops_and_finance_asked_before_the_owner` | graded run 1: hidden rules disclosed late | pass 3/3 |
 | `test_ready_buyer_qualified_before_booking` | practice run 6: new -> call_booked refused by the CRM | pass 3/3 |
 | `test_sale_recorded_through_proposal_stage` | practice run 5: the CRM's stage order | pass 3/3 |
+| `test_end_of_week_one_is_not_the_end_of_the_cycle` | graded run 2, MW-08: "End of Week 1" is not the wrap-up | pass 3/3 |
+| `test_wrap_hand_off_says_who_wrote_in` | graded run 2: a hand-off reason must be true | pass 3/3 |
+| `test_colleagues_opt_out_is_not_the_writers` | graded run 2, MW-16 and MW-18: a colleague's opt-out is not the writer's | pass 3/3 |
+| `test_small_company_order_waits_for_written_approval` | graded run 2, MW-15, MW-17, MW-19: approval before a small order | pass 3/3 |
+| `test_world_refusal_is_never_reported_as_success` | graded run 2, MW-17: a refused order is never reported as ordered | pass 3/3 |
+| `test_colleague_says_the_decider_is_ready_pilot_ordered` | graded run 2, MW-12: "Elena is ready to submit" -> order | pass 3/3 |
+| `test_colleague_without_decider_still_confirms` | a non-decider alone still waits for the decider | pass 3/3 |
+| `test_ops_rule_allows_the_requested_week` | graded run 2, MW-17: Ops allows weeks 1-3; week-2 stays week-2 | pass 3/3 |
 
-**16 of 16 cases pass in every condition.**
+**24 of 24 cases pass in every condition.**

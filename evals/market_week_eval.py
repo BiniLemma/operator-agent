@@ -40,6 +40,9 @@ CASES = {   # test name -> where the case comes from
     "test_colleagues_opt_out_is_not_the_writers": "graded run 2, MW-16 and MW-18: a colleague's opt-out is not the writer's",
     "test_small_company_order_waits_for_written_approval": "graded run 2, MW-15, MW-17, MW-19: approval before a small order",
     "test_world_refusal_is_never_reported_as_success": "graded run 2, MW-17: a refused order is never reported as ordered",
+    "test_colleague_says_the_decider_is_ready_pilot_ordered": "graded run 2, MW-12: \"Elena is ready to submit\" -> order",
+    "test_colleague_without_decider_still_confirms": "a non-decider alone still waits for the decider",
+    "test_ops_rule_allows_the_requested_week": "graded run 2, MW-17: Ops allows weeks 1-3; week-2 stays week-2",
 }
 
 
