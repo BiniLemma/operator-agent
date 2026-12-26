@@ -1,0 +1,102 @@
+{
+ "generated_by": "evals/before_after.py",
+ "results": [
+  {
+   "fix": "Spec Clinic prospects never followed up",
+   "measure": "Spec Clinic teams left at 'contacted' at the end of four weeks",
+   "before_commit": "e6d16e6~1",
+   "after_commit": "e6d16e6",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "before": [
+    5,
+    2,
+    5
+   ],
+   "after": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "fix": "Every agent's rules cut by their context budget",
+   "measure": "steps whose context had the rules cut",
+   "before_commit": "d2ca80c~1",
+   "after_commit": "d2ca80c",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "before": [
+    206,
+    217,
+    232
+   ],
+   "after": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "fix": "Agent actions ran without, or before, their policy tier",
+   "measure": "actions in the trace with no policy tier",
+   "before_commit": "1d7469e",
+   "after_commit": "the commit that adds this file (policy read first for every agent action)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "before": [
+    523,
+    611,
+    591
+   ],
+   "after": [
+    0,
+    0,
+    0
+   ],
+   "behaviour_before": [
+    {
+     "sends": 200,
+     "calls": 10,
+     "orders": 2
+    },
+    {
+     "sends": 205,
+     "calls": 12,
+     "orders": 5
+    },
+    {
+     "sends": 223,
+     "calls": 12,
+     "orders": 3
+    }
+   ],
+   "behaviour_after": [
+    {
+     "sends": 200,
+     "calls": 10,
+     "orders": 2
+    },
+    {
+     "sends": 205,
+     "calls": 12,
+     "orders": 5
+    },
+    {
+     "sends": 223,
+     "calls": 12,
+     "orders": 3
+    }
+   ]
+  }
+ ]
+}

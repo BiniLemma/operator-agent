@@ -314,3 +314,27 @@ def test_state_opt_out_and_forget_have_tiers_and_pass_by_default(env, tmp_path):
     eng = Engine(reg, s, world=None, run_dir=tmp_path / "tr", run_id="t", start_at="2027-01-04T08:00:00")
     out = eng.apply("conversation", {"do": "set_state", "prospect_id": "acme", "state": "engaged"}, "2027-01-04T09:00:00", "s1", 0)
     assert out["policy"]["tier"] == "act" and out["outcome"] == "state engaged"
+
+
+def test_every_agent_action_reads_its_tier_first(env, tmp_path):
+    """Every action an agent can ask the executor for reads the owner's tier before it changes anything; with every
+    tier set to never, nothing is written and each step shows the refusal (cancelling follow-ups is the one that
+    only stops on never, since it only reduces contact)."""
+    from opagent.engine import Engine
+    reg, s = env
+    reg = copy.deepcopy(reg)
+    for action in ("record_memory", "record_commitment", "cancel_followups", "add_contact", "record_order_status"):
+        assert reg.owner["policy"][action] == "act"
+        reg.owner["policy"][action] = "never"
+    eng = Engine(reg, s, world=None, run_dir=tmp_path / "tr", run_id="t", start_at="2027-01-04T08:00:00")
+    at = "2027-01-04T09:00:00"
+    steps = [{"do": "remember", "scope": "person", "subject": "ann", "key": "k", "value": "v"},
+             {"do": "commit", "person_id": "ann", "text": "send the results"},
+             {"do": "close_commitments", "person_id": "ann", "match": "results"},
+             {"do": "cancel_followups", "person_id": "ann"},
+             {"do": "add_contact", "person_id": "bo", "prospect_id": "acme", "data": {"name": "Bo"}},
+             {"do": "order_update", "order_id": "o1", "fields": {"state": "live"}}]
+    for i, a in enumerate(steps):
+        out = eng.apply("conversation", a, at, f"s{i}", 0)
+        assert out["policy"]["tier"] == "never" and out["outcome"].startswith("refused"), (a["do"], out)
+    assert Memory(s).get("person", "ann", "k") is None and s.person("bo") is None

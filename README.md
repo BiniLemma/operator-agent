@@ -25,7 +25,7 @@ Every figure in RESULTS.md and CLAIMS.md comes from one of these committed files
 
 | File | Size |
 |---|---|
-| [`traces/sales-week/steps.jsonl`](traces/sales-week/steps.jsonl) | 1,566,890 bytes, 472 lines |
+| [`traces/sales-week/steps.jsonl`](traces/sales-week/steps.jsonl) | 1,594,124 bytes, 472 lines |
 | [`memory/sales-week/week1.json`](memory/sales-week/week1.json) | 71,484 bytes |
 | [`memory/sales-week/week2.json`](memory/sales-week/week2.json) | 116,129 bytes |
 | [`memory/sales-week/week3.json`](memory/sales-week/week3.json) | 122,813 bytes |
@@ -46,6 +46,9 @@ Every figure in RESULTS.md and CLAIMS.md comes from one of these committed files
 | [`results/market-week/cost-graded-runs.json`](results/market-week/cost-graded-runs.json) | 4,749 bytes |
 | [`results/market-week/model-use.json`](results/market-week/model-use.json) | 2,427 bytes |
 | [`evals/market-week/per-version.json`](evals/market-week/per-version.json) | 879 bytes |
+| [`traces/autonomy/wait-send/steps.jsonl`](traces/autonomy/wait-send/steps.jsonl) | 808,568 bytes, 205 lines |
+| [`traces/autonomy/wait-send/summary.json`](traces/autonomy/wait-send/summary.json) | 1,373 bytes |
+| [`evals/results/history/before-after-repeated.json`](evals/results/history/before-after-repeated.json) | 1,550 bytes |
 
 Test mode only: every prospect is simulated, every message stays in the sandbox, no real money moves.
 
@@ -62,6 +65,8 @@ python scripts/run_week.py --out runs/sales-week --seed 1 \
 python scripts/report.py runs/sales-week              # figures for RESULTS.md, copies traces and memory
 python scripts/measure_split.py runs/sales-week       # context per step vs one all-seeing agent
 python evals/run_evals.py --k 3                       # every case on designs 0.9 and 1.0, 3 seeds each
+python evals/before_after.py                          # before/after on seeds 1-3 for fixes first shown by one run
+python scripts/record_wait_send.py                    # a week where every follow-up waits for the owner
 python scripts/show.py runs/sales-week --people sara,kofi,hana   # read threads by eye
 python scripts/gen_docs.py                            # OFFER.md and RULES.md from the registry
 ```

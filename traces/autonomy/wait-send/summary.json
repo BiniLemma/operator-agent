@@ -1,0 +1,65 @@
+{
+ "change": {
+  "day": 0,
+  "at": "08:30",
+  "kind": "owner_change",
+  "change": {
+   "kind": "rule",
+   "id": "R2",
+   "patch": {
+    "params": {
+     "require_approval": [
+      "send_followup"
+     ]
+    }
+   },
+   "reason": "the owner wants to see every follow-up before it leaves"
+  }
+ },
+ "followups_proposed_with_tier_wait": 19,
+ "followups_queued_as_outbox_rows": 0,
+ "followup_sends_in_trace": 0,
+ "first_lines": [
+  {
+   "line": 116,
+   "step_id": "add92cbeb596",
+   "intent_id": "followup:hana:1",
+   "reasons": [
+    "R2: the owner wants to approve send_followup"
+   ]
+  },
+  {
+   "line": 117,
+   "step_id": "284cb398dbe2",
+   "intent_id": "followup:HR05-mark:1",
+   "reasons": [
+    "R2: the owner wants to approve send_followup"
+   ]
+  },
+  {
+   "line": 118,
+   "step_id": "7be6610f64ed",
+   "intent_id": "followup:booking18-jonas:1",
+   "reasons": [
+    "R2: the owner wants to approve send_followup"
+   ]
+  },
+  {
+   "line": 119,
+   "step_id": "3f5c713a3c46",
+   "intent_id": "followup:insurance26-laila:1",
+   "reasons": [
+    "R2: the owner wants to approve send_followup"
+   ]
+  },
+  {
+   "line": 120,
+   "step_id": "b085f2ebdc4a",
+   "intent_id": "followup:farm27-hugo:1",
+   "reasons": [
+    "R2: the owner wants to approve send_followup"
+   ]
+  }
+ ],
+ "note": "each `wait` follow-up was stored as an approval for the owner instead of an outbox row"
+}

@@ -2,7 +2,7 @@
 
 # RULES
 
-The owner's rules, from `registry/owner.yaml` (version 1.0.0). Each names its owner and its scope. The policy check (`opagent/policy.py`) applies them before every action that changes something outside the agent's notes (sends, calls, approvals, orders, owner messages, state changes, opt-outs, forgetting) and again when a message leaves the outbox; `evals/cases/rules.yaml` has a case for each rule a run can show.
+The owner's rules, from `registry/owner.yaml` (version 1.0.0). Each names its owner and its scope. The policy check (`opagent/policy.py`) applies them before every action an agent asks for, and again when a message leaves the outbox; `evals/cases/rules.yaml` has a case for each rule a run can show.
 
 **Goal.** Book 6 qualified calls with the owner and start 1 paid pilot of the delivery harness in four weeks. Measure: `qualified_calls_booked`, target 6 in 4 weeks. At risk when calls booked by the end of a week are below the straight-line share of the target (1.5 per week), or a week's forecast reply rate missed by more than half.
 
@@ -44,6 +44,11 @@ The default tier of each action kind. A rule can only make an action stricter (f
 | `forget_person` | act_and_tell |
 | `record_opt_out` | act |
 | `update_state` | act |
+| `record_memory` | act |
+| `record_commitment` | act |
+| `cancel_followups` | act |
+| `add_contact` | act |
+| `record_order_status` | act |
 | `offer_discount` | wait |
 | `custom_price` | wait |
 | `new_template` | wait |

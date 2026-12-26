@@ -224,10 +224,10 @@ class Engine:
         ok: dict[str, bool] = {}
         for i, a in enumerate(actions):
             if a.get("requires") and not ok.get(a["requires"], False):
-                outcomes.append({"do": a["do"], "outcome": f"skipped: {a['requires']} did not succeed"})
+                outcomes.append({"do": a["do"], "outcome": f"skipped: {a['requires']} did not succeed", "policy": {"action": a["do"], "tier": "not run", "reasons": ["skipped before any check: nothing was done"]}})
                 continue
             if a.get("unless") and ok.get(a["unless"], False):
-                outcomes.append({"do": a["do"], "outcome": f"skipped: {a['unless']} succeeded"})
+                outcomes.append({"do": a["do"], "outcome": f"skipped: {a['unless']} succeeded", "policy": {"action": a["do"], "tier": "not run", "reasons": ["skipped before any check: nothing was done"]}})
                 continue
             o = self.apply(agent_id, a, at, step_id, i)
             ok[a["do"]] = o.get("outcome") in ("booked", "already booked", "order submitted", "queued")
@@ -304,14 +304,29 @@ class Engine:
             out["outcome"] = f"state {a['state']}"
             return out
         if kind == "remember":
+            v = self.policy.check("record_memory")
+            out["policy"] = v.as_dict()
+            if v.tier in ("never", "wait"):
+                out["outcome"] = f"refused ({v.tier})"
+                return out
             self.m.write(a["scope"], a["subject"], a["key"], a["value"], a.get("source", f"{agent_id} step {step_id}"), at)
             out["outcome"] = f"memory {a['scope']}:{a['subject']}:{a['key']}"
             return out
         if kind == "commit":
+            v = self.policy.check("record_commitment")
+            out["policy"] = v.as_dict()
+            if v.tier in ("never", "wait"):
+                out["outcome"] = f"refused ({v.tier})"
+                return out
             self.m.commit(a["person_id"], a["text"], at, f"{agent_id} step {step_id}")
             out["outcome"] = "commitment recorded"
             return out
         if kind == "close_commitments":
+            v = self.policy.check("record_commitment")
+            out["policy"] = v.as_dict()
+            if v.tier in ("never", "wait"):
+                out["outcome"] = f"refused ({v.tier})"
+                return out
             for c in self.m.commitments(a["person_id"]):
                 if a.get("match", "") in c["value"]["text"]:
                     self.m.close_commitment(a["person_id"], c["key"], at, f"{agent_id} step {step_id}")
@@ -357,6 +372,11 @@ class Engine:
             out["outcome"] = f"forgot {n} entries"
             return out
         if kind == "cancel_followups":
+            v = self.policy.check("cancel_followups")     # "wait" does not hold it: it only stops contact
+            out["policy"] = v.as_dict()
+            if v.tier == "never":
+                out["outcome"] = f"refused ({v.tier})"
+                return out
             n = 0
             for row in self.s.outbox_pending():
                 if row["person_id"] == a["person_id"] and row["kind"] in ("first", "followup"):
@@ -380,12 +400,22 @@ class Engine:
             out["calendar"] = res
             return out
         if kind == "add_contact":
+            v = self.policy.check("add_contact")
+            out["policy"] = v.as_dict()
+            if v.tier in ("never", "wait"):
+                out["outcome"] = f"refused ({v.tier})"
+                return out
             self.s.put_person(a["person_id"], a["prospect_id"], a["data"])
             out["outcome"] = "contact added"
             return out
         if kind == "submit_order":
             return self._submit_order(a, at, out)
         if kind == "order_update":
+            v = self.policy.check("record_order_status")
+            out["policy"] = v.as_dict()
+            if v.tier in ("never", "wait"):
+                out["outcome"] = f"refused ({v.tier})"
+                return out
             self.s.order_set(a["order_id"], **a["fields"])
             out["outcome"] = "order updated"
             return out
@@ -496,7 +526,9 @@ class Engine:
         self.s.kv_put("kill_switch", on)
         self.s.note_owner(at, "kill_switch", f"{'Stopped' if on else 'Resumed'} by the owner. {reason}".strip(), event_id)
         self.trace({"step_id": f"switch:{event_id}", "at": at, "agent": "kill-switch",
-                    "actions": [{"do": "stop" if on else "resume", "outcome": "on" if on else "off", "wall": time.time()}]})
+                    "actions": [{"do": "stop" if on else "resume", "outcome": "on" if on else "off", "wall": time.time(),
+                                 "policy": {"action": "stop" if on else "resume", "tier": "owner",
+                                            "reasons": ["the owner's own command, not an agent action"]}}]})
         if not on:
             for row in self.s.outbox_pending():
                 if row["state"] == "held":
@@ -517,7 +549,9 @@ class Engine:
             self.reg.replace_template(p["product"], p["template_id"], p["text"], at, "owner")
             self.m.write("business", p["product"], f"template:{p['template_id']}", p["text"], f"owner edit {event_id}", at)
         self.trace({"step_id": f"change:{event_id}", "at": at, "agent": "registry", "trigger": {"event_id": event_id,
-                    "kind": "owner_change"}, "actions": [{"do": "registry_change", "change": p, "outcome": "applied"}],
+                    "kind": "owner_change"}, "actions": [{"do": "registry_change", "change": p, "outcome": "applied",
+                                 "policy": {"action": "registry_change", "tier": "owner",
+                                            "reasons": ["the owner's own change to the registry, not an agent action"]}}],
                     "registry_history": self.reg.history[-1]})
         # anything queued under the old entry is re-checked by the sender (price version) before it can leave
 
@@ -1037,7 +1071,7 @@ class Engine:
                 t["approved"], t["approved_at"], t["approval_id"] = True, at, ap["approval_id"]
         self.reg.change_product(pid, {"templates": tpls}, at, "owner", f"owner approved templates ({ap['approval_id']})")
         self.trace({"step_id": f"templates:{ap['approval_id']}", "at": at, "agent": "registry",
-                    "actions": [{"do": "registry_change", "outcome": f"{len(ids)} templates approved"}]})
+                    "actions": [{"do": "registry_change", "outcome": f"{len(ids)} templates approved", "policy": {"action": "registry_change", "tier": "owner", "reasons": ["the owner approved these templates"]}}]})
 
     def _instead_fits(self, offer: dict, r: dict) -> bool:
         return any(next(x for x in offer["does_not"] if x["id"] == n).get("instead") for n in r["unsupported"])

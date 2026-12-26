@@ -24,6 +24,11 @@ policy:
   forget_person: act_and_tell
   record_opt_out: act
   update_state: act
+  record_memory: act
+  record_commitment: act
+  cancel_followups: act
+  add_contact: act
+  record_order_status: act
   offer_discount: wait
   custom_price: wait
   new_template: wait
