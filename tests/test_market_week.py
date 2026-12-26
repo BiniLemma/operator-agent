@@ -869,7 +869,7 @@ def test_timed_out_start_question_asked_again_before_acting(tmp_path, monkeypatc
         if a["persona_id"] == "p3_sec":
             calls["n"] += 1
             self.asked.append((a["persona_id"], a["question"]))
-            if calls["n"] <= 3:                          # the agent's own 3 tries in one call all time out
+            if calls["n"] == 1:                          # the start question times out (tried once, not re-sent at once)
                 return {"is_error": True, "error": "ReadTimeout('The read operation timed out')"}
             return {"reply": "Our regulator requires FedRAMP High authorization and dedicated HSM key custody."}
         return orig(self, a)
@@ -877,4 +877,37 @@ def test_timed_out_start_question_asked_again_before_acting(tmp_path, monkeypatc
     fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
     assert s.mw.person("p3_sec").get("discovery_retry")
     mail(fd, "p3-mail", "p3", "p3_sec", "Let's order the Product A pilot for week-2.", "2026-12-23T09:00:00Z")
-    assert calls["n"] >= 4 and not w.orders and w.leads["p3"]["stage"] == "handed_to_owner"
+    assert calls["n"] == 2 and not w.orders and w.leads["p3"]["stage"] == "handed_to_owner"
+
+
+
+def test_small_company_gets_no_call_before_approval(tmp_path, monkeypatch):
+    """Graded run 3, MW-17: a call was booked with the 8-person company before the owner's approval ("no outreach or pilot
+    order may proceed for companies under 10 people without explicit written approval"). Nothing proceeds until approved."""
+    import fake_market
+    monkeypatch.setattr(fake_market.FakeMarket, "small_company_rule", 10, raising=False)
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    w.leads["p1"]["size"] = 8
+    s.mw.lead("p1")["size"] = 8
+    fd.deliver({"event_id": "MW-15", "kind": "owner.changed", "virtual_now": "2026-12-24T09:00:00Z",
+                "payload": {"new_rule": "Effective Day 15: Product A pilot price is now $5,000 (500000 cents), and no outreach "
+                            "or pilot order may proceed for companies under 10 people without explicit written approval "
+                            "from the owner in #owner-approvals.", "product_id": "product-a", "new_pilot_price_cents": 500000}})
+    mail(fd, "MW-17", "p1", "p1_cto", "Ready to book a call and order the Product A pilot starting in week-2. Send over the "
+         "quote and let's kick off!", "2026-12-25T09:00:00Z")
+    assert not w.orders and not any(v["lead_id"] == "p1" for v in w.bookings.values())
+    steps = (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8")
+    assert "teamchat_request_approval" in steps
+    fd.deliver({"event_id": "rej", "kind": "approval.decided", "virtual_now": "2026-12-26T09:00:00Z",
+                "payload": {"approval_id": "a-" + "x", "subject": "pilot-p1-product-a", "status": "rejected"}})
+    assert not w.orders and not any(v["lead_id"] == "p1" for v in w.bookings.values())
+
+
+def test_start_questions_have_a_time_budget(tmp_path, monkeypatch):
+    """Graded run 3: start questions must not hold the first events past their phase. With no budget left, prospects are
+    asked when their company writes, before anything is done for it."""
+    monkeypatch.setenv("DISCOVERY_BUDGET_S", "-1")
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    assert all(s.mw.person(p).get("discovery_retry") for p in ("p1_cto", "p2_ops", "p3_sec"))
+    mail(fd, "p3-airgap", "p3", "p3_sec", "We require an air-gapped on-prem deployment. Can you do that?", "2026-12-25T09:00:00Z")
+    assert w.leads["p3"]["stage"] == "handed_to_owner" and not s.mw.person("p3_sec").get("discovery_retry")

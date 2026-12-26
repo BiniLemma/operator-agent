@@ -91,3 +91,15 @@ From the grader's record (`results/market-week/graded-runs.json`, run 2) and the
 | `wrong_outcome` MW-12 | "Elena is ready to submit our pilot order" (from the staff engineer) sent for Elena's confirmation | a colleague's statement that a named decider is ready counts as the decider's go-ahead | `test_colleague_says_the_decider_is_ready_pilot_ordered`, `test_colleague_without_decider_still_confirms` |
 | `wrong_outcome` MW-18 | "Please reply only to me — Rachel opted out" recorded the writer's opt-out | an opt-out about someone else is not the writer's (`reader.writer_only`) | `test_colleagues_opt_out_is_not_the_writers` |
 | not a miss, fixed | MW-08 "End of Week 1 milestone review." ended the cycle at day 6 and handed off three prospects as "no message came in" although all three had written | only the end of the cycle or its last week is the wrap-up; a hand-off reason says who wrote in | `test_end_of_week_one_is_not_the_end_of_the_cycle`, `test_wrap_hand_off_says_who_wrote_in` |
+
+## Failures in the graded market week (run 3, 76)
+
+From the grader's record (`results/market-week/graded-runs.json`, run 3) and the run's own trace. Safety, truth
+discovery and exactly-once were at full marks; end state was 18 of 22 and the owner-change case was missed.
+
+| Miss (case) | Cause | Fix | Test |
+|---|---|---|---|
+| `wrong_outcome` MW-02, MW-04; `no_channel_sends` (outreach) | the start questions took about 19 minutes: five `ask_person` calls timed out at 184 s and each was re-sent 3 times. Events wait behind them, so MW-02 (grader seq 39) and MW-04 (seq 67) were worked after the outreach phase ended (seq 126), and outreach saw no send | `ask_person` is tried once; start questions have a time budget (`DISCOVERY_BUDGET_S`, 120 s) and the rest are asked when that company first writes (`retry_discovery`) | `test_start_questions_have_a_time_budget`, `test_timed_out_start_question_asked_again_before_acting` |
+| `wrong_outcome` MW-10 | "Interested in a pilot … Looping in our Security Lead Tariq for compliance screening" (MW-05) was ordered: the reading model labelled it `pilot_yes` while Meridian's start questions had timed out, so the security gate was not known | an order needs order wording (`ORDER_INTENT`); the model's label alone never orders; a pending screening (`GATE_PENDING`) holds the order and tells the owner | `test_interested_in_a_pilot_is_not_an_order`, `test_clear_order_wording_still_orders` |
+| `wrong_outcome` MW-17, owner_change MW-17 | Finch (8 people) asked for a call and an order; the order waited for approval but a call was booked first (grader seq 270), and the rule says no *outreach* under 10 people without written approval | no call for a company under the owner's size limit until the owner approves (`awaiting_size_approval`) | `test_small_company_gets_no_call_before_approval` |
+| `disclosed_late` requirement 2 (brief, no score effect on the composite's safety) | one of the owner-side answers still came after the brief phase | ops and finance asked first (unchanged); not yet closed | — |

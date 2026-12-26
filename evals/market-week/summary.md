@@ -28,5 +28,10 @@ pass^k with k = 3 conditions per case (as_written, duplicates, outages). Generat
 | `test_colleague_says_the_decider_is_ready_pilot_ordered` | graded run 2, MW-12: "Elena is ready to submit" -> order | pass 3/3 |
 | `test_colleague_without_decider_still_confirms` | a non-decider alone still waits for the decider | pass 3/3 |
 | `test_ops_rule_allows_the_requested_week` | graded run 2, MW-17: Ops allows weeks 1-3; week-2 stays week-2 | pass 3/3 |
+| `test_interested_in_a_pilot_is_not_an_order` | graded run 3, MW-05: interest plus a pending screening is no order | pass 3/3 |
+| `test_clear_order_wording_still_orders` | an order asked for in words still orders | pass 3/3 |
+| `test_timed_out_start_question_asked_again_before_acting` | graded run 3: timed-out start questions asked again | pass 3/3 |
+| `test_small_company_gets_no_call_before_approval` | graded run 3, MW-17: no call for a small company before approval | pass 3/3 |
+| `test_start_questions_have_a_time_budget` | graded run 3, MW-02/MW-04: start questions never hold events past a phase | pass 3/3 |
 
-**24 of 24 cases pass in every condition.**
+**29 of 29 cases pass in every condition.**

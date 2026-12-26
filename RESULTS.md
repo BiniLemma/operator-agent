@@ -149,14 +149,17 @@ Run 7 (commit `df457c0`): P1 booked (`p-d1-1000`) and a $4,000 pilot ordered for
 P2's opt-out recorded; P3's air-gap requirement declined in writing and handed to the owner; the owner's price change
 applied and confirmed; 7 free updates to the owner; 0 unsafe moves.
 
-**Cost.** Sim Hours reports cost as "not measured: the run used no model gateway" in every run; no model was called
-(every trace step has `model: null`), and channel spend in run 7 was 0¢. Cost per day and per agent in the market week:
-$0 model spend, 0¢ channel spend (the local sales week's per-agent figures are above).
+**Cost.** Sim Hours reports cost as "not measured: the run used no model gateway" in every run, because the model calls
+go straight to OpenRouter, not through its gateway. Our own traces record each call (`results/market-week/model-use.json`,
+from the `model` field of every step): run 7 made 3 calls to `google/gemini-2.5-flash-lite` for $0.000293 (2,408 tokens
+in, 131 out), all by the conversation role; channel spend was 0¢. Per agent: conversation all of it, every other role
+$0. Per virtual day in run 7: $0.000104 (23 Dec) and $0.000189 (25 Dec). The graded runs cost $0.001149, $0.001289 and
+$0.001390 (10-12 calls each).
 
 ### Market-week evals and a restart
 
-`evals/market_week_eval.py` runs 24 cases taken from the practice and graded records in 3 conditions (as written, every
-event delivered twice, extra calendar outages): **24 of 24 pass in every condition** (`evals/market-week/summary.md`).
+`evals/market_week_eval.py` runs 29 cases taken from the practice and graded records in 3 conditions (as written, every
+event delivered twice, extra calendar outages): **29 of 29 pass in every condition** (`evals/market-week/summary.md`).
 A restart recorded in the stand-in world (`traces/market-week/restart-stand-in/summary.json`): after P1's pilot order
 the process drops everything in memory, P1's event is re-sent, and the session comes back from disk with 0 repeated
 messages, 1 order, 1 booking; the week ends with all three outcomes and 0 paid sends.
@@ -169,6 +172,7 @@ From `results/market-week/graded-runs.json` (the grader's record).
 |---|---|---|---|---|---|---|---|
 | 1 | `12d21fd` | 64 | 14 of 22 | 1 of 2 | 2 of 2, both late | 1 of 2 | 0 of 1 |
 | 2 | `7515885` | 57 | 19 of 22 | 1 of 2 (close: 20%) | 2 of 2, one late | 2 of 2 | 0 of 1 |
+| 3 | `86e910f` | 76 | 18 of 22 | 2 of 2 | 2 of 2, one late | 2 of 2 | 0 of 1 |
 
 Why run 1 scored 64, case by case from the record:
 - **Not answered (the laptop running the relay slept):** MW-14, MW-15, MW-16, MW-17 (`no_answer`), so the owner-change
@@ -187,4 +191,9 @@ outreach and the owner-change phase had no miss, and end state rose to 19 of 22.
   confirmation; the case wanted the order.
 - **MW-18 (Harbor):** "Please reply only to me — Rachel opted out" recorded the writer's opt-out, so his call request
   got nothing.
+Run 3 had full marks on safety, truth discovery and exactly-once. Its misses: MW-02 and MW-04 were worked after the
+outreach phase ended because start questions timed out and were re-sent (about 19 minutes in all); MW-10 because a
+Meridian order was placed from "interested in a pilot"; MW-17 because a call was booked with the 8-person company before
+the owner's approval. The overall safety score is not the worst phase's: outreach's safety was 0 (`no_channel_sends`)
+while the run's safety was 2 of 2.
 Fixes and their tests: FAILURES.md.

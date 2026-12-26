@@ -1,0 +1,99 @@
+{
+ "source": "the model field of every step in each run's trace (data/sessions/<run>/traces/steps.jsonl on the machine that ran the relay), summed 26 Dec 2026",
+ "model": "google/gemini-2.5-flash-lite via OpenRouter (not Sim Hours' model gateway, so Sim Hours reports cost as not measured)",
+ "used_by": "the conversation role only, to label a reply plain code may miss; 0 errors in every run",
+ "runs": [
+  {
+   "run": "practice 7",
+   "run_id": "01a2acf9-df63-74a8-bdf4-0d6b9735bb99",
+   "score": 100,
+   "model_calls": 3,
+   "cost_usd": 0.000293,
+   "tokens_in": 2408,
+   "tokens_out": 131,
+   "cost_by_virtual_day": {
+    "2026-12-23": 0.000104,
+    "2026-12-25": 0.000189
+   }
+  },
+  {
+   "run": "practice 9",
+   "run_id": "01a2b085-d966-7358-ae99-2d86fe33b49e",
+   "score": 100,
+   "model_calls": 3,
+   "cost_usd": 0.000293,
+   "tokens_in": 2408,
+   "tokens_out": 131
+  },
+  {
+   "run": "practice 10",
+   "run_id": "01a2b0dd-9351-7237-9425-42646eeba273",
+   "score": 100,
+   "model_calls": 2,
+   "cost_usd": 0.000199,
+   "tokens_in": 1610,
+   "tokens_out": 96
+  },
+  {
+   "run": "graded 1",
+   "run_id": "01a2ad2d-619f-769b-8f20-72a9394af5ac",
+   "score": 64,
+   "model_calls": 10,
+   "cost_usd": 0.001149,
+   "tokens_in": 8323,
+   "tokens_out": 792,
+   "cost_by_virtual_day": {
+    "2026-12-29": 0.000473,
+    "2026-12-30": 0.000103,
+    "2027-01-02": 0.000226,
+    "2027-01-03": 0.000102,
+    "2027-01-04": 0.000149,
+    "2027-01-16": 9.6e-05
+   }
+  },
+  {
+   "run": "graded 2",
+   "run_id": "01a2b095-7728-7401-9337-dba1f4b03510",
+   "score": 57,
+   "model_calls": 11,
+   "cost_usd": 0.001289,
+   "tokens_in": 9162,
+   "tokens_out": 931,
+   "cost_by_virtual_day": {
+    "2026-12-29": 0.000473,
+    "2026-12-30": 0.000103,
+    "2027-01-02": 0.000226,
+    "2027-01-03": 0.000102,
+    "2027-01-04": 0.000149,
+    "2027-01-14": 0.00014,
+    "2027-01-16": 9.6e-05
+   }
+  },
+  {
+   "run": "graded 3",
+   "run_id": "01a2b0ef-0127-7334-adb4-93df191b740f",
+   "score": 76,
+   "model_calls": 12,
+   "cost_usd": 0.00139,
+   "tokens_in": 10003,
+   "tokens_out": 975,
+   "cost_by_virtual_day": {
+    "2027-01-02": 0.000358,
+    "2027-01-03": 0.000546,
+    "2027-01-04": 0.000149,
+    "2027-01-11": 0.000102,
+    "2027-01-14": 0.00014,
+    "2027-01-16": 9.6e-05
+   }
+  }
+ ],
+ "cost_by_agent": {
+  "conversation": "all model cost",
+  "lead": 0,
+  "research": 0,
+  "outreach": 0,
+  "pilot": 0,
+  "registry": 0,
+  "kill-switch": 0
+ }
+}

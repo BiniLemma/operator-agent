@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T05:30:47+00:00",
+ "generated": "2026-12-26T07:06:22+00:00",
  "modes": [
   "as_written",
   "duplicates",
@@ -293,8 +293,68 @@
     "duplicates": true,
     "outages": true
    }
+  },
+  {
+   "case": "test_interested_in_a_pilot_is_not_an_order",
+   "source": "graded run 3, MW-05: interest plus a pending screening is no order",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_clear_order_wording_still_orders",
+   "source": "an order asked for in words still orders",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_timed_out_start_question_asked_again_before_acting",
+   "source": "graded run 3: timed-out start questions asked again",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_small_company_gets_no_call_before_approval",
+   "source": "graded run 3, MW-17: no call for a small company before approval",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
+  },
+  {
+   "case": "test_start_questions_have_a_time_budget",
+   "source": "graded run 3, MW-02/MW-04: start questions never hold events past a phase",
+   "passes": 3,
+   "k": 3,
+   "pass_k": true,
+   "by_mode": {
+    "as_written": true,
+    "duplicates": true,
+    "outages": true
+   }
   }
  ],
- "pass_k_cases": 24,
- "total_cases": 24
+ "pass_k_cases": 29,
+ "total_cases": 29
 }

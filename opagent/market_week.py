@@ -249,7 +249,7 @@ class MarketWorld:
             return {"is_error": True, "error": f"no tool {name}"}
         t0 = time.time()
         out = {}
-        for attempt in range(3):
+        for attempt in range(1 if name == "ask_person" else 3):   # a question is not re-sent at once (graded run 3)
             try:
                 out = self.c.call(name, args or {})
             except Exception as e:
@@ -605,7 +605,12 @@ class MarketWeek:
             q = (q + " Also: who decides on a tool like this, what budget or timing matters, and is there any requirement "
                  "a vendor must meet (deployment, security, compliance)?")
             asks.append((p["id"], q))
-        answers = self.ask_many(asks, "the prospect's needs, decision and requirements", trigger)
+        budget = float(os.environ.get("DISCOVERY_BUDGET_S", "120"))
+        t_start, answers = time.time(), {}
+        for i in range(0, len(asks), 3):                  # graded run 3: 19 minutes of start questions made MW-02 and
+            if time.time() - t_start > budget:            # MW-04 miss the outreach phase; the rest wait for their company
+                break
+            answers.update(self.ask_many(asks[i:i + 3], "the prospect's needs, decision and requirements", trigger))
         for pid, q in asks:
             if answers.get(pid):
                 self._facts_from_answer(pid, answers[pid])
@@ -1428,6 +1433,11 @@ class MarketWeek:
         lid = per.get("lead_id")
         if per.get("call_slot"):
             return
+        if self.awaiting_size_approval(lid, pid):         # graded run 3, MW-17: "no outreach ... under 10 people without
+            self.trace(f"book-held:{pid}:{trigger.get('event_id')}", "conversation", trigger, {"lead": lid},
+                       [{"do": "calendar_book_call", "outcome": "held", "why": "a company under the owner's size limit: "
+                         "no outreach until the owner approves in writing"}], "the owner's rule comes first")
+            return
         why = self.blocked(pid, inbound_reply=True)
         if why:
             if "stop" in why:                             # held while the owner's stop is on, done once after resume
@@ -1481,6 +1491,18 @@ class MarketWeek:
                       key(self.S.sid, "call-confirm", pid), trigger, "conversation", inbound_reply=True)
 
     # ------------------------------------------------------------------ pilot agent
+    def awaiting_size_approval(self, lid: str, pid: str) -> bool:
+        """The owner's rule (graded runs 2-3, MW-15): no outreach or order for a company under N people without the owner's
+        written approval. True while that approval has not been given for this company."""
+        R0 = self.s.kv_get("mw:enforced", {}) or {}
+        limit = R0.get("approval_under_size")
+        size = self.company_size(lid, pid) if limit else None
+        if not (limit and size and size < int(limit)):
+            return False
+        oa = self.s.kv_get("mw:order_approvals", {}) or {}
+        return not any(v.get("decision") == "approved" and (v.get("pid") == pid or
+                       self.person(v.get("pid", "")).get("lead_id") == lid) for v in oa.values())
+
     def company_size(self, lid: str, pid: str = "") -> int | None:
         """People at the prospect's company: the CRM's size, else what they said ("our 8-person team")."""
         ld = self.lead(lid) if lid else {}

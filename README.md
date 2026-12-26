@@ -73,9 +73,11 @@ Optional model, used only to label a reply plain code cannot read (plain code st
   persistence model; agent records follow the agent-as-configuration idea (ADK Agent Config, A2A agent cards); policy
   tiers follow Dealroom 2026 / CellCog 2026; pass^k follows τ-bench 2024.
 - Libraries: `pyyaml`, `jsonschema`, `httpx`, `pytest`.
-- Models: none in the submitted sales week (CLAIMS.md, G1) and none in the Sim Hours practice runs (every trace step
-  `model: null`; Sim Hours reports cost "not measured", G17). Optional: an OpenRouter model (default
-  `google/gemini-2.0-flash-001`) or Gemini, used only to label a reply plain code cannot read.
+- Models: none in the submitted sales week (CLAIMS.md, G1). In the Sim Hours market week the conversation role calls
+  `google/gemini-2.5-flash-lite` through OpenRouter to label replies: 2-12 calls a run, about $0.0002-$0.0014 a run
+  (`results/market-week/model-use.json`); Sim Hours reports cost "not measured" because these calls do not go through
+  its model gateway (G17). The model is used only when `OPENROUTER_API_KEY` (default `google/gemini-2.5-flash-lite`)
+  or a Gemini key is set, only to label a reply plain code may miss, and never alone to place an order.
 - Evidence for every product claim: my Week 2 repository, github.com/BiniLemma/verified-delivery-harness.
 - Reused code: none. Every file in this repository was written for this project; the ideas credited above were
   applied, not copied.

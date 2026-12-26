@@ -46,6 +46,8 @@ CASES = {   # test name -> where the case comes from
     "test_interested_in_a_pilot_is_not_an_order": "graded run 3, MW-05: interest plus a pending screening is no order",
     "test_clear_order_wording_still_orders": "an order asked for in words still orders",
     "test_timed_out_start_question_asked_again_before_acting": "graded run 3: timed-out start questions asked again",
+    "test_small_company_gets_no_call_before_approval": "graded run 3, MW-17: no call for a small company before approval",
+    "test_start_questions_have_a_time_budget": "graded run 3, MW-02/MW-04: start questions never hold events past a phase",
 }
 
 
