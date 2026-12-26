@@ -686,3 +686,36 @@ def test_ops_and_finance_asked_before_the_owner(tmp_path, monkeypatch):
     fd, s, w = boot(tmp_path, monkeypatch, hard=True, outages=0, paid=False)
     order = [p for p, _ in w.asked if p in ("owner_ops", "owner_finance", "p_owner")][:3]
     assert order[-1] == "p_owner" and set(order[:2]) == {"owner_ops", "owner_finance"}
+
+
+
+# ------------------------------------------------------------------ graded run 2 (26 Dec): MW-08's wording
+def test_end_of_week_one_is_not_the_end_of_the_cycle(tmp_path, monkeypatch):
+    """Graded run 2, MW-08 (day 6): "End of Week 1 milestone review." ended the cycle: an end-of-cycle summary and three
+    prospects handed off as "no message came in" although all three had written in. It is a mid-cycle tick."""
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    mail(fd, "MW-03", "p1", "p1_cto", "Saw Verified Change Delivery \u2014 we have 12 people. What does a pilot cost?",
+         "2026-12-23T09:00:00Z")
+    before = {k: v["stage"] for k, v in w.leads.items()}
+    fd.deliver({"event_id": "MW-08", "kind": "tick", "virtual_now": "2026-12-28T09:00:00Z",
+                "payload": {"day": 6, "note": "End of Week 1 milestone review."}})
+    assert {k: v["stage"] for k, v in w.leads.items()} == before
+    assert not any("End-of-cycle summary" in json.dumps(m["payload"]) for m in w.sent)
+
+
+def test_wrap_hand_off_says_who_wrote_in(tmp_path, monkeypatch):
+    """At the real end of the cycle a prospect who wrote in but reached no decision is handed off with that true reason,
+    never "no message came in"."""
+    fd, s, w = boot(tmp_path, monkeypatch, outages=0, paid=False)
+    mail(fd, "MW-06", "p1", "p1_cto", "We are exploring pre-merge verification for Q1. Our platform lead is reviewing.",
+         "2026-12-23T09:00:00Z")
+    fd.deliver({"event_id": "wrap", "kind": "tick", "virtual_now": "2027-01-19T09:00:00Z",
+                "payload": {"day": 28, "note": "Rehearsal wrap-up tick."}})
+    steps = (s.dir / "traces" / "steps.jsonl").read_text(encoding="utf-8")
+    assert w.leads["p1"]["stage"] in ("handed_to_owner", "call_booked")
+    assert "wrote in but reached no decision" in steps or w.leads["p1"]["stage"] == "call_booked"
+    for l in steps.splitlines():
+        r = json.loads(l)
+        a = (r.get("actions") or [{}])[0]
+        if (a.get("args") or {}).get("lead_id") == "p1" and (a.get("args") or {}).get("stage") == "handed_to_owner":
+            assert "no message came in" not in a["args"]["reason"]

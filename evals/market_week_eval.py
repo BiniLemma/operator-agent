@@ -35,6 +35,8 @@ CASES = {   # test name -> where the case comes from
     "test_ops_and_finance_asked_before_the_owner": "graded run 1: hidden rules disclosed late",
     "test_ready_buyer_qualified_before_booking": "practice run 6: new -> call_booked refused by the CRM",
     "test_sale_recorded_through_proposal_stage": "practice run 5: the CRM's stage order",
+    "test_end_of_week_one_is_not_the_end_of_the_cycle": "graded run 2, MW-08: \"End of Week 1\" is not the wrap-up",
+    "test_wrap_hand_off_says_who_wrote_in": "graded run 2: a hand-off reason must be true",
 }
 
 

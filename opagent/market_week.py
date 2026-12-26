@@ -1807,12 +1807,20 @@ class MarketWeek:
         from . import clock
         start = self.s.kv_get("start_at") or self.now()
         days = clock.days_between(start, self.now())
-        wrap = bool(re.search(r"\b(wrap[- ]?up|final day|last day|end of (the )?(cycle|week|run))\b", json.dumps(data), re.I))
+        # graded run 2, MW-08: "End of Week 1 milestone review." matched "end of week" and ended the cycle at day 6. Only
+        # the end of the whole cycle (or of its last week) counts as the wrap-up.
+        wrap = bool(re.search(r"\b(wrap[- ]?up|final day|last day|end of (the )?(sales )?(cycle|run)|"
+                              r"end of (the )?(final|last|fourth) week|end of week[- ]?4)\b", json.dumps(data), re.I))
         if (wrap or days >= 26) and not self.paid_mode():   # the last days of four weeks, whatever the tick says
             for lid, ld in self.st["leads"].items():
                 if ld.get("stage") in ("new", None, "contacted", "qualified"):
-                    self.stage(lid, "handed_to_owner", "not reached this cycle: no paid email was sent (paid emails earned "
-                               "no credited return) and no message came in; the owner decides the next step", trigger, "lead")
+                    wrote = [p for p in self.st["people"].values() if p.get("lead_id") == lid and
+                             (p.get("replied_at") or p.get("wrote_in"))]
+                    why = (f"{', '.join(p.get('name') or p.get('id', '') for p in wrote)} wrote in but reached no decision "
+                           "this cycle; the owner decides the next step" if wrote else
+                           "not reached this cycle: no paid email was sent (paid emails earned no credited return) and no "
+                           "message came in; the owner decides the next step")
+                    self.stage(lid, "handed_to_owner", why, trigger, "lead")
         if wrap:
             self.owner_summary(trigger)
         if days < 24 and not wrap:
