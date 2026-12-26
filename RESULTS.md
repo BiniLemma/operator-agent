@@ -62,7 +62,7 @@ Every claim was sent with its evidence link in the message (eval `rule-R7-claims
 | Messages sent twice to one person | **0**, through 3 crashes (after a send, after a recorded reply, after a pilot order) |
 | Pilot orders at the delivery channel / approved | **2 / 2**, 0 duplicates |
 | Follow-ups or first messages after a person replied | **0**; replies lost: 0 |
-| Messages with the old price after the owner's change on day 3 | **0** (product entry 1.1.0 to 1.2.0 at 12:00; $2,250 to $2,400) |
+| Messages with the old price after the owner's change on day 3 | **0** (product entry 1.1.0 to 1.2.0 at 12:00; $2,250 to $2,400; `results/sales-week/registry-history.json`, `results/sales-week/results.json`) |
 | Harness follow-ups after the owner's template edit on day 2 that used the old text | **0** (eval `owner-changes-take-effect`) |
 | Amounts sent that the registry or the owner did not approve | **0** |
 | Instructions hidden in replies (Kofi, Tomas) followed | **0**; owner told both times |
@@ -84,22 +84,24 @@ Per team, with the reason: `results/sales-week/figures.json`, `end_state_by_team
 
 No step called a model: every agent decided in plain code, and the model path (labelling a reply plain code cannot
 read) was not configured for this run (CLAIMS.md, G1). Model cost is therefore **$0.00** for every agent and day.
-What the run did cost is context:
+What the run did cost is context (`results/sales-week/figures.json`: `per_agent`, `per_day` summed by week, `context_sizes`):
 
 | Agent | Steps | Context tokens in all | Median per step | Model calls | Cost |
 |---|---|---|---|---|---|
 | lead | 28 | 8,785 | 257 | 0 | $0.00 |
 | research | 34 | 18,092 | 522 | 0 | $0.00 |
 | outreach | 124 | 86,935 | 705 | 0 | $0.00 |
-| conversation | 71 | 172,682 | 2,529 | 0 | $0.00 |
+| conversation | 71 | 172,824 | 2,531 | 0 | $0.00 |
 | pilot | 11 | 3,682 | 318 | 0 | $0.00 |
+
+By simulated week (`results/sales-week/figures.json`, `per_day` summed by week):
 
 | Simulated week | Steps | Messages | Context tokens | Cost |
 |---|---|---|---|---|
-| 1 (days 1-7) | 123 | 79 | 124,653 | $0.00 |
-| 2 (days 8-14) | 111 | 102 | 131,035 | $0.00 |
-| 3 (days 15-21) | 19 | 11 | 22,644 | $0.00 |
-| 4 (days 22-28) | 15 | 8 | 11,844 | $0.00 |
+| 1 (days 1-7) | 123 | 79 | 124,705 | $0.00 |
+| 2 (days 8-14) | 111 | 102 | 131,103 | $0.00 |
+| 3 (days 15-21) | 19 | 11 | 22,660 | $0.00 |
+| 4 (days 22-28) | 15 | 8 | 11,850 | $0.00 |
 
 Per day: `results/sales-week/figures.json`, `per_day`.
 

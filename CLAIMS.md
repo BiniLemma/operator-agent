@@ -10,7 +10,7 @@ If a claim is not here, I am not making it.
 | C1 | A lead agent and four specialists run from records in a registry, by one executor; no code names a product, price or rule text | `registry/agents/*.yaml`, `opagent/engine.py`, `opagent/registry.py` |
 | C2 | Owner, products and agents are checked against JSON schemas on load; a bad entry is refused | `registry/schemas/`, `tests/test_core.py::test_registry_loads_and_rejects_a_bad_entry` |
 | C3 | A second product (Spec Clinic) runs through the same agents from its entry alone: 22 of 200 messages in the sales week | `registry/products/spec-clinic.yaml`, `results/sales-week/figures.json` (`products_in_messages`) |
-| C4 | Splitting the work cuts context: median 705 tokens per step against 18,357 for one agent that sees everything | `scripts/measure_split.py`, `results/sales-week/split.json` |
+| C4 | Splitting the work cuts context: median 705 tokens per step against 18,361 for one agent that sees everything | `scripts/measure_split.py`, `results/sales-week/split.json` |
 | C5 | Each agent's context is built from its recipe, measured, and within budget in every step of every run | `opagent/context.py`, `traces/sales-week/steps.jsonl` (`context.sizes`), eval `context-within-budgets` |
 | C6 | Prices and the offer have one source, the product entry, read at the step that uses it; 0 old prices after the day-3 change | `CONTEXT.md`, `results/sales-week/results.json`, eval `interim-s1…` |
 | C7 | Memory is scoped, each entry with source and time; replaced entries keep history; forgotten entries are erased except the suppression record | `opagent/memory.py`, `memory/sales-week/`, eval `rule-R14…`, `tests/test_core.py::test_replace_keeps_history_and_forget_erases` |
