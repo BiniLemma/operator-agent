@@ -233,6 +233,14 @@ way, `traces/market-week/graded-7/steps.jsonl`):
 Graded-case tests per build (`evals/market-week/per-version.json`): the run-3 build passes 0 of 8, run 4's 5 of 8,
 run 5's 7 of 8, run 6's 8 of 8.
 
+**How each cost figure is labelled.** Three kinds, never mixed:
+
+| Label | Meaning | Where |
+|---|---|---|
+| provider-reported | the cost OpenRouter returned for that call (`usage.cost`), recorded in the step's `model.cost_usd` with `cost_estimated: false` | every model call in graded runs 1-7: 10, 11, 12, 12, 12, 12 and 12 calls, **0 estimated** |
+| estimated | tokens × `MODEL_PRICE_PER_MTOK` ($0.40 per million), used only when a provider reports no cost; marked `cost_estimated: true` | none in any recorded run |
+| unmeasured | Sim Hours' own cost axis: "not measured: the run used no model gateway". Sim Hours gave no gateway in the market week (no `model_gateway` in the start message, CLAIMS G17), so the calls went to OpenRouter directly and were **not** routed through a metered gateway | every graded run |
+
 Cost in the graded runs (`results/market-week/cost-graded-runs.json`, summed from each step's `model` field): run 6
 used 12 model calls for $0.00139 and run 7 also 12 calls for $0.00139, by agent and by virtual day in the file. Sim Hours reports cost as "not measured"
 because the agent calls its model directly, not through the Sim Hours model gateway.
